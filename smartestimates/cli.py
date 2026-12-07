@@ -234,9 +234,11 @@ def cmd_e2e(args) -> int:
     out = Path(args.out)
     if args.report_only:
         # Rebuild the tables from a previous run's CSVs (no simulation).
-        rows = pd.read_csv(out.with_suffix(".rows.csv"))
-        diags = pd.read_csv(out.with_suffix(".diagnostics.csv"))
-        signals = pd.read_csv(out.with_suffix(".signals.csv")) if out.with_suffix(".signals.csv").exists() else None
+        # keep_default_na=False: the scenario called "null" must not be read as missing.
+        read = lambda f: pd.read_csv(f, keep_default_na=False, na_values=[""])
+        rows = read(out.with_suffix(".rows.csv"))
+        diags = read(out.with_suffix(".diagnostics.csv"))
+        signals = read(out.with_suffix(".signals.csv")) if out.with_suffix(".signals.csv").exists() else None
         scale_file = out.with_suffix(".scale.json")
         scale = json.loads(scale_file.read_text()) if scale_file.exists() else None
         out.write_text(report_tables(rows, diags, scale, signals), encoding="utf-8")
