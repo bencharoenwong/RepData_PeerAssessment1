@@ -251,3 +251,17 @@ def test_fy_growth_uses_fy1_scale_and_an_empty_panel_is_fine():
     assert np.allclose(p.loc["S"], 0.2) and np.allclose(p.loc["T"], -0.1)     # same value on every row of the stock
     empty = consensus_panel(d, ["2020-01-01"])
     assert empty.empty and build_signals(empty, d).empty
+
+
+def test_snowflake_runs_load_only_the_tables_their_mode_uses(monkeypatch):
+    import smartestimates.cli as cli
+    import smartestimates.sources as sources
+
+    monkeypatch.setattr(sources, "snowflake_connector", lambda *a, **k: (lambda: None))
+    spec = {"type": "snowflake", "start": "2020-01-01", "end": "2021-01-01"}
+    cons, params = cli._source(spec, "consensus")
+    detail, _ = cli._source(spec, "detail")
+    assert sorted(cons.queries) == ["actuals", "consensus", "securities"] and params["start"] == "2020-01-01"
+    assert "consensus" not in detail.queries and "estimates" in detail.queries
+    chosen, _ = cli._source({**spec, "tables": ["actuals", "consensus"]}, "detail")
+    assert sorted(chosen.queries) == ["actuals", "consensus"]

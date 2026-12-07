@@ -237,8 +237,12 @@ replaces the default query of that name. Placeholders:
 
 A replacement query must still return the raw columns the mapping expects.
 
-**Load only some tables.** Use `"tables": ["actuals", "consensus", "securities"]`, for example for the
-consensus path when there is no broker detail.
+**Tables loaded.** By default each mode loads only what it uses:
+
+- consensus mode: actuals, consensus, securities (+ prices);
+- detail mode: estimates, actuals, securities, stops, exclusions (+ prices).
+
+`"tables": [...]` sets the list explicitly.
 
 **A consensus-only run on Snowflake:**
 

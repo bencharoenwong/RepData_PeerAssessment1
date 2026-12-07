@@ -62,8 +62,8 @@ def _queries(spec) -> dict:
     return dict(spec)
 
 
-def _source(spec: dict):
-    from .mappings import source_map_from_spec
+def _source(spec: dict, mode: str = "detail"):
+    from .mappings import QA_V2_QUERIES, source_map_from_spec
     from .sources import FileSource, snowflake_source
 
     kind = spec.get("type", "files")
@@ -75,9 +75,18 @@ def _source(spec: dict):
     if kind == "snowflake":
         if isinstance(mapping_spec, str) and mapping_spec == "qa_v2":
             mapping_spec = {"base": "qa_v2", "options": {"strict_pit": spec.get("strict_pit", False)}}
-        src = snowflake_source(queries=_queries(spec.get("queries")), mapping=source_map_from_spec(mapping_spec),
+        queries = _queries(spec.get("queries"))
+        tables = spec.get("tables")
+        available = {**QA_V2_QUERIES, **queries}
+        if tables is None:
+            # Load only what the mode uses: consensus mode needs no broker detail, and detail
+            # mode does not read the consensus history (one failing query would stop the run).
+            wanted = (("actuals", "consensus", "securities", "prices") if mode == "consensus"
+                      else ("estimates", "actuals", "securities", "stops", "exclusions", "prices"))
+            tables = [t for t in wanted if t in available]
+        src = snowflake_source(queries=queries, mapping=source_map_from_spec(mapping_spec),
                                table_schema=spec.get("table_schema", "DBO"), measure=spec.get("measure", 9),
-                               tables=spec.get("tables"))
+                               tables=tables)
         return src, {"start": spec["start"], "end": spec["end"]}
     raise ValueError(f"unknown source type {kind!r} (use 'files' or 'snowflake')")
 
@@ -145,7 +154,7 @@ def cmd_run(args) -> int:
     mode = spec.get("mode", "detail")
     if mode not in ("detail", "consensus"):
         raise ValueError("mode must be 'detail' or 'consensus'")
-    source, params = _source(spec["source"])
+    source, params = _source(spec["source"], mode)
     bundle = source.load(**params)
     if mode == "consensus":
         bundle.estimates = None
