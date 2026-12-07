@@ -13,7 +13,7 @@ pip install -r requirements.txt
 ## 🔑 Your API Key
 
 ```
-0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5
+<your SEC_API_KEY, stored in .env>
 ```
 
 ## 📝 Quick Example - Get Company Filings
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 ```python
 import requests
 
-API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+API_KEY = get_api_key()  # from config.py; reads SEC_API_KEY
 url = "https://api.sec-api.io"
 headers = {'Authorization': API_KEY, 'Content-Type': 'application/json'}
 

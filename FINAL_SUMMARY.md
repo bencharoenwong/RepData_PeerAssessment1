@@ -90,7 +90,7 @@ Modify `check_nvidia_filings_v2.py` - change `ticker:NVDA` to any ticker (e.g., 
 import requests
 import json
 
-API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+API_KEY = get_api_key()  # from config.py; reads SEC_API_KEY
 
 def get_company_filings(ticker, limit=10):
     """Get recent filings for a company"""
@@ -305,7 +305,7 @@ cat nvidia_raw_response.json | python -m json.tool | less
 
 **Your API key is currently in the scripts:**
 ```
-0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5
+<your SEC_API_KEY, stored in .env>
 ```
 
 **Security recommendations:**

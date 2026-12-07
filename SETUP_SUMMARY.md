@@ -62,7 +62,7 @@ The Query API works perfectly for retrieving filings by metadata:
 ```python
 import requests
 
-API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+API_KEY = get_api_key()  # from config.py; reads SEC_API_KEY
 url = "https://api.sec-api.io"
 headers = {'Authorization': API_KEY, 'Content-Type': 'application/json'}
 

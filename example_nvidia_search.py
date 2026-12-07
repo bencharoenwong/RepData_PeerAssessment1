@@ -7,6 +7,7 @@ where they switched from customer headquarters to billing location for
 geographic revenue reporting.
 """
 
+from config import get_api_key
 import requests
 import json
 from datetime import datetime
@@ -196,7 +197,7 @@ def main():
     """Main execution"""
 
     # API Key
-    API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+    API_KEY = get_api_key()
 
     # Step 1: Search for relevant filings
     findings = search_nvidia_geographic_change(API_KEY)

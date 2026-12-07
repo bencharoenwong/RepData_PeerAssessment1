@@ -4,6 +4,7 @@ Quick test to validate broader keyword detection
 Tests on 3 companies to show expanded terminology catching
 """
 
+from config import get_api_key
 import sys
 import os
 
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from multi_company_scanner import MultiCompanyScanner
 
 def main():
-    API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+    API_KEY = get_api_key()
 
     scanner = MultiCompanyScanner(API_KEY)
 

@@ -4,6 +4,7 @@ SEC Accounting Changes Detector
 Finds accounting methodology changes in recent SEC filings using sec-api.io
 """
 
+from config import get_api_key
 from sec_api import FullTextSearchApi, QueryApi
 import requests
 import json
@@ -298,7 +299,7 @@ def main():
     """Main execution function"""
 
     # API Key
-    API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+    API_KEY = get_api_key()
 
     print("="*80)
     print("SEC ACCOUNTING CHANGES DETECTOR")

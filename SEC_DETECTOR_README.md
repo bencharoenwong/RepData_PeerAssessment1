@@ -50,7 +50,7 @@ pip install sec-api requests
 
 The API key is already configured in the scripts:
 ```
-0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5
+<your SEC_API_KEY, stored in .env>
 ```
 
 **Note:** This is a real API key. Keep it secure and don't share publicly.

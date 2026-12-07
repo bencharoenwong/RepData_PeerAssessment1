@@ -3,11 +3,12 @@
 Improved diagnostic to check Nvidia filings
 """
 
+from config import get_api_key
 import requests
 import json
 from datetime import datetime
 
-API_KEY = "0cced11055b8c44b38e89fa66706ad19f99602f9d4d28d0a696ded9ebfc905d5"
+API_KEY = get_api_key()
 
 def check_recent_nvidia_filings():
     """Check recent Nvidia filings"""
