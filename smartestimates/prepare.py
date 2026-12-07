@@ -1,0 +1,198 @@
+"""Clean canonical tables and attach what later stages need.
+
+Every row dropped or changed is counted in ``PreparedData.quality`` with the reason,
+so a run on real data shows exactly what was filtered.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from .config import EngineConfig
+from .schema import TARGET, DataBundle, conform, empty
+
+_BUCKET_SHIFT_DAYS = {"FQ": 45, "FS": 91, "FY": 182}
+
+
+@dataclass
+class PreparedData:
+    estimates: pd.DataFrame
+    actuals: pd.DataFrame
+    levels: pd.DataFrame
+    securities: pd.DataFrame
+    stops: pd.DataFrame | None = None
+    exclusions: pd.DataFrame | None = None
+    prices: pd.DataFrame | None = None
+    quality: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=["table", "step", "rows"]))
+    config: EngineConfig = field(default_factory=EngineConfig)
+
+
+class _QualityLog:
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    def log(self, table: str, step: str, rows: int) -> None:
+        self.rows.append({"table": table, "step": step, "rows": int(rows)})
+
+    def drop(self, df: pd.DataFrame, mask, table: str, step: str) -> pd.DataFrame:
+        mask = np.asarray(mask, dtype=bool)
+        self.log(table, step, mask.sum())
+        return df.loc[~mask].reset_index(drop=True)
+
+    def frame(self) -> pd.DataFrame:
+        return pd.DataFrame(self.rows, columns=["table", "step", "rows"])
+
+
+def period_bucket(period_type: pd.Series, period_end: pd.Series) -> pd.Series:
+    """Calendar period a fiscal period mostly covers ('2024Q1', '2024H2', '2024').
+
+    Lets firms with different fiscal calendars be compared within an industry.
+    """
+    shift = period_type.map(_BUCKET_SHIFT_DAYS).fillna(45)
+    mid = period_end - pd.to_timedelta(shift, unit="D")
+    year = mid.dt.year.astype("Int64").astype(str)
+    quarter = year + "Q" + mid.dt.quarter.astype("Int64").astype(str)
+    half = year + "H" + np.where(mid.dt.month > 6, "2", "1")
+    out = np.where(period_type == "FY", year, np.where(period_type == "FS", half, quarter))
+    return pd.Series(out, index=period_end.index, dtype=object).where(period_end.notna(), np.nan)
+
+
+def _modal(df: pd.DataFrame, keys: list[str], col: str) -> pd.DataFrame:
+    """Most frequent non-null value of ``col`` per key (ties broken alphabetically)."""
+    counts = (
+        df.dropna(subset=[col])
+        .groupby(keys + [col], sort=False)
+        .size()
+        .rename("n")
+        .reset_index()
+        .sort_values(keys + ["n", col], ascending=[True] * len(keys) + [False, True])
+    )
+    return counts.drop_duplicates(keys)[keys + [col]].rename(columns={col: f"{col}_mode"})
+
+
+def _filter_measure(df: pd.DataFrame, measure: str | None, table: str, q: _QualityLog) -> pd.DataFrame:
+    if measure is None or df["measure"].isna().all():
+        return df
+    keep = df["measure"].astype(str).str.upper().eq(measure.upper())
+    return q.drop(df, ~keep.to_numpy(), table, f"measure_not_{measure}")
+
+
+def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedData:
+    cfg = config or EngineConfig()
+    dc = cfg.data
+    q = _QualityLog()
+
+    est = conform(bundle.estimates, "estimates")
+    act = conform(bundle.actuals, "actuals")
+    sec = conform(bundle.securities, "securities") if bundle.securities is not None else empty("securities")
+    stops = conform(bundle.stops, "stops")
+    excl = conform(bundle.exclusions, "exclusions")
+    prices = conform(bundle.prices, "prices")
+    q.log("estimates", "input", len(est))
+    q.log("actuals", "input", len(act))
+
+    # --- estimates: basic validity -------------------------------------------------
+    est = _filter_measure(est, dc.measure, "estimates", q)
+    est = q.drop(est, est[TARGET + ["broker_id", "estimate_date"]].isna().any(axis=1), "estimates", "missing_key")
+    est = q.drop(est, ~np.isfinite(est["value"].to_numpy()), "estimates", "non_finite_value")
+    est["available_date"] = est["available_date"].fillna(est["estimate_date"])
+    est["available_date"] = est[["available_date", "estimate_date"]].max(axis=1)
+    if dc.estimator_level == "analyst":
+        est["estimator_id"] = np.where(
+            est["analyst_id"].notna(), est["broker_id"] + "|" + est["analyst_id"].astype(str), est["broker_id"]
+        )
+    else:
+        est["estimator_id"] = est["broker_id"]
+
+    record = TARGET + ["estimator_id", "value", "estimate_date", "available_date", "currency", "basis", "vendor_excluded"]
+    est = q.drop(est, est.duplicated(record, keep="first"), "estimates", "duplicate")
+    # Two different numbers from one estimator with the same dates: keep the last supplied.
+    est = est.sort_values(["available_date", "estimate_date"], kind="mergesort").reset_index(drop=True)
+    conflict = est.duplicated(TARGET + ["estimator_id", "estimate_date", "available_date"], keep="last")
+    est = q.drop(est, conflict, "estimates", "conflicting_duplicate")
+
+    for col in ("currency", "basis"):
+        if est[col].notna().any():
+            mode = _modal(est, TARGET, col)
+            merged = est[TARGET + [col]].merge(mode, on=TARGET, how="left")
+            bad = merged[col].notna() & merged[f"{col}_mode"].notna() & (merged[col] != merged[f"{col}_mode"])
+            est = q.drop(est, bad.to_numpy(), "estimates", f"{col}_mismatch")
+
+    # --- actuals ---------------------------------------------------------------------
+    act = _filter_measure(act, dc.measure, "actuals", q)
+    act = q.drop(act, act[TARGET].isna().any(axis=1), "actuals", "missing_key")
+    act = q.drop(act, ~np.isfinite(act["actual_value"].to_numpy()), "actuals", "non_finite_value")
+    imputed = act["announce_date"].isna()
+    lag = act["period_type"].map(dc.impute_report_lag_days).fillna(dc.default_report_lag_days)
+    act.loc[imputed, "announce_date"] = (act["period_end"] + pd.to_timedelta(lag, unit="D"))[imputed]
+    act["announce_imputed"] = imputed.to_numpy()
+    q.log("actuals", "announce_date_imputed_late", imputed.sum())
+    act = q.drop(act, act["announce_date"] < act["period_end"], "actuals", "announced_before_period_end")
+    # Later rows for the same period are restatements nobody had at the first announcement.
+    act = act.sort_values(TARGET + ["announce_date"], kind="mergesort").reset_index(drop=True)
+    act = q.drop(act, act.duplicated(TARGET, keep="first"), "actuals", "duplicate_or_restatement")
+    for col in ("currency", "basis"):
+        if act[col].notna().any() and est[col].notna().any():
+            merged = act[TARGET + [col]].merge(_modal(est, TARGET, col), on=TARGET, how="left")
+            bad = merged[col].notna() & merged[f"{col}_mode"].notna() & (merged[col] != merged[f"{col}_mode"])
+            act = q.drop(act, bad.to_numpy(), "actuals", f"{col}_mismatch_with_estimates")
+
+    # --- estimates vs actuals ----------------------------------------------------------
+    est = est.merge(act[TARGET + ["announce_date"]], on=TARGET, how="left")
+    # An estimate dated on or after the actual's announcement is not a forecast.
+    est = q.drop(est, (est["estimate_date"] >= est["announce_date"]).to_numpy(), "estimates", "made_on_or_after_announcement")
+    stale = est["announce_date"].isna() & (
+        est["estimate_date"] > est["period_end"] + pd.Timedelta(days=dc.max_report_lag_days)
+    )
+    est = q.drop(est, stale.to_numpy(), "estimates", "period_long_over_without_actual")
+
+    # --- industry and calendar buckets ---------------------------------------------------
+    sec = sec.dropna(subset=["security_id"]).drop_duplicates("security_id", keep="last")
+    industry = sec.set_index("security_id")["industry"]
+    est["industry"] = est["security_id"].map(industry)
+    act["industry"] = act["security_id"].map(industry)
+    q.log("securities", "estimated_securities_without_industry", est.loc[est["industry"].isna(), "security_id"].nunique())
+    est["period_bucket"] = period_bucket(est["period_type"], est["period_end"])
+    act["period_bucket"] = period_bucket(act["period_type"], act["period_end"])
+
+    # --- point-in-time helper: trailing typical |actual| per security ------------------
+    lag_days = pd.Timedelta(days=cfg.skill.actual_lag_days)
+    levels = act.sort_values(["security_id", "period_type", "announce_date"], kind="mergesort").reset_index(drop=True)
+    grp = levels.groupby(["security_id", "period_type"], sort=False)
+    levels["abs_actual"] = levels["actual_value"].abs()
+    levels["abs_change"] = grp["actual_value"].diff().abs()
+    roll = lambda col: (
+        levels.groupby(["security_id", "period_type"], sort=False)[col]
+        .rolling(cfg.scale.trailing_periods, min_periods=1).mean()
+        .reset_index(level=[0, 1], drop=True)
+    )
+    levels["trailing_mean"] = roll("actual_value")
+    levels["trailing_abs"] = roll("abs_actual")
+    levels["trailing_vol"] = roll("abs_change")
+    levels["available_date"] = levels["announce_date"] + lag_days
+    levels = levels[["security_id", "period_type", "available_date", "trailing_mean", "trailing_abs", "trailing_vol"]]
+    levels = levels.sort_values("available_date", kind="mergesort").reset_index(drop=True)
+
+    # The estimator's previous number for the same target (revision size for cluster detection).
+    # Within a day, a later estimate_date supersedes an earlier one.
+    est = est.sort_values(TARGET + ["estimator_id", "available_date", "estimate_date"], kind="mergesort")
+    est["prev_value"] = est.groupby(TARGET + ["estimator_id"], sort=False)["value"].shift(1)
+    est = est.sort_values(["available_date", "estimate_date"], kind="mergesort").reset_index(drop=True)
+    est["row_id"] = np.arange(len(est))
+    q.log("estimates", "output", len(est))
+    q.log("actuals", "output", len(act))
+
+    return PreparedData(
+        estimates=est,
+        actuals=act,
+        levels=levels,
+        securities=sec.reset_index(drop=True),
+        stops=stops if stops is not None and len(stops) else None,
+        exclusions=excl if excl is not None and len(excl) else None,
+        prices=prices.sort_values("date", kind="mergesort").reset_index(drop=True)
+        if prices is not None and len(prices) else None,
+        quality=q.frame(),
+        config=cfg,
+    )

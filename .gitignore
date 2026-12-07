@@ -47,3 +47,6 @@ htmlcov/
 # Data files (optional - uncomment if you don't want to commit large CSVs)
 # *.csv
 # *.parquet
+
+# SmartEstimates run outputs
+smartestimates_out/
