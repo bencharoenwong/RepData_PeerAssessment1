@@ -1,0 +1,19 @@
+{
+  "_comment": "WRDS I/B/E/S extracts as CSV or Parquet files. statsum and prices are optional: statsum enables the consensus path, prices the return tests.",
+  "source": {
+    "type": "files",
+    "mapping": "wrds",
+    "paths": {
+      "estimates": "det_epsus.csv",
+      "actuals": "act_epsus.csv",
+      "securities": "industry.csv",
+      "stops": "stop_epsus.csv",
+      "consensus": "statsum_epsus.csv",
+      "prices": "prices.csv"
+    }
+  },
+  "mode": "detail",
+  "dates": {"start": "2018-01-05", "end": "2026-12-04", "freq": "W-FRI"},
+  "signals": true,
+  "output_dir": "signals_wrds_out"
+}

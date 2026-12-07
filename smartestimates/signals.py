@@ -32,8 +32,10 @@ SIGNALS = {
     "ps_accuracy": "same with one skill per broker (StarMine-like weighting)",
     "ps_recency": "(recency-weighted mean - consensus) / scale: the part of ps that needs no skill",
     "ps_skill": "ps - ps_recency: what skill weighting adds to the smart estimate",
-    "ps_industry": "industry part of the decomposed adjustment: skilled brokers' sector call",
-    "ps_firm": "firm-specific part of the decomposed adjustment: skilled brokers' stock call",
+    "ps_industry": "industry part of the decomposed adjustment (recency and skill): brokers' sector call",
+    "ps_firm": "firm-specific part of the decomposed adjustment (recency and skill): brokers' stock call",
+    "ps_industry_skill": "what industry-skill weighting adds (ps_skill = ps_industry_skill + ps_firm_skill)",
+    "ps_firm_skill": "what firm-skill weighting adds",
     "ps_clean": "(filtered mean - consensus) / scale: effect of dropping stale, clustered and outlier estimates",
     "smart_rev_4w": "smart-estimate revision over 4 weeks / scale",
     "cluster_30d": "direction of a revision cluster in the last 30 days (+1 / -1 / 0)",
@@ -190,6 +192,9 @@ def build_signals(panel: pd.DataFrame, data: PreparedData, revision_weeks=(4, 13
     if has("industry_adj", "firm_adj"):
         p["ps_industry"] = p["industry_adj"] / s
         p["ps_firm"] = p["firm_adj"] / s
+    if has("industry_adj", "industry_adj_recency", "firm_adj", "firm_adj_recency"):
+        p["ps_industry_skill"] = (p["industry_adj"] - p["industry_adj_recency"]) / s
+        p["ps_firm_skill"] = (p["firm_adj"] - p["firm_adj_recency"]) / s
     if has("filtered_mean"):
         p["ps_clean"] = (p["filtered_mean"] - p["consensus_mean"]) / s
     if has("vendor_smart"):

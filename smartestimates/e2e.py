@@ -15,6 +15,7 @@ signals should add nothing beyond recency (ps_recency).
 from __future__ import annotations
 
 import dataclasses as dc
+import json
 import time
 from concurrent.futures import ProcessPoolExecutor
 
@@ -49,15 +50,15 @@ SCENARIO_NOTES = {
 }
 METHODS = ["consensus_median", "filtered_mean", "est_recency", "est_accuracy", "est_decomposed"]
 BURN_IN_MONTHS = 27
-ENGINE_SIGNALS = ["ps", "ps_accuracy", "ps_recency", "ps_skill", "ps_industry", "ps_firm", "ps_clean", "rev_4w",
-                  "breadth", "cluster_30d", "sue", "peer_sue"]
+ENGINE_SIGNALS = ["ps", "ps_accuracy", "ps_recency", "ps_skill", "ps_industry_skill", "ps_firm_skill", "ps_industry",
+                  "ps_firm", "ps_clean", "rev_4w", "breadth", "cluster_30d", "sue", "peer_sue"]
 CONSENSUS_SIGNALS = ["rev_4w", "rev_13w", "ind_rev_4w", "firm_rev_4w", "breadth", "dispersion", "coverage_chg",
                      "sue", "peer_sue"]
 # Two joint regressions: does skill weighting add to recency, and which part of it (industry
 # or firm) carries the information, each next to the known consensus signals.
 FM_MODELS = {
     "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
-    "parts": ["ps_industry", "ps_firm", "rev_4w", "sue", "peer_sue"],
+    "skill_parts": ["ps_recency", "ps_industry_skill", "ps_firm_skill", "rev_4w", "sue", "peer_sue"],
 }
 
 
@@ -140,6 +141,7 @@ def run_one(scenario: str, seed: int, variant: str = "default", oracle: bool = T
         "n_estimate_rows": int(len(data.estimates)), "n_targets_scored": int(len(ev)),
         "ps_signals": float(both.get("n_signals", np.nan)), "ps_coverage": float(both.get("coverage", np.nan)),
         "ps_hit_rate": float(both.get("hit_rate", np.nan)), "ps_p_value": float(both.get("p_value_vs_50pct", np.nan)),
+        "ps_base_rate": float(both.get("base_rate", np.nan)), "ps_p_vs_base": float(both.get("p_value_vs_base", np.nan)),
         **{f"skill_{k}": v for k, v in rec.items() if k != "n_brokers"},
         **{f"dq_{step}": int(v) for (table, step), v in q.items() if table == "estimates" and step not in ("input", "output")},
         **{f"excluded_{k.replace('n_excluded_', '')}": int(v) for k, v in excl.items()},
@@ -293,11 +295,12 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
                            f"{_fmt(a['dm_t'], 1)} | {_pct(b['rmse_ratio']) if b is not None else ''} | "
                            f"{(str(int(b['seeds_better'])) + '/' + str(int(b['seeds']))) if b is not None else ''} |")
 
+    ran = [x for x in SCENARIOS if x in set(s["scenario"])]
     out.append("\n### Decomposed vs filtered mean by horizon (days to the report, level scale)\n")
     out.append("| scenario | 1-30d | 31-90d | 91-180d | 181-400d |")
     out.append("|---|---|---|---|---|")
     hz = s[(s["baseline"] == "filtered_mean") & (s["scale"] == "level") & (s["skills"] == "measured") & (s["method"] == "est_decomposed")]
-    for scen in SCENARIOS:
+    for scen in ran:
         h = hz[hz["scenario"] == scen].set_index("horizon")["rmse_ratio"]
         out.append(f"| {scen} | " + " | ".join(_pct(h.get(k)) for k in ("1-30d", "31-90d", "91-180d", "181-400d")) + " |")
 
@@ -305,7 +308,7 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
     out.append("| scenario | accuracy (measured) | accuracy (true skills) | decomposed (measured) | decomposed (true skills) |")
     out.append("|---|---|---|---|---|")
     me, orc = head("filtered_mean", "level"), head("filtered_mean", "level", skills="oracle")
-    for scen in SCENARIOS:
+    for scen in ran:
         cells = []
         for m in ("est_accuracy", "est_decomposed"):
             cells += [_pct(me.loc[(scen, m), "rmse_ratio"]) if (scen, m) in me.index else "",
@@ -314,20 +317,23 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
 
     d = diags[diags["variant"] == "default"].groupby("scenario")
     out.append("\n### Predicted surprise (|PS| >= 2%, last as-of within 30 days of the report) and skill recovery\n")
-    out.append("| scenario | signals per seed | coverage | hit rate | industry skill rho | firm skill rho | industry vs true firm rho |")
-    out.append("|---|---|---|---|---|---|---|")
+    out.append("Hit rate: share of signals whose sign matches the actual surprise. Base rate: what a sign drawn with the "
+               "same up/down mix would hit (the bar to clear).\n")
+    out.append("| scenario | signals per seed | coverage | hit rate | base rate | industry skill rho | firm skill rho | industry vs true firm rho |")
+    out.append("|---|---|---|---|---|---|---|---|")
     for scen in SCENARIOS:
         if scen not in d.groups:
             continue
         g = d.get_group(scen)
         out.append(f"| {scen} | {g['ps_signals'].mean():.0f} | {_fmt(g['ps_coverage'].mean(), 3)} | "
-                   f"{_fmt(g['ps_hit_rate'].mean(), 3)} | {_fmt(g.get('skill_industry_vs_true_industry', pd.Series(dtype=float)).mean(), 2)} | "
+                   f"{_fmt(g['ps_hit_rate'].mean(), 3)} | {_fmt(g.get('ps_base_rate', pd.Series(dtype=float)).mean(), 3)} | "
+                   f"{_fmt(g.get('skill_industry_vs_true_industry', pd.Series(dtype=float)).mean(), 2)} | "
                    f"{_fmt(g.get('skill_firm_vs_true_firm', pd.Series(dtype=float)).mean(), 2)} | "
                    f"{_fmt(g.get('skill_industry_vs_true_firm', pd.Series(dtype=float)).mean(), 2)} |")
 
-    if "dirty" in d.groups:
+    if "dirty" in d.groups and "injected" in diags.columns:
         g = d.get_group("dirty")
-        inj = pd.DataFrame(list(g["injected"])).sum()
+        inj = pd.DataFrame([json.loads(x) if isinstance(x, str) else x for x in g["injected"]]).sum()
         out.append("\n### Data problems injected vs caught (dirty scenario, summed over seeds)\n")
         out.append("| problem | injected rows | caught by |")
         out.append("|---|---|---|")

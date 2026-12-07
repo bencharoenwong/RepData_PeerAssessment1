@@ -184,13 +184,18 @@ def _truthy(s: pd.Series) -> pd.Series:
     return s.astype(object).map(lambda v: str(v).strip().lower() in {"1", "true", "t", "y", "yes", "1.0"})
 
 
-def qa_v2(strict_pit: bool = False) -> SourceMap:
+def qa_v2(strict_pit: bool = False, use_isopen: bool = False) -> SourceMap:
     """Mapping for the QA_V2_QUERIES result sets.
 
     ActivationDate is when a record entered the database (strict point-in-time), but for
     backfilled history it is the load date, which would hide old estimates from a backtest.
     Default: EffectiveDate (UTC) as availability, as the team's SQL does.
     ``strict_pit=True``: availability = ActivationDate.
+
+    ``use_isopen``: also treat ISOPEN = 0 as excluded. Off by default: if ISOPEN holds
+    today's state rather than the state when each record was made, every historical
+    estimate would be excluded. Turn it on once ``discover --probes`` (isopen_on_old_periods)
+    shows it is point-in-time; stale estimates are dropped by the age rules either way.
     """
     avail = "ACTIVATION_UTC" if strict_pit else "EFFECTIVE_UTC"
     return SourceMap(
@@ -201,8 +206,9 @@ def qa_v2(strict_pit: bool = False) -> SourceMap:
             derive={
                 "period_type": _v2_type,
                 # IsExcluded: left out of the I/B/E/S consensus. IsOpen = 0: no longer live.
-                "vendor_excluded": lambda df: _truthy(_col(df, "ISEXCLUDED", 0).fillna(0))
-                | ~_truthy(_col(df, "ISOPEN", 1).fillna(1)),
+                "vendor_excluded": (lambda df: _truthy(_col(df, "ISEXCLUDED", 0).fillna(0))
+                                    | ~_truthy(_col(df, "ISOPEN", 1).fillna(1))) if use_isopen
+                else (lambda df: _truthy(_col(df, "ISEXCLUDED", 0).fillna(0))),
             },
         ),
         actuals=TableMap(

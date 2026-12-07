@@ -1,0 +1,16 @@
+{
+  "_comment": "Consensus-only signals from QA Direct on Snowflake (no broker detail needed). Credentials: SNOWFLAKE_* environment variables. Run `python -m smartestimates discover --probes` first; if it wrote discover_out/queries.json, keep the 'queries' line.",
+  "source": {
+    "type": "snowflake",
+    "table_schema": "DBO",
+    "start": "2019-01-01",
+    "end": "2026-12-31",
+    "tables": ["actuals", "consensus", "securities"],
+    "queries": "discover_out/queries.json"
+  },
+  "mode": "consensus",
+  "dates": {"start": "2021-01-01", "end": "2026-12-04", "freq": "W-FRI"},
+  "signals": true,
+  "research": {"horizons": [5, 21, 63], "event_days": 30},
+  "output_dir": "signals_consensus_out"
+}

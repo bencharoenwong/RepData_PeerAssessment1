@@ -1,3 +1,10 @@
+> **SmartEstimates and earnings-expectation signals.** This repository also holds the
+> `smartestimates/` Python package: a point-in-time rebuild of the StarMine SmartEstimate
+> with industry vs firm-specific broker skill, consensus-only signals, and a research
+> harness. Start with [`HANDOVER.md`](HANDOVER.md), then [`docs/smartestimates.md`](docs/smartestimates.md)
+> and the [data schema plan](docs/data_schema.md). The rest of this README is the original
+> course assignment.
+
 ## Introduction
 
 It is now possible to collect a large amount of data about personal

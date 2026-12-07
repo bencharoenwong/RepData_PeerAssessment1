@@ -1,0 +1,30 @@
+{
+  "_comment": "Full engine from QA Direct broker detail: own SmartEstimate, industry/firm skill split and every signal. Load 2-3 years before the first as-of date so skills have history. Set use_isopen to true only if discover's isopen_on_old_periods probe shows ISOPEN is point-in-time.",
+  "source": {
+    "type": "snowflake",
+    "table_schema": "DBO",
+    "start": "2018-01-01",
+    "end": "2026-12-31",
+    "mapping": {
+      "base": "qa_v2",
+      "options": {
+        "strict_pit": false,
+        "use_isopen": false
+      }
+    }
+  },
+  "mode": "detail",
+  "engine": {
+    "combine": {
+      "method": "decomposed"
+    }
+  },
+  "dates": {
+    "start": "2021-01-01",
+    "end": "2026-12-04",
+    "freq": "W-FRI"
+  },
+  "detail": false,
+  "signals": true,
+  "output_dir": "signals_detail_out"
+}

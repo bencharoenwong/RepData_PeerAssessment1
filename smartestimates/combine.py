@@ -40,6 +40,7 @@ SUMMARY_COLUMNS = [
     "n_included", *[f"n_excluded_{r}" for r in REASONS],
     "filtered_mean", "filtered_median", "est_recency", "est_accuracy", "est_decomposed",
     "smart_estimate", "smart_method", "smart_fallback", "industry_adj", "firm_adj",
+    "industry_adj_recency", "firm_adj_recency",
     "predicted_surprise_pct", "surprise_signal", "low_coverage",
     "level_scale", "error_scale", "price", "eff_n_industry", "eff_n_firm",
     "max_weight_industry", "max_weight_firm", "cluster_start", "cluster_direction", "n_up_30d", "n_down_30d",
@@ -137,9 +138,10 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig,
         v = d["acc_firm"].to_numpy(float) * r
         w = d["acc_total"].to_numpy(float) * r
         x = d["value"].to_numpy(float)
+        eta = d["eta"].to_numpy(float)
         parts = pd.DataFrame({
             "r": r, "rx": r * x, "w": w, "wx": w * x, "u": u, "ut": u * tilt, "uu": u * u,
-            "v": v, "ve": v * d["eta"].to_numpy(float), "vv": v * v,
+            "v": v, "ve": v * eta, "vv": v * v, "rt": r * tilt, "re": r * eta,
         }, index=d.index)
         sums = parts.groupby([d[k] for k in GROUP], sort=False).sum()
         sums["filtered_mean"] = g["value"].mean()
@@ -156,6 +158,11 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig,
         m["est_accuracy"] = sums["wx"] / sums["w"]
         m["industry_adj"] = sums["scale"] * sums["ut"] / sums["u"]
         m["firm_adj"] = sums["scale"] * sums["ve"] / sums["v"]
+        # The same split with recency weights only (equal skills): these two add up to
+        # est_recency - filtered_mean, so industry_adj - industry_adj_recency and
+        # firm_adj - firm_adj_recency are exactly what skill weighting adds, by part.
+        m["industry_adj_recency"] = sums["scale"] * sums["rt"] / sums["r"]
+        m["firm_adj_recency"] = sums["scale"] * sums["re"] / sums["r"]
         m["est_decomposed"] = sums["filtered_mean"] + m["industry_adj"] + m["firm_adj"]
         m["eff_n_industry"] = sums["u"] ** 2 / sums["uu"]
         m["eff_n_firm"] = sums["v"] ** 2 / sums["vv"]
@@ -171,7 +178,8 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig,
         detail_extra["industry_tilt"] = d["tilt"]
         detail_extra["firm_deviation"] = d["eta"]
     for col in ["filtered_mean", "filtered_median", "est_recency", "est_accuracy", "est_decomposed",
-                "industry_adj", "firm_adj", "eff_n_industry", "eff_n_firm", "max_weight_industry", "max_weight_firm"]:
+                "industry_adj", "firm_adj", "industry_adj_recency", "firm_adj_recency", "eff_n_industry", "eff_n_firm",
+                "max_weight_industry", "max_weight_firm"]:
         if col not in summary.columns:
             summary[col] = np.nan
 

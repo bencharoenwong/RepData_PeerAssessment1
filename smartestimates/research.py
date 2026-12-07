@@ -153,21 +153,25 @@ def quantile_spread(panel: pd.DataFrame, signal: str, target: str, q: int = 5, m
 
 
 def fama_macbeth(panel: pd.DataFrame, signals, target: str, min_names: int = 20, lags: int = 1,
-                 by: str = "as_of") -> pd.DataFrame:
+                 by: str = "as_of", rank_target: bool = True) -> pd.DataFrame:
     """Per-group regression of the target on cross-sectional signal ranks (scaled to [-0.5, 0.5]).
 
     The slope of a signal is its effect holding the others fixed: use it to test whether
-    a new signal (say ps_firm) adds information beyond known ones (rev_4w, sue).
+    a new signal (say ps_firm_skill) adds information beyond known ones (rev_4w, sue).
+    The target is ranked too by default: a few extreme surprises (near-zero EPS, a bad
+    consensus) would otherwise decide every slope. Set ``rank_target=False`` for slopes in
+    the target's own units (e.g. returns).
     """
     cols = [s for s in signals if s in panel.columns]
     d = _per_date(panel, [*cols, target], max(min_names, len(cols) + 3), by)
     if d.empty or not cols:
         return pd.DataFrame(columns=["signal", "slope", "t", "dates"])
     ranks = d.groupby(by)[cols].rank(pct=True) - 0.5
+    ys = (d.groupby(by)[target].rank(pct=True) - 0.5) if rank_target else d[target]
     coefs = []
     for date, idx in d.groupby(by).groups.items():
         x = np.column_stack([np.ones(len(idx)), ranks.loc[idx].to_numpy(float)])
-        y = d.loc[idx, target].to_numpy(float)
+        y = ys.loc[idx].to_numpy(float)
         if np.linalg.matrix_rank(x) < x.shape[1]:
             continue
         coefs.append(np.linalg.lstsq(x, y, rcond=None)[0][1:])

@@ -89,6 +89,15 @@ def _dates(spec: dict):
     return pd.date_range(d["start"], d["end"], freq=d.get("freq", "W-FRI"))
 
 
+# Joint regressions run by default, each where its signals exist: does skill weighting add
+# to recency, through which part, and which consensus signals carry separate information.
+FM_DEFAULT = {
+    "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
+    "skill_parts": ["ps_recency", "ps_industry_skill", "ps_firm_skill", "rev_4w", "sue", "peer_sue"],
+    "consensus": ["rev_4w", "breadth", "dispersion", "sue", "peer_sue"],
+}
+
+
 def research_outputs(sig: pd.DataFrame, data, out: Path, research: dict) -> list[str]:
     """Signal tests next to the signals: event-level (by report season) and on returns."""
     from .research import (add_forward_returns, add_forward_surprise, event_sample, fama_macbeth,
@@ -97,21 +106,23 @@ def research_outputs(sig: pd.DataFrame, data, out: Path, research: dict) -> list
 
     names = [s for s in SIGNALS if s in sig.columns]
     written = []
-    panel = add_forward_surprise(sig, data)
     horizons = tuple(research.get("horizons", (5, 21, 63)))
+    one = one_per_security(add_forward_surprise(sig, data))       # one target per stock and date
     if data.prices is not None:
-        panel = add_forward_returns(panel, data, horizons=horizons, event_days=research.get("event_days", 30))
-    one = one_per_security(panel)
+        one = add_forward_returns(one, data, horizons=horizons, event_days=research.get("event_days", 30))
     events = event_sample(one, max_days=research.get("event_days", 30))
     targets = [t for t in ("fwd_surprise", "event_ret") if t in events.columns]
     if len(events):
         signal_report(events, names, targets=targets, by="season", lags=1).to_csv(
             out / "signal_report_events.csv", index=False)
         written.append("signal_report_events.csv")
-        fm_cols = research.get("fama_macbeth", [s for s in ("ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue")
-                                                 if s in events.columns])
-        if fm_cols:
-            fama_macbeth(events, fm_cols, "fwd_surprise", by="season").to_csv(out / "fama_macbeth.csv", index=False)
+        models = research.get("fama_macbeth", FM_DEFAULT)
+        if isinstance(models, list):
+            models = {"custom": models}
+        fms = [fama_macbeth(events, cols, "fwd_surprise", by="season").assign(model=name)
+               for name, cols in models.items() if all(c in events.columns for c in cols)]
+        if fms:
+            pd.concat(fms, ignore_index=True).to_csv(out / "fama_macbeth.csv", index=False)
             written.append("fama_macbeth.csv")
     rets = [f"ret_{h}d" for h in horizons if f"ret_{h}d" in one.columns]
     if rets:
@@ -220,18 +231,31 @@ def cmd_simulate(args) -> int:
 def cmd_e2e(args) -> int:
     from .e2e import SCENARIOS, report_tables, run_study, scale_test
 
+    out = Path(args.out)
+    if args.report_only:
+        # Rebuild the tables from a previous run's CSVs (no simulation).
+        rows = pd.read_csv(out.with_suffix(".rows.csv"))
+        diags = pd.read_csv(out.with_suffix(".diagnostics.csv"))
+        signals = pd.read_csv(out.with_suffix(".signals.csv")) if out.with_suffix(".signals.csv").exists() else None
+        scale_file = out.with_suffix(".scale.json")
+        scale = json.loads(scale_file.read_text()) if scale_file.exists() else None
+        out.write_text(report_tables(rows, diags, scale, signals), encoding="utf-8")
+        print(f"rebuilt {out} from saved CSVs")
+        return 0
     seeds = tuple(range(1, args.seeds + 1))
     variants = () if args.quick else ("default", "no_cluster", "recency_90d", "no_recency", "light_shrinkage", "strong_shrinkage")
     scenarios = ["decomposed", "null"] if args.quick else list(SCENARIOS)
     rows, diags, signals = run_study(scenarios=scenarios, seeds=seeds, variants=variants or ("default",),
                                      workers=args.workers)
-    scale = None if args.quick else scale_test()
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report_tables(rows, diags, scale, signals), encoding="utf-8")
+    # Save the raw results first, so a reporting problem never loses a long run.
     rows.to_csv(out.with_suffix(".rows.csv"), index=False)
     signals.to_csv(out.with_suffix(".signals.csv"), index=False)
-    diags.drop(columns=["injected"]).to_csv(out.with_suffix(".diagnostics.csv"), index=False)
+    diags.assign(injected=diags["injected"].map(json.dumps)).to_csv(out.with_suffix(".diagnostics.csv"), index=False)
+    scale = None if args.quick else scale_test()
+    if scale:
+        out.with_suffix(".scale.json").write_text(json.dumps(scale, indent=2, default=float))
+    out.write_text(report_tables(rows, diags, scale, signals), encoding="utf-8")
     print(f"wrote {out} ({len(diags)} runs)")
     return 0
 
@@ -259,6 +283,7 @@ def main(argv=None) -> int:
     e.add_argument("--workers", type=int, default=4)
     e.add_argument("--quick", action="store_true", help="two scenarios, no sensitivity or scale test")
     e.add_argument("--out", default="docs/e2e_results.md")
+    e.add_argument("--report-only", action="store_true", help="rebuild the tables from the CSVs of a previous run")
     e.set_defaults(fn=cmd_e2e)
     args = p.parse_args(argv)
     return args.fn(args)

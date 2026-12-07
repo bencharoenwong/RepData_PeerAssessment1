@@ -100,6 +100,9 @@ def test_predicted_surprise_splits_into_clean_industry_and_firm_parts(small_sim)
     np.testing.assert_allclose(s.loc[ok, "ps"], s.loc[ok, "ps_clean"] + s.loc[ok, "ps_industry"] + s.loc[ok, "ps_firm"],
                                atol=1e-10)
     np.testing.assert_allclose(s.loc[ok, "ps_skill"], s.loc[ok, "ps"] - s.loc[ok, "ps_recency"], atol=1e-12)
+    # The skill increment splits exactly into its industry and firm parts.
+    np.testing.assert_allclose(s.loc[ok, "ps_skill"], s.loc[ok, "ps_industry_skill"] + s.loc[ok, "ps_firm_skill"],
+                               atol=1e-10)
 
 
 # --- research harness -------------------------------------------------------------------------
@@ -138,6 +141,11 @@ def test_rank_ic_quantiles_and_fama_macbeth_recover_planted_effects():
     assert len(quantile_spread(p, "flag", "y")) == 30               # ties share a bucket; top vs rest still defined
     fm = fama_macbeth(p, ["a", "b"], "y").set_index("signal")
     assert fm.loc["a", "t"] > 10 and abs(fm.loc["b", "t"]) < 3
+    # A few huge target values must not decide the slopes (ranked target by default).
+    q = p.copy()
+    q.loc[q.index % 97 == 0, "y"] = 1e6 * np.sign(q.loc[q.index % 97 == 0, "b"])
+    robust = fama_macbeth(q, ["a", "b"], "y").set_index("signal")
+    assert robust.loc["a", "t"] > 10 and robust.loc["a", "t"] > 3 * abs(robust.loc["b", "t"])
     rep = signal_report(p, ["a", "b"], targets=("y",))
     assert set(rep["signal"]) == {"a", "b"} and rep.set_index("signal").loc["a", "ic_t"] > 10
 
@@ -212,3 +220,21 @@ def test_cli_consensus_mode_with_signals_and_research(tmp_path):
     events = pd.read_csv(out / "signal_report_events.csv")
     assert {"fwd_surprise", "event_ret"} <= set(events["target"]) and events["groups"].max() >= 5
     assert (out / "signal_report_returns.csv").exists() and (out / "consensus_panel.csv").exists()
+
+
+def test_example_run_files_are_valid():
+    from pathlib import Path
+
+    from smartestimates import EngineConfig
+
+    root = Path(__file__).resolve().parents[1] / "examples"
+    files = sorted(root.glob("*.json"))
+    assert len(files) >= 3
+    for f in files:
+        spec = json.loads(f.read_text())
+        EngineConfig.from_dict(spec.get("engine"))
+        src = spec["source"]
+        mapping = src.get("mapping", "wrds" if src["type"] == "files" else "qa_v2")
+        source_map_from_spec(mapping)
+        assert spec.get("mode", "detail") in ("detail", "consensus")
+        assert "dates" in spec or "as_of" in spec

@@ -66,7 +66,9 @@ def test_qa_v2_mapping_flags_and_strict_pit():
                             "ANNOUNCE_UTC": ["2024-07-20"], "ACTIVATION_UTC": ["2024-07-22"]})
     b = qa_v2().apply({"estimates": raw_est, "actuals": raw_act})
     assert list(b.estimates["period_type"][:2]) == ["FQ", "FY"] and pd.isna(b.estimates["period_type"][2])
-    assert list(b.estimates["vendor_excluded"]) == [False, True, True]
+    assert list(b.estimates["vendor_excluded"]) == [False, True, False]     # ISOPEN ignored unless trusted
+    assert list(qa_v2(use_isopen=True).apply({"estimates": raw_est, "actuals": raw_act}).estimates["vendor_excluded"]) \
+        == [False, True, True]
     assert str(b.estimates["available_date"].iloc[0]) == "2024-04-01"
     strict = qa_v2(strict_pit=True).apply({"estimates": raw_est, "actuals": raw_act})
     assert str(strict.estimates["available_date"].iloc[0]) == "2024-04-03"
