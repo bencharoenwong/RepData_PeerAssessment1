@@ -1,0 +1,64 @@
+# Accounting & risk change scanner (EDGAR)
+
+This replaces the sec-api.io scripts. The sec-api free tier stops at 100 requests, which rules it out for scaling. The new pipeline reads directly from SEC EDGAR, which is free, has no request cap and includes delisted filers.
+
+Design choices are tied to published research in [LITERATURE.md](LITERATURE.md).
+
+## Setup
+
+```bash
+pip install requests beautifulsoup4 lxml
+echo 'SEC_USER_AGENT=Your Name your.email@example.com' >> .env   # SEC requires a contact User-Agent
+```
+
+`.env` is gitignored. Downloads are cached in `cache/`, also gitignored, so re-runs don't hit SEC again.
+
+## Two stages
+
+**1. Screen: a wide net across all filers.** This uses EDGAR full-text search, which covers filings from 2001 onward.
+
+```bash
+python3 scan.py screen '"billing location" previously' --start 2015-01-01 --end 2025-12-31 --out screen
+```
+
+Full-text search matches the words anywhere in a filing, so use narrow phrases. Pairing generic words (`"geographic" "headquarters" "previously"`) returns 1,000+ companies.
+
+**2. Company scan: depth over time.** This works by CIK, including delisted companies.
+
+```bash
+python3 scan.py company 1045810 320193 --start 2024-01-01 --end 2025-12-31 --out validation/example
+```
+
+## What each filing gets (CSV row and JSON detail)
+
+**Accounting-change sentences.** These are classified over the whole document, not just Item 8. Financial statements are often elsewhere: Part IV F-pages, Exhibit 13, or 10-Ks laid out as a cross-reference index.
+
+| Category | Meaning |
+|---|---|
+| `geographic_attribution_change` | A statement of the geographic revenue basis together with change language ("previously…", "recast", "changed…basis") |
+| `segment_change` | Segment reorganization, realignment or recast |
+| `accounting_principle_change` | Change in accounting principle; "preferable" (ASC 250) |
+| `estimate_change` | Change in accounting estimate, including useful lives |
+| `error_correction` | Immaterial error, revision of previously issued statements, out-of-period adjustment |
+| `mandatory_adoption`, `conforming_reclassification` | Counted separately as boilerplate |
+
+**Geographic basis tracking.** The stated basis (billing, ship-to, headquarters, seller entity) is recorded for each filing. `geo_basis_shift` flags a change from the previous filing, even if the filing never says "previously".
+
+**Section comparison.** Risk factors and MD&A are compared with the comparable prior filing: 10-K vs prior 10-K, and 10-Q vs the same quarter a year earlier. Output includes cosine and Jaccard similarity, plus the added, removed and modified paragraphs.
+
+**Explicit statuses.** Statuses are `ok`, `too_short`, `missing` and `download_or_parse_error`. A parse failure is never reported as "no change". Many 10-Qs just say "no material changes" in Item 1A, which shows up as `too_short`; Filzen (2015) treats that as the baseline.
+
+## Validation so far
+
+See `validation/`. NVIDIA (CIK 1045810), filings from Aug 2024 to Nov 2025:
+
+- The only `geographic_attribution_change` is in the 10-Q filed 2025-11-19.
+- `geo_basis_shift` flags billing_location → customer_headquarters in that filing, with no false shift earlier.
+
+## Known limitations
+
+- Risk factors are matched by paragraph, not by heading-delimited factor, because formatting is lost in text conversion. A heavily rewritten factor appears as added + removed.
+- Similarity is not yet length-adjusted or ranked within each period (see LITERATURE.md, next steps).
+- Some idiosyncratic 10-K layouts still fail section splitting. GE's MD&A, for example, comes back `too_short`. Sentence classification is unaffected because it runs on the whole document.
+- Foreign private issuers (20-F/6-K) aren't included yet.
+- Recall beyond NVIDIA is unmeasured until the screen validation is reviewed by hand.

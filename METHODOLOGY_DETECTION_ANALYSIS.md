@@ -415,7 +415,7 @@ Status: MATERIAL CHANGE with recast
 Details:
 - Previous Method: Billing location of customers
 - Current Method: Customer headquarters location
-- Effective: Q1 FY2026 (first appeared in May 2025 filing)
+- Effective: Q3 FY2026 (first appears in the 10-Q filed 2025-11-19; the May and August 2025 10-Qs still use billing location)
 - Prior Periods: Recast to reflect new methodology
 - Reason: "Billing location often reflected centralized invoicing location,
           even though products were almost always shipped elsewhere. New
@@ -513,7 +513,7 @@ Recommendation: REVIEW FILING
 
 3. **Improve Output:**
    - Instead of: "Found: geographic revenue, billing location"
-   - Provide: "Change detected: billing location → customer headquarters (Q1 FY2026)"
+   - Provide: "Change detected: billing location → customer headquarters (Q3 FY2026)"
 
 4. **Validate Against Known Cases:**
    - Test against Nvidia (known change)

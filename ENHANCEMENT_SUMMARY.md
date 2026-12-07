@@ -221,7 +221,7 @@ Created detailed guides:
 delisted_retailers = [
     ("1005414", "Toys R Us"),     # Bankrupt 2018
     ("1310067", "Sears"),          # Bankrupt 2018
-    ("1013488", "Borders Books"),  # Bankrupt 2011
+    ("940510", "Borders Group"),  # Bankrupt 2011
 ]
 
 for cik, name in delisted_retailers:

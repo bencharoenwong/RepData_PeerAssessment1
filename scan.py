@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""
+Accounting / risk change scanner (EDGAR backend).
+
+Two entry points:
+
+  screen   Wide net: EDGAR full-text search over ALL filers for change language,
+           e.g. python3 scan.py screen '"billing location" previously' --start 2020-01-01
+
+  company  Deep scan of specific companies over time (CIKs work for delisted firms):
+           python3 scan.py company 1045810 320193 --start 2024-01-01 --end 2025-12-31
+
+For each 10-K/10-Q the company scan records:
+  - sentence-level accounting-change findings (detectors.classify_sentences)
+  - the stated geographic-attribution basis and whether it shifted vs the prior filing
+  - risk-factor and MD&A comparison against the comparable prior filing
+    (10-K vs prior 10-K; 10-Q vs same quarter one year earlier, per Lazy Prices)
+  - explicit extraction status, so a parse failure is never read as "no change"
+
+Outputs: <out>.json (full detail) and <out>.csv (one row per filing).
+"""
+
+import argparse
+import csv
+import json
+import sys
+from datetime import date, timedelta
+
+import detectors
+import edgar
+
+SECTIONS = ("risk_factors", "mdna")
+CORE_BASES = {"billing_location", "ship_to_location", "customer_headquarters", "seller_location"}
+
+
+def _d(s):
+    return date.fromisoformat(s)
+
+
+def comparable_prior(filing, history):
+    """10-K -> previous 10-K. 10-Q -> 10-Q whose period ended ~1 year earlier."""
+    if not filing.period:
+        return None
+    p = _d(filing.period)
+    best = None
+    for h in history:
+        if h.form != filing.form or not h.period or h.filed >= filing.filed:
+            continue
+        gap = (p - _d(h.period)).days
+        if 330 <= gap <= 400 and (best is None or h.filed > best.filed):
+            best = h
+    return best
+
+
+def _summarise_cmp(c, keep=15):
+    return {k: (v[:keep] if isinstance(v, list) else v) for k, v in c.items()} | {
+        "n_added": len(c["added"]), "n_removed": len(c["removed"]), "n_modified": len(c["modified"])}
+
+
+def scan_company(cik, start, end, verbose=True):
+    # Fetch an extra ~14 months of history so early filings have a comparison base.
+    lookback = (_d(start) - timedelta(days=430)).isoformat() if start else None
+    filings = edgar.company_filings(cik, start=lookback, end=end)
+    texts, secs = {}, {}
+
+    def load(f):
+        if f.accession not in texts:
+            try:
+                texts[f.accession] = edgar.document_text(f)
+                secs[f.accession] = edgar.split_sections(texts[f.accession])
+            except Exception as e:                      # record, don't hide
+                texts[f.accession], secs[f.accession] = None, {"error": str(e)}
+        return texts[f.accession], secs[f.accession]
+
+    results, prev_bases = [], None
+    for f in filings:
+        in_window = (not start or f.filed >= start)
+        text, sec = load(f)
+        if text is None:
+            if in_window:
+                results.append({"cik": f.cik, "company": f.company, "form": f.form, "filed": f.filed,
+                                "period": f.period, "url": f.url, "status": "download_or_parse_error",
+                                "error": sec.get("error")})
+            continue
+
+        findings = detectors.classify_sentences(text)
+        bases = sorted({b for x in findings if x["category"].startswith("geographic")
+                        for b in x["bases"]})
+        # Stated basis = bases named in basis statements (not in sentences describing the
+        # old method). Only the core bases count; "end customer" appears in caveats and
+        # "customer location" is generic, used only when nothing more specific is named.
+        named = {b for x in findings if x["category"] == "geographic_attribution_basis" for b in x["bases"]}
+        core = named & CORE_BASES
+        stated = sorted(core or (named & {"customer_location"}))
+        basis_shift = bool(prev_bases is not None and stated and prev_bases and set(stated) != set(prev_bases))
+        if stated:
+            prior_stated, prev_bases = prev_bases, stated
+        else:
+            prior_stated = prev_bases
+
+        if not in_window:
+            continue
+
+        row = {"cik": f.cik, "company": f.company, "form": f.form, "filed": f.filed, "period": f.period,
+               "url": f.url, "status": "ok", "doc_chars": len(text),
+               "findings": [x for x in findings if not x["boilerplate"]],
+               "boilerplate_counts": {}, "geo_basis": stated, "geo_basis_prior": prior_stated,
+               "geo_basis_shift": basis_shift, "sections": {}, "comparison": {}}
+        for x in findings:
+            if x["boilerplate"]:
+                row["boilerplate_counts"][x["category"]] = row["boilerplate_counts"].get(x["category"], 0) + 1
+
+        prior = comparable_prior(f, filings)
+        row["compared_to"] = prior.filed if prior else None
+        for name in SECTIONS:
+            s = sec[name]
+            row["sections"][name] = {"status": s.status, "chars": len(s.text), "method": s.method}
+            if prior is None:
+                continue
+            _, psec = load(prior)
+            if "error" in psec:
+                continue
+            ps = psec[name]
+            if s.status == "ok" and ps.status == "ok":
+                row["comparison"][name] = _summarise_cmp(detectors.compare_sections(ps.text, s.text))
+            else:
+                row["comparison"][name] = {"skipped": f"current={s.status}, prior={ps.status}"}
+        results.append(row)
+
+        if verbose:
+            cats = sorted({x["category"] for x in row["findings"]})
+            rf = row["comparison"].get("risk_factors", {})
+            print(f"  {f.form:5} {f.filed}  findings={cats or '-'}"
+                  f"{'  GEO-BASIS-SHIFT ' + str(prior_stated) + '->' + str(stated) if basis_shift else ''}"
+                  f"  rf_cos={rf.get('cosine', rf.get('skipped', '-'))} +{rf.get('n_added', '')}/-{rf.get('n_removed', '')}",
+                  flush=True)
+    return results
+
+
+def write_outputs(results, out):
+    with open(out + ".json", "w") as fh:
+        json.dump(results, fh, indent=1)
+    cats = ["geographic_attribution_change", "segment_change", "accounting_principle_change",
+            "estimate_change", "error_correction"]
+    with open(out + ".csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["cik", "company", "form", "filed", "period", "status", "compared_to", *cats,
+                    "geo_basis", "geo_basis_prior", "geo_basis_shift",
+                    "rf_status", "rf_cosine", "rf_added", "rf_removed", "rf_modified",
+                    "mdna_status", "mdna_cosine", "mdna_added", "mdna_removed", "url"])
+        for r in results:
+            if r["status"] != "ok":
+                w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], r["status"]] +
+                           [""] * (len(cats) + 13) + [r["url"]])
+                continue
+            n = {c: sum(1 for x in r["findings"] if x["category"] == c) for c in cats}
+            rf, md = r["comparison"].get("risk_factors", {}), r["comparison"].get("mdna", {})
+            w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], "ok", r["compared_to"],
+                        *[n[c] for c in cats], "|".join(r["geo_basis"]),
+                        "|".join(r["geo_basis_prior"] or []), r["geo_basis_shift"],
+                        r["sections"]["risk_factors"]["status"], rf.get("cosine", ""), rf.get("n_added", ""),
+                        rf.get("n_removed", ""), rf.get("n_modified", ""),
+                        r["sections"]["mdna"]["status"], md.get("cosine", ""), md.get("n_added", ""),
+                        md.get("n_removed", ""), r["url"]])
+    print(f"\nwrote {out}.json and {out}.csv ({len(results)} filings)")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("screen")
+    s.add_argument("query")
+    s.add_argument("--start"); s.add_argument("--end")
+    s.add_argument("--max", type=int, default=500)
+    s.add_argument("--out", default="screen_results")
+    c = sub.add_parser("company")
+    c.add_argument("ciks", nargs="+", type=int)
+    c.add_argument("--start"); c.add_argument("--end")
+    c.add_argument("--out", default="company_scan")
+    a = ap.parse_args()
+
+    if a.cmd == "screen":
+        hits = edgar.full_text_search(a.query, start=a.start, end=a.end, max_hits=a.max)
+        with open(a.out + ".csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["cik", "company", "form", "filed", "period", "url"])
+            for h in hits:
+                w.writerow([h.cik, h.company, h.form, h.filed, h.period, h.filing().url])
+        print(f"{len(hits)} filings from {len({h.cik for h in hits})} companies -> {a.out}.csv")
+    else:
+        results = []
+        for cik in a.ciks:
+            print(f"\nCIK {cik}", flush=True)
+            results += scan_company(cik, a.start, a.end)
+        write_outputs(results, a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

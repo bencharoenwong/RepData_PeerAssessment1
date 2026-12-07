@@ -129,8 +129,8 @@ def extract_all_filings_for_company(cik, start_date, end_date):
 |---------|---------------------|-----|---------------|
 | Toys R Us | - | 0001005414 | 2018 |
 | Sears | SHLDQ | 0001310067 | 2018 |
-| RadioShack | - | 0001015922 | 2015 |
-| Borders Books | - | 0001013488 | 2011 |
+| RadioShack (now "RS Legacy Corp") | - | 0000096289 | 2015 |
+| Borders Group | - | 0000940510 | 2011 |
 
 **Scanner modification for delisted companies:**
 
@@ -288,7 +288,7 @@ semiconductor_companies = [
     ("2488", "AMD"),
     ("804328", "QUALCOMM"),
     ("1061302", "BROADCOM"),
-    ("200406", "INTEL"),
+    ("50863", "INTEL"),
     ("1524472", "MICRON"),
     ("1141391", "TEXAS INSTRUMENTS"),
     # ... more
@@ -323,8 +323,8 @@ for cik, data in results.items():
 delisted_retailers = [
     ("1005414", "Toys R Us"),
     ("1310067", "Sears"),
-    ("1013488", "Borders Books"),
-    ("814453", "Circuit City"),
+    ("940510", "Borders Group"),
+    ("104599", "Circuit City"),
 ]
 
 # Scan final 2 years before delisting
