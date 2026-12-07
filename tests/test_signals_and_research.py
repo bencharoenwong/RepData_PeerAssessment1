@@ -238,3 +238,16 @@ def test_example_run_files_are_valid():
         source_map_from_spec(mapping)
         assert spec.get("mode", "detail") in ("detail", "consensus")
         assert "dates" in spec or "as_of" in spec
+
+
+def test_fy_growth_uses_fy1_scale_and_an_empty_panel_is_fine():
+    rows = []
+    for sec, fy1, fy2 in (("S", 1.0, 1.2), ("T", 2.0, 1.8)):
+        rows += [dict(security_id=sec, period_type="FY", period_end="2024-12-31", as_of="2024-01-18", mean=fy1),
+                 dict(security_id=sec, period_type="FY", period_end="2025-12-31", as_of="2024-01-18", mean=fy2),
+                 dict(security_id=sec, period_type="FQ", period_end="2024-03-31", as_of="2024-01-18", mean=fy1 / 4)]
+    d = data_with(rows)
+    p = build_signals(consensus_panel(d, ["2024-02-16"]), d).groupby("security_id")["fy_growth"].agg(["min", "max"])
+    assert np.allclose(p.loc["S"], 0.2) and np.allclose(p.loc["T"], -0.1)     # same value on every row of the stock
+    empty = consensus_panel(d, ["2020-01-01"])
+    assert empty.empty and build_signals(empty, d).empty
