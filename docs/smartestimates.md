@@ -364,7 +364,91 @@ schema docs and should be confirmed on the data:
 
 ## Validation
 
-`RESULTS_PLACEHOLDER`
+The full tables are in [`e2e_results.md`](e2e_results.md), with the raw rows in `e2e_results.*.csv`. Rebuild them with
+`python -m smartestimates e2e --seeds 5 --workers 4` (about 15 minutes on 4 cores). `--report-only` rebuilds the tables from the CSVs.
+
+**Design.**
+
+- **Worlds.** Six simulated worlds, each with 5 seeds. A world has 120 firms in 6 industries, 110 brokers and 20 quarters. Raw data is in WRDS layout and goes through the whole pipeline.
+- **Backtest.** Weekly, 145 dates after a 27-month burn-in, scored against the actuals reported later. Errors are in scale units, clipped at 5.
+- **Significance.** One observation per target, clustered by security and report quarter (about 11 quarters, so |t| > 2.2 is significant at 5%).
+- **Oracle.** The same backtest with the true skills.
+
+| world | what differs |
+|---|---|
+| decomposed | industry and firm skill drawn independently per broker |
+| aligned | industry skill = firm skill |
+| null | all brokers equally skilled: weighting should not help |
+| dirty | decomposed + split/decimal/sign errors, duplicates, conflicts, NaNs, post-announcement rows, 5% unknown industry |
+| crash | decomposed + a −3 sd industry shock in all industries for two quarters |
+| sparse | 45 brokers covering 3–8 firms each (about 3 per firm) |
+
+**Accuracy: weighting only, vs the filtered mean, RMSE change (seeds better, t).**
+
+| world | accuracy (one skill) | decomposed | decomposed with true skills |
+|---|---|---|---|
+| decomposed | −3.5% (5/5, 5.1) | **−5.3%** (5/5, 4.5) | −11.0% |
+| aligned | −6.3% (5/5, 4.8) | −9.1% (5/5, 4.3) | −15.8% |
+| null | −0.2% (4/5, 0.8) | −0.3% (3/5, 0.4) | −0.2% |
+| dirty | −3.3% (5/5, 4.8) | −5.0% (5/5, 4.2) | −10.1% |
+| crash | −4.0% (5/5, 2.8) | −5.7% (5/5, 3.0) | −11.2% |
+| sparse | −1.4% (5/5, 2.3) | −2.4% (5/5, 2.1) | −4.6% |
+
+What the table shows:
+
+- **Where skills differ, the decomposition beats one-skill weighting** in every world. The measured skills capture about half of what the true skills would.
+- **The gain is largest close to the report:** −7.5% at 1–30 days in the decomposed world.
+- **With equal skills nothing is gained, and nothing significant is lost.**
+- **Price scaling** gives the same picture (e2e_results.md).
+
+**Cleaning, vs the vendor-style mean.**
+
+- In clean worlds, the filtered mean is up to 0.8% *worse* than the vendor-style mean: the 120-day age and cluster rules drop some estimates that still carry information.
+- In the dirty world, cleaning removes the injected errors and cuts RMSE by about 75%.
+
+**Predicted surprise.** A |PS| ≥ 2% signal calls the sign of the surprise 81% of the time in the decomposed world. The base rate is 51% and coverage is 17% of targets. In the null world the rate is 78%, from recency alone; see `ps_recency` below.
+
+**Signals: rank IC with the next surprise**, event sample, mean over seeds (t, clustered by security and season):
+
+| signal | decomposed | null | dirty | what it isolates |
+|---|---|---|---|---|
+| `ps` | 0.48 (16.1) | 0.37 (10.8) | 0.53 (20.4) | smart estimate vs consensus |
+| `ps_recency` | 0.41 (12.7) | 0.39 (11.2) | 0.48 (16.2) | recency weighting alone |
+| `ps_skill` | **0.28 (8.8)** | **0.02 (0.6)** | 0.24 (7.1) | what skill weighting adds |
+| `ps_industry_skill` | 0.15 (3.2) | 0.02 (0.7) | 0.13 (2.8) | ... through industry skill |
+| `ps_firm_skill` | 0.24 (8.2) | 0.01 (0.3) | 0.20 (7.0) | ... through firm skill |
+| `rev_4w` (consensus only) | 0.23 (6.7) | 0.18 (4.2) | 0.12 (3.6) | 4-week consensus revision |
+| `breadth` (consensus only) | 0.16 (4.7) | 0.14 (3.8) | 0.13 (4.1) | up minus down revisions |
+| `peer_sue` (consensus only) | 0.37 (7.5) | 0.35 (6.1) | 0.27 (4.6) | peers' recent surprises |
+
+**What each signal adds.** In one pooled regression on `ps_recency`, the two skill parts, `rev_4w`, `sue` and `peer_sue`:
+
+- decomposed world: `ps_industry_skill` t = 3.4, `ps_firm_skill` t = 8.2;
+- null world: 0.8 and −0.3.
+
+So both parts of the decomposition carry information of their own when skills really differ, and none when they don't.
+
+**Returns.**
+
+- **Announcement window.** `ps` has IC 0.12 (t 4.7) with the return from the next close through the report. `ps_skill` has 0.09 (t 3.3), against 0.01 (t 0.6) in the null world.
+- **21-day industry-neutral returns.** ICs are near zero everywhere, as expected: the simulated market moves only at reports.
+
+**How to read this.**
+
+- **The simulator decides some of these numbers.** Its brokers do not learn from peers' reports, so `peer_sue` predicts by construction. Consensus revisions predict partly because the consensus lags its freshest estimates.
+- **The tables show that the machinery works:**
+  - it finds effects that are there;
+  - it stays quiet on skill where there is none;
+  - its t-stats hold their size.
+- They are not evidence about real markets. That comes from running the same reports on QA Direct.
+
+**Data problems** (dirty world, 5 seeds):
+
+- all 229 estimates dated on or after the actual were dropped;
+- 8,803 of 8,821 exact duplicates and 2,652 of 2,659 conflicts were removed (the rest were already dropped for another reason);
+- the 5,218 rows with split, decimal or sign errors produced 7,738 outlier exclusions across as-of dates. Whatever got through barely matters: weighting gains in the dirty world (−5.0%) match the clean world's (−5.3%).
+
+**Scale.** A 1,200-firm, 700-broker universe (1.3M estimate rows) prepares in 14 s, builds skill records in 10 s, and costs 0.6 s per as-of date for 2,600 targets.
 
 ---
 

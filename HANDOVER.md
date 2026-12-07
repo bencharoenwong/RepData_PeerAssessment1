@@ -149,7 +149,20 @@ Also open: industry is static (today's classification), and estimate withdrawals
 
 ## Results summary (simulated)
 
-RESULTS_SUMMARY
+From `docs/e2e_results.md`: 6 simulated worlds × 5 seeds. t-stats are target-level, clustered by security and report quarter. The guide's Validation section has the full reading.
+
+- **Accuracy.** Where industry and firm skills differ, the decomposed estimate cuts RMSE by **5.3%** vs the filtered mean (5/5 seeds, t 4.5); one-skill weighting cuts it by 3.5%.
+  - The aligned world gains 9.1%, the dirty world 5.0% and the sparse world 2.4% (t 2.1).
+  - The null world (equal skills) gains −0.3% (t 0.4): no false gain.
+  - Measured skills capture about half of the true-skill gain (−11.0%).
+  - The gain is largest within 30 days of the report (−7.5%).
+- **Cleaning.** It costs up to 0.8% in clean worlds: the age and cluster rules drop some informative estimates; worth calibrating on real data. In the dirty world it saves about 75%.
+- **Signals vs the next surprise** (event sample, t clustered by security and season):
+  - `ps_skill`, what skill weighting adds, has IC **0.28 (t 8.8)** in the decomposed world and **0.02 (t 0.6)** in the null world.
+  - In a joint regression with recency and the consensus signals, `ps_industry_skill` (t 3.4) and `ps_firm_skill` (t 8.2) each add information where skills differ, and neither does in the null world.
+  - Consensus-only signals work without broker detail: `rev_4w` 0.23, `breadth` 0.16, `peer_sue` 0.37 (partly by the simulator's construction).
+- **Returns.** The skill signals predict announcement-window returns (`ps_skill` IC 0.09, t 3.3). 21-day industry-neutral returns show nothing, as expected: the simulated market moves only at reports.
+- **Caveat.** These numbers show that the machinery finds real effects and holds its size. They are not evidence about real markets.
 
 ## Reference material used
 
