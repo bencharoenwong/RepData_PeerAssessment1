@@ -73,6 +73,9 @@ class FilterConfig:
     outlier_min_estimates: int = 3
     outlier_min_rel: float = 1.0
     outlier_ratio: float = 2.5
+    # ...or sit within outlier_split_tol of a common split factor of the median (2:1, 3:2,
+    # 3:1, 4:1, 5:1, 10:1 or the inverse): the signature of an unadjusted share-count change.
+    outlier_split_tol: float = 0.03
     # With fewer than outlier_min_estimates estimates there is no dispersion to judge by:
     # exclude an estimate more than history_k typical levels away from recent actuals.
     history_k: float = 10.0
@@ -84,7 +87,7 @@ class FilterConfig:
         _check_positive(
             self, "max_age_days", "consensus_max_age_days", "cluster_window_days", "cluster_min_revision",
             "cluster_min_count", "outlier_k", "outlier_min_estimates", "outlier_min_rel", "max_unreported_days",
-            "outlier_ratio", "history_k",
+            "outlier_ratio", "history_k", "outlier_split_tol",
         )
         if self.consensus_max_age_days < self.max_age_days:
             raise ValueError("consensus_max_age_days must be >= max_age_days")

@@ -53,9 +53,26 @@ def test_stop_excludes_older_estimate_until_a_new_one():
 
 def test_restriction_interval_blocks_estimates_while_active():
     est = [E("S", "B1", 1.0, "2024-03-10"), E("S", "B2", 1.0, "2024-03-10")]
-    data = build(est, stops=[dict(security_id="S", broker_id="B1", stop_start="2024-03-01", stop_end="2024-03-20")])
+    data = build(est, stops=[dict(security_id="S", broker_id="B1", stop_start="2024-03-01", stop_end="2024-03-20",
+                                  is_restriction=True)])
     assert reasons(run(data, "2024-03-15")[1])["B1"] == "stopped"
     assert reasons(run(data, "2024-03-25")[1])["B1"] == ""
+
+
+def test_open_restriction_blocks_exactly_like_one_with_a_later_end():
+    """Production sees an empty end date; a backtest sees the end. Before it, both must agree."""
+    est = [E("S", "B1", 1.3, "2024-03-10"), E("S", "B2", 1.0, "2024-03-10"), E("S", "B3", 1.0, "2024-03-10")]
+    stop = dict(security_id="S", broker_id="B1", stop_start="2024-03-01", is_restriction=True)
+    open_ = run(build(est, stops=[stop]), "2024-04-01")[0]
+    ended = run(build(est, stops=[{**stop, "stop_end": "2024-06-01"}]), "2024-04-01")[0]
+    assert open_["consensus_mean"].item() == ended["consensus_mean"].item() == 1.0
+
+
+def test_coverage_stop_without_end_lets_a_new_estimate_resume():
+    est = [E("S", "B1", 1.0, "2024-02-01"), E("S", "B2", 1.0, "2024-02-01"), E("S", "B1", 1.2, "2024-03-10")]
+    data = build(est, stops=[dict(security_id="S", broker_id="B1", stop_start="2024-03-01")])
+    assert reasons(run(data, "2024-03-05")[1])["B1"] == "stopped"
+    assert reasons(run(data, "2024-03-15")[1])["B1"] == ""
 
 
 def test_vendor_flag_and_exclusion_window():
@@ -104,11 +121,45 @@ def test_mixed_direction_revisions_are_not_a_cluster():
     assert pd.isna(s["cluster_start"].item())
 
 
+def test_one_broker_revising_on_several_days_is_not_a_cluster():
+    est = five([1.0] * 5, date="2024-03-01")
+    est += [E("S", "B1", v, day) for v, day in ((1.05, "2024-04-10"), (1.10, "2024-04-11"), (1.15, "2024-04-12"))]
+    s, d = run(build(est), "2024-04-15")
+    assert pd.isna(s["cluster_start"].item())
+    assert s["n_included"].item() == 5
+
+
+def test_cluster_direction_is_recorded():
+    s, _ = run(_cluster_data(), "2024-04-15")
+    assert s["cluster_direction"].item() == 1.0
+    down = five([1.0] * 5, date="2024-03-01") + [E("S", f"B{i}", 0.9, "2024-04-11") for i in (1, 2, 3)]
+    s, _ = run(build(down), "2024-04-15")
+    assert s["cluster_direction"].item() == -1.0
+
+
 # --- outliers: catch data errors, keep bold calls -------------------------------------------------
 
 def test_split_error_is_an_outlier():
     d = run(build(five([1.0, 1.02, 0.98, 1.01, 10.1])), "2024-04-02")[1]
     assert reasons(d)["B5"] == "outlier"
+
+
+def test_two_for_one_and_three_for_two_split_errors_are_outliers():
+    for bad in (2.0, 0.5, 1.5, 0.667):
+        d = run(build(five([1.0, 1.02, 0.98, 1.01, bad])), "2024-04-02")[1]
+        assert reasons(d)["B5"] == "outlier", bad
+
+
+def test_minority_currency_or_basis_is_excluded_at_each_date():
+    """Majority decided from what is live at the date, not from the target's whole history."""
+    est = [E("S", "B1", 1.0, "2024-03-01", basis="P"), E("S", "B2", 1.02, "2024-03-01", basis="P"),
+           E("S", f"B3", 1.01, "2024-05-01", basis="D"), E("S", "B4", 1.01, "2024-05-01", basis="D"),
+           E("S", "B5", 1.01, "2024-05-02", basis="D")]
+    data = build(est, act=[A("S", 1.0, "2024-07-25")])
+    s, d = run(data, "2024-04-01")
+    assert s["n_included"].item() == 2 and s["n_excluded_basis"].item() == 0
+    s, d = run(data, "2024-05-10")
+    assert reasons(d)["B1"] == "basis" and s["n_included"].item() == 3
 
 
 def test_sign_flip_and_decimal_shift_are_outliers():

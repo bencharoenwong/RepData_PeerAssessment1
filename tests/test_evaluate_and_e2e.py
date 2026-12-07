@@ -11,14 +11,29 @@ from smartestimates.evaluate import dm_test, newey_west_se, surprise_hits
 SMALL = dict(n_industries=4, firms_per_industry=10, n_brokers=60, n_quarters=14)
 
 
-def test_dm_test_detects_a_real_improvement_and_not_a_fake_one():
+def _scored_panel(rng, effect: float, n_quarters=16, firms=60, dates_per_target=12):
+    """Targets re-scored on consecutive dates with persistent errors and shared quarter shocks,
+    the structure that made per-date t-stats overstate significance."""
+    q = np.repeat(np.arange(n_quarters), firms)
+    tgt = np.arange(len(q))
+    quarter_shock = rng.normal(0, 0.3, n_quarters)[q]
+    target_effect = rng.normal(0, 0.5, len(q)) + quarter_shock
+    rows = np.repeat(tgt, dates_per_target)
+    diff = effect + target_effect[rows] + rng.normal(0, 0.05, len(rows))   # base loss - method loss
+    keys = pd.DataFrame({"security_id": rows.astype(str), "period_type": "FQ", "period_end": pd.Timestamp("2024-06-30")})
+    return np.zeros(len(rows)) + diff, np.zeros(len(rows)), keys, pd.Series(q[rows].astype(str))
+
+
+def test_dm_test_detects_a_real_improvement_and_keeps_its_size_under_the_null():
     rng = np.random.default_rng(0)
-    dates = np.repeat(pd.date_range("2020-01-03", periods=120, freq="W-FRI"), 20)
-    base = 1 + rng.normal(0, 0.5, len(dates))
-    _, t_real, p_real = dm_test(base, base - 0.1 + rng.normal(0, 0.1, len(dates)), dates)
-    _, t_none, _ = dm_test(base, base + rng.normal(0, 0.1, len(dates)), dates)
-    assert t_real > 5 and p_real < 1e-6
-    assert abs(t_none) < 3
+    lb, lm, keys, cl = _scored_panel(rng, effect=0.5)
+    _, t_real, p_real = dm_test(lb, lm, keys, cl)
+    assert t_real > 3 and p_real < 0.01
+    rejections = 0
+    for _ in range(200):
+        lb, lm, keys, cl = _scored_panel(rng, effect=0.0, n_quarters=12, firms=20, dates_per_target=6)
+        rejections += dm_test(lb, lm, keys, cl)[2] < 0.05
+    assert rejections / 200 < 0.10          # nominal 5%; per-date NW t-stats rejected ~36%
     assert newey_west_se(np.ones(10), 3) == 0.0
 
 
@@ -33,6 +48,9 @@ def test_surprise_hits_counts_direction_and_coverage():
     assert h.loc["up", "n_signals"] == 3 and np.isclose(h.loc["up", "hit_rate"], 2 / 3)
     assert h.loc["down", "n_signals"] == 2 and np.isclose(h.loc["down", "hit_rate"], 1 / 2)
     assert np.isclose(h.loc["both", "coverage"], 5 / 6)
+    # The bar is the base rate, not 50%: 3 of 6 targets beat, 2 missed.
+    assert np.isclose(h.loc["up", "base_rate"], 3 / 6) and np.isclose(h.loc["down", "base_rate"], 2 / 6)
+    assert np.isclose(h.loc["both", "base_rate"], (3 * 3 / 6 + 2 * 2 / 6) / 5)
 
 
 def test_small_end_to_end_run_is_sane():

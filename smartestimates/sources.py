@@ -121,17 +121,32 @@ _SNOWFLAKE_ENV = {
 }
 
 
-def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMap | None = None,
-                     table_schema: str = "DBO", strict_pit: bool = False, measure: int = 9,
-                     connect_kwargs: Mapping[str, Any] | None = None) -> SQLSource:
-    """QA Direct I/B/E/S v2 on Snowflake. Credentials come from SNOWFLAKE_* environment variables
-    (or ``connect_kwargs``), never from code. Call ``.load(start=..., end=...)``."""
+def snowflake_connector(connect_kwargs: Mapping[str, Any] | None = None) -> Callable[[], Any]:
+    """A factory for Snowflake connections. Credentials come from SNOWFLAKE_* environment
+    variables (or ``connect_kwargs``), never from code or run files."""
     try:
         import snowflake.connector
     except ImportError as exc:  # pragma: no cover - depends on the environment
-        raise ImportError("snowflake_source needs `pip install snowflake-connector-python`") from exc
+        raise ImportError("Snowflake needs `pip install snowflake-connector-python`") from exc
     kwargs = {k: os.environ[v] for k, v in _SNOWFLAKE_ENV.items() if os.environ.get(v)}
     kwargs.update(connect_kwargs or {})
-    factory: Callable[[], Any] = lambda: snowflake.connector.connect(**kwargs)
-    return SQLSource(factory, queries or QA_V2_QUERIES, mapping or qa_v2(strict_pit=strict_pit),
+    return lambda: snowflake.connector.connect(**kwargs)
+
+
+def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMap | None = None,
+                     table_schema: str = "DBO", strict_pit: bool = False, measure: int = 9,
+                     connect_kwargs: Mapping[str, Any] | None = None, tables=None) -> SQLSource:
+    """QA Direct I/B/E/S v2 on Snowflake. Call ``.load(start=..., end=...)``.
+
+    ``queries`` replace the default ones by name (e.g. a consensus query written by
+    ``discover``); ``tables`` keeps only those queries (e.g. ["actuals", "consensus",
+    "securities"] when there is no broker detail).
+    """
+    q = {**QA_V2_QUERIES, **dict(queries or {})}
+    if tables is not None:
+        unknown = set(tables) - set(q)
+        if unknown:
+            raise KeyError(f"no query for tables {sorted(unknown)} (have {sorted(q)})")
+        q = {k: v for k, v in q.items() if k in set(tables)}
+    return SQLSource(snowflake_connector(connect_kwargs), q, mapping or qa_v2(strict_pit=strict_pit),
                      paramstyle="pyformat", schema=table_schema, params={"measure": measure})

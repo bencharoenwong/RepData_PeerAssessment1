@@ -16,6 +16,13 @@ Bayesian (they shrink noisy signals), so a noisier broker is less accurate, not 
 Raw output uses WRDS column names, so the full mapping -> prepare -> engine path is
 exercised. Data problems (split errors, duplicates, post-announcement estimates, ...) can
 be injected at chosen rates; ``truth['corruptions']`` records which rows were hit.
+
+Also produced: a monthly consensus history in the layout of WRDS ``statsum`` (for the
+consensus-only path), and daily prices. Prices move with market, industry and firm noise
+and react to earnings news the way the signal tests assume markets do: at each report,
+by ``earnings_jump`` per unit of standardized surprise against the consensus at the time
+(plus ``pead_share`` of that move drifting in over the next ``pead_days`` trading days).
+Prices come from their own random stream, so they never change the estimates of a seed.
 """
 from __future__ import annotations
 
@@ -69,6 +76,12 @@ class SimConfig:
     duplicate_prob: float = 0.0
     conflict_prob: float = 0.0
     post_announcement_prob: float = 0.0
+    # Prices (daily, business days) and their reaction to earnings surprises.
+    earnings_jump: float = 0.04
+    pead_share: float = 0.25
+    pead_days: int = 40
+    daily_vol: tuple[float, float, float] = (0.010, 0.008, 0.016)   # market, industry, firm
+    consensus_max_age_days: int = 180
 
     def dirty(self, scale: float = 1.0) -> "SimConfig":
         """The same world with realistic data problems injected."""
@@ -281,16 +294,18 @@ def simulate(cfg: SimConfig = SimConfig()) -> SimResult:
         "FPEDATS": pe[p_firm[pq["p"].to_numpy()], pq["q"].to_numpy()],
         "ASTPDATS": np.datetime64("1970-01-01", "ns") + pq["stop"].to_numpy().astype(np.int64) * _DAY,
     })
-    months = pd.date_range(start, end, freq="ME")
-    level = np.maximum(np.abs(mu), 0.25) * 4 * 16
-    path = level[:, None] * np.exp(np.cumsum(rng.normal(0, 0.08, (F, len(months))), axis=1))
-    prices = pd.DataFrame({
-        "TICKER": np.repeat(tickers, len(months)),
-        "DATE": np.tile(months.to_numpy(), F),
-        "PRICE": np.round(path.ravel(), 2),
-    })
+    # Consensus the market sees at each report: brokers' latest estimates of the last 180 days.
+    rep_t = _days(rep[j, ev_q])
+    live = (t < rep_t) & (t >= rep_t - cfg.consensus_max_age_days)
+    last = (pd.DataFrame({"i": i[live], "j": j[live], "q": ev_q[live], "t": t[live], "v": value[live]})
+            .sort_values("t", kind="mergesort").drop_duplicates(["i", "j", "q"], keep="last"))
+    cons_at_report = np.full((F, Q), np.nan)
+    g = last.groupby(["j", "q"])["v"].mean()
+    cons_at_report[g.index.get_level_values(0), g.index.get_level_values(1)] = g.to_numpy()
+    prices, std_surprise = _daily_prices(cfg, start, end, tickers, ind, mu, sigma, rep, actual, cons_at_report)
 
     detail, corruptions = _corrupt(detail, actuals, cfg, rng)
+    consensus = _statsum(detail, actuals, stops, cfg, start, end)
 
     sig_med_i, sig_med_f = np.median(sig_i), np.median(sig_f)
     archetype = np.select(
@@ -303,10 +318,84 @@ def simulate(cfg: SimConfig = SimConfig()) -> SimResult:
         "firms": pd.DataFrame({"security_id": tickers, "industry": [f"IND{x}" for x in ind], "mu": mu,
                                "sigma": sigma, "beta": beta, "fiscal_shift_months": shift}),
         "corruptions": corruptions,
+        "surprises": pd.DataFrame({"security_id": np.repeat(tickers, Q), "period_end": pe.ravel(),
+                                   "announce_date": rep.ravel(), "consensus_at_report": cons_at_report.ravel(),
+                                   "actual": actual.ravel(), "std_surprise": std_surprise.ravel()}),
     }
     raw = {"estimates": detail, "actuals": actuals.reset_index(drop=True), "securities": securities,
-           "stops": stops, "prices": prices}
+           "stops": stops, "prices": prices, "consensus": consensus}
     return SimResult(raw=raw, truth=truth, config=cfg, end=end)
+
+
+def _daily_prices(cfg: SimConfig, start, end, tickers, ind, mu, sigma, rep, actual, cons) -> tuple[pd.DataFrame, np.ndarray]:
+    """Business-day closes: factor noise plus a jump and drift at each report (separate random stream)."""
+    prng = np.random.default_rng([cfg.seed, 7919])
+    days = pd.bdate_range(start, end)
+    F, T, K = len(tickers), len(days), int(ind.max()) + 1
+    vm, vi, vf = cfg.daily_vol
+    beta_m = prng.uniform(0.7, 1.3, F)
+    r = (beta_m[:, None] * prng.normal(0.0003, vm, T)[None, :] + prng.normal(0, vi, (K, T))[ind]
+         + prng.normal(0, vf, (F, T)))
+    z = np.clip(np.nan_to_num((actual - cons) / sigma[:, None]), -4, 4)
+    when = np.searchsorted(days.to_numpy(), rep)          # first trading day on or after the report
+    jump = cfg.earnings_jump * z
+    for jj, qq in zip(*np.nonzero(when < T)):
+        d = when[jj, qq]
+        r[jj, d] += jump[jj, qq]
+        stop = min(T, d + 1 + cfg.pead_days)
+        if stop > d + 1:
+            r[jj, d + 1:stop] += cfg.pead_share * jump[jj, qq] / cfg.pead_days
+    level = np.maximum(np.abs(mu), 0.25) * 4 * 16
+    path = level[:, None] * np.exp(np.cumsum(r, axis=1))
+    prices = pd.DataFrame({"TICKER": np.repeat(tickers, T), "DATE": np.tile(days.to_numpy(), F),
+                           "PRICE": np.round(path.ravel(), 4)})
+    return prices, np.where(np.isfinite(cons), z, np.nan)
+
+
+def _statsum(detail: pd.DataFrame, actuals: pd.DataFrame, stops: pd.DataFrame, cfg: SimConfig, start, end) -> pd.DataFrame:
+    """Monthly consensus snapshots like WRDS ibes.statsum_epsus (statistics date: third Thursday).
+
+    Built from the published detail (errors included, vendor-excluded rows left out): each
+    broker's latest estimate seen by the date and made in the last 180 days, for targets
+    not yet reported, without stopped brokers. NUMUP / NUMDOWN count brokers whose latest
+    estimate moved since the previous statistics date.
+    """
+    d = detail.loc[np.isfinite(detail["VALUE"].to_numpy(float)) & (detail["EXCLUDED"].to_numpy() == 0),
+                   ["TICKER", "ESTIMATOR", "FPEDATS", "VALUE", "ANNDATS", "ACTDATS"]]
+    d = d.merge(actuals[["TICKER", "PENDS", "ANNDATS"]].rename(columns={"PENDS": "FPEDATS", "ANNDATS": "REPORT"}),
+                on=["TICKER", "FPEDATS"], how="left")
+    d = d.merge(stops[["TICKER", "ESTIMATOR", "FPEDATS", "ASTPDATS"]], on=["TICKER", "ESTIMATOR", "FPEDATS"], how="left")
+    d = d.sort_values(["ACTDATS", "ANNDATS"], kind="mergesort").reset_index(drop=True)
+    months = pd.date_range(start, end, freq="MS")
+    stat_dates = [m + pd.Timedelta(days=(3 - m.weekday()) % 7 + 14) for m in months]   # third Thursday
+    keys = ["TICKER", "ESTIMATOR", "FPEDATS"]
+    out, prev, prev_date = [], None, None
+    act = d["ACTDATS"].to_numpy()
+    for s in stat_dates:
+        if s > end:
+            break
+        w = d.iloc[: np.searchsorted(act, s.to_datetime64(), side="right")]
+        w = w.sort_values("ANNDATS", kind="mergesort").drop_duplicates(keys, keep="last")
+        alive = ((w["ANNDATS"] > s - pd.Timedelta(days=cfg.consensus_max_age_days))
+                 & (w["REPORT"].isna() | (w["REPORT"] > s)) & (w["ASTPDATS"].isna() | (w["ASTPDATS"] > s)))
+        w = w.loc[alive]
+        if prev is not None and len(w):
+            m = w.merge(prev[keys + ["VALUE"]].rename(columns={"VALUE": "PREV"}), on=keys, how="left")
+            moved = m["ANNDATS"] > prev_date
+            up = (moved & (m["VALUE"] > m["PREV"])).astype(int).to_numpy()
+            down = (moved & (m["VALUE"] < m["PREV"])).astype(int).to_numpy()
+        else:
+            up = down = np.zeros(len(w), dtype=int)
+        g = w.assign(UP=up, DOWN=down).groupby(["TICKER", "FPEDATS"])
+        stats = g["VALUE"].agg(MEANEST="mean", MEDEST="median", STDEV="std", HIGHEST="max", LOWEST="min",
+                               NUMEST="size").join(g[["UP", "DOWN"]].sum().rename(columns={"UP": "NUMUP", "DOWN": "NUMDOWN"}))
+        out.append(stats.reset_index().assign(STATPERS=s))
+        prev, prev_date = w, s
+    cons = pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+    cons["FPI"] = "6"
+    cons["MEASURE"] = "EPS"
+    cons["CURCODE"] = "USD"
+    return cons
 
 
 def _corrupt(detail: pd.DataFrame, actuals: pd.DataFrame, cfg: SimConfig, rng) -> tuple[pd.DataFrame, pd.DataFrame]:

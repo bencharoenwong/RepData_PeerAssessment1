@@ -4,7 +4,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="smartestimates",
-    version="2.0.0",
+    version="2.1.0",
     description="Point-in-time SmartEstimate-style consensus with an industry vs firm-specific skill decomposition",
     long_description=Path("docs/smartestimates.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",

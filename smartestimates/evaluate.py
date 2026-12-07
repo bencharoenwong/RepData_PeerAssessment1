@@ -1,9 +1,14 @@
 """Score estimates against the actuals reported after each as-of date.
 
 Errors are put on a common scale with the level scale computed at the as-of date (no
-look-ahead) and clipped so one bad record cannot dominate. Methods are compared with a
-Diebold-Mariano test on per-date average squared-error differences, using Newey-West
-standard errors because a target is re-scored on consecutive as-of dates.
+look-ahead) and clipped so one bad record cannot dominate.
+
+Significance: a target is re-scored on many consecutive as-of dates, so per-date averages
+are strongly autocorrelated and ordinary time-series t-stats overstate significance
+(about 2x on simulated data with no true difference). The test here therefore uses one
+observation per target (its average loss difference over the dates in the bucket) and
+clusters by the calendar quarter of the report, since targets reported in the same
+season share industry and market news. The t-stat has (clusters - 1) degrees of freedom.
 """
 from __future__ import annotations
 
@@ -40,20 +45,48 @@ def newey_west_se(x: np.ndarray, lags: int) -> float:
     return float(np.sqrt(max(s, 0.0) / n))
 
 
-def dm_test(loss_base: np.ndarray, loss_method: np.ndarray, dates, lags: int = 8) -> tuple[float, float, float]:
-    """Mean per-date loss improvement (base - method), its t-stat and two-sided p-value."""
-    d = pd.Series(loss_base - loss_method).groupby(np.asarray(dates)).mean().sort_index().to_numpy()
-    if len(d) < 3:
-        return float("nan"), float("nan"), float("nan")
-    se = newey_west_se(d, lags)
-    t = float(np.mean(d) / se) if se > 0 else float("nan")
-    p = float(2 * stats.norm.sf(abs(t))) if np.isfinite(t) else float("nan")
-    return float(np.mean(d)), t, p
+def clustered_mean_test(values, clusters) -> tuple[float, float, float, int]:
+    """Mean of ``values``, its cluster-robust t-stat, two-sided p-value (t with G-1 df), and G."""
+    v = pd.Series(np.asarray(values, float))
+    g = pd.Series(np.asarray(clusters)).astype(str)
+    ok = v.notna().to_numpy()
+    v, g = v[ok], g[ok]
+    n, n_clusters = len(v), g.nunique()
+    if n < 3 or n_clusters < 3:
+        return float(v.mean()) if n else float("nan"), float("nan"), float("nan"), int(n_clusters)
+    mean = float(v.mean())
+    sums = (v - mean).groupby(g.to_numpy()).sum()
+    var = float((sums ** 2).sum()) * n_clusters / (n_clusters - 1) / n ** 2
+    t = mean / np.sqrt(var) if var > 0 else float("nan")
+    p = float(2 * stats.t.sf(abs(t), n_clusters - 1)) if np.isfinite(t) else float("nan")
+    return mean, float(t), p, int(n_clusters)
+
+
+def report_quarter(announce_date: pd.Series) -> pd.Series:
+    return announce_date.dt.year.astype(str) + "Q" + announce_date.dt.quarter.astype(str)
+
+
+def dm_test(loss_base: np.ndarray, loss_method: np.ndarray, targets: pd.DataFrame,
+            cluster: pd.Series) -> tuple[float, float, float]:
+    """Mean loss improvement (base - method) per target, tested across targets clustered by ``cluster``.
+
+    ``targets``: one row per loss (the target keys); ``cluster``: per loss, e.g. report quarter.
+    """
+    d = pd.DataFrame({"d": np.asarray(loss_base, float) - np.asarray(loss_method, float),
+                      "c": np.asarray(cluster)}, index=targets.index)
+    keys = [targets[k] for k in targets.columns]
+    per_target = d.groupby(keys, sort=False).agg(d=("d", "mean"), c=("c", "first"))
+    mean, t, p, _ = clustered_mean_test(per_target["d"], per_target["c"])
+    return mean, t, p
 
 
 def score(scored: pd.DataFrame, methods=None, baseline: str = "consensus_mean", scale_col: str = "level_scale",
-          clip: float = 5.0, horizons=HORIZONS, lags: int = 8) -> pd.DataFrame:
-    """Accuracy of each method vs ``baseline`` overall and by horizon (days to the actual)."""
+          clip: float = 5.0, horizons=HORIZONS) -> pd.DataFrame:
+    """Accuracy of each method vs ``baseline`` overall and by horizon (days to the actual).
+
+    dm_t / dm_p: target-level test of the squared-error improvement, clustered by report
+    quarter (see the module docstring).
+    """
     methods = list(methods or DEFAULT_METHODS)
     buckets = [("all", 1, 10**6)] + [(f"{lo}-{hi}d", lo, hi) for lo, hi in horizons]
     rows = []
@@ -72,7 +105,8 @@ def score(scored: pd.DataFrame, methods=None, baseline: str = "consensus_mean", 
             mae, mae_b = np.mean(np.abs(e_ok)), np.mean(np.abs(eb_ok))
             differ = np.abs(e_ok) != np.abs(eb_ok)
             win = float(np.mean(np.abs(e_ok[differ]) < np.abs(eb_ok[differ]))) if differ.any() else float("nan")
-            gain, t, p = dm_test(eb_ok ** 2, e_ok ** 2, sub["as_of"].to_numpy()[ok], lags)
+            rows_ok = sub.loc[ok]
+            gain, t, p = dm_test(eb_ok ** 2, e_ok ** 2, rows_ok[TARGET], report_quarter(rows_ok["announce_date"]))
             rows.append({
                 "horizon": name, "method": m, "n": int(ok.sum()), "rmse": rmse, "mae": mae,
                 "rmse_ratio": rmse / rmse_b if rmse_b > 0 else np.nan,
@@ -87,8 +121,9 @@ def surprise_hits(scored: pd.DataFrame, threshold_pct: float = 2.0, max_horizon:
     """Does the sign of the predicted surprise call the sign of the actual surprise?
 
     Uses each target's last as-of row within ``max_horizon`` days of the announcement (one
-    observation per target, so a binomial test applies). Base rates are the share of all
-    those targets that actually beat / missed, the bar a signal must clear.
+    observation per target). The bar is not 50%: most firms beat consensus, so a signal is
+    compared with the base rate, the share of all those targets that beat (for "up") or
+    missed (for "down"); for "both", the rate a sign drawn with the same up/down mix would hit.
     """
     last = (scored.loc[scored["horizon_days"] <= max_horizon]
             .sort_values("as_of").drop_duplicates(TARGET, keep="last"))
@@ -98,15 +133,21 @@ def surprise_hits(scored: pd.DataFrame, threshold_pct: float = 2.0, max_horizon:
         return pd.DataFrame()
     ps = last[ps_col].to_numpy(float)
     surprise = np.sign(last["actual_value"].to_numpy(float) - last[base_col].to_numpy(float))
+    up_rate, down_rate = float(np.mean(surprise > 0)), float(np.mean(surprise < 0))
     rows = []
     for name, sig in (("up", ps >= threshold_pct), ("down", ps <= -threshold_pct), ("both", np.abs(ps) >= threshold_pct)):
         n = int(sig.sum())
         hits = int((np.sign(ps[sig]) == surprise[sig]).sum())
-        base = {"up": np.mean(surprise > 0), "down": np.mean(surprise < 0), "both": np.nan}[name]
-        p = stats.binomtest(hits, n, 0.5, alternative="greater").pvalue if n else np.nan
+        if name == "both":
+            n_up = int((ps[sig] > 0).sum())
+            base = (n_up * up_rate + (n - n_up) * down_rate) / n if n else np.nan
+        else:
+            base = up_rate if name == "up" else down_rate
+        p50 = stats.binomtest(hits, n, 0.5, alternative="greater").pvalue if n else np.nan
+        pb = stats.binomtest(hits, n, min(max(base, 1e-9), 1 - 1e-9), alternative="greater").pvalue if n else np.nan
         rows.append({"direction": name, "n_targets": len(last), "n_signals": n,
                      "coverage": n / len(last), "hit_rate": hits / n if n else np.nan,
-                     "base_rate": base, "p_value_vs_50pct": p})
+                     "base_rate": base, "p_value_vs_base": pb, "p_value_vs_50pct": p50})
     return pd.DataFrame(rows)
 
 

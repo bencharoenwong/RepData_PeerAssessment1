@@ -75,12 +75,33 @@ def test_analyst_level_estimators():
     assert sorted(data.estimates["estimator_id"]) == ["B1|A1", "B1|A2"]
 
 
-def test_currency_mismatch_is_dropped():
+def test_minority_currency_is_excluded_at_the_as_of_date_not_in_prepare():
+    from conftest import run
+
     data = build([E("S", "B1", 1.0, "2024-04-01", currency="USD"),
                   E("S", "B2", 1.0, "2024-04-01", currency="USD"),
                   E("S", "B3", 150.0, "2024-04-01", currency="JPY")])
-    assert sorted(data.estimates["estimator_id"]) == ["B1", "B2"]
-    assert q(data, "currency_mismatch") == 1
+    assert len(data.estimates) == 3
+    s, d = run(data, "2024-04-02")
+    assert dict(zip(d["estimator_id"], d["reason"]))["B3"] == "basis"
+    assert s["consensus_mean"].item() == 1.0 and s["n_excluded_basis"].item() == 1
+
+
+def test_actual_in_another_currency_still_closes_the_period():
+    from conftest import run
+
+    est = [E("S", "B1", 1.0, "2024-04-01", currency="USD"), E("S", "B2", 1.0, "2024-04-01", currency="USD")]
+    data = build(est, act=[dict(A("S", 150.0, "2024-07-25"), currency="JPY")])
+    a = data.actuals.iloc[0]
+    assert np.isnan(a["actual_value"]) and a["announce_date"] == pd.Timestamp("2024-07-25")
+    assert q(data, "currency_differs_from_estimates_value_blanked", "actuals") == 1
+    assert run(data, "2024-08-01")[0].empty          # reported: no longer an open target
+
+
+def test_integer_yyyymmdd_dates_are_parsed_as_dates():
+    data = build([E("S", "B1", 1.0, 20240401, pe=20240630), E("S", "B2", 1.0, 20240402, pe=20240630)])
+    assert data.estimates["estimate_date"].min() == pd.Timestamp("2024-04-01")
+    assert data.estimates["period_end"].iloc[0] == pd.Timestamp("2024-06-30")
 
 
 def test_measure_filter():

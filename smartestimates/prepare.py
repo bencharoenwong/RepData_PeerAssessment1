@@ -25,6 +25,7 @@ class PreparedData:
     stops: pd.DataFrame | None = None
     exclusions: pd.DataFrame | None = None
     prices: pd.DataFrame | None = None
+    consensus: pd.DataFrame | None = None
     quality: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(columns=["table", "step", "rows"]))
     config: EngineConfig = field(default_factory=EngineConfig)
 
@@ -59,6 +60,22 @@ def period_bucket(period_type: pd.Series, period_end: pd.Series) -> pd.Series:
     return pd.Series(out, index=period_end.index, dtype=object).where(period_end.notna(), np.nan)
 
 
+def bucket_last_period_end(period_type: pd.Series, period_end: pd.Series) -> pd.Series:
+    """The latest period end that falls in the same calendar bucket as ``period_end``.
+
+    A bucket holds periods whose midpoint is in it, so a fiscal quarter ending in mid-May
+    still belongs to Q1: Q1's last possible period end is March 31 + 45 days.
+    """
+    shift = pd.to_timedelta(period_type.map(_BUCKET_SHIFT_DAYS).fillna(45), unit="D")
+    mid = period_end - shift
+    quarter_end = mid + pd.offsets.QuarterEnd(0)
+    year_end = mid + pd.offsets.YearEnd(0)
+    half_end = pd.to_datetime(pd.DataFrame({"year": mid.dt.year, "month": np.where(mid.dt.month > 6, 12, 6),
+                                            "day": np.where(mid.dt.month > 6, 31, 30)}), errors="coerce")
+    end = np.where(period_type == "FY", year_end, np.where(period_type == "FS", half_end, quarter_end))
+    return (pd.Series(pd.to_datetime(end), index=period_end.index) + shift).dt.normalize().astype("datetime64[ns]")
+
+
 def _modal(df: pd.DataFrame, keys: list[str], col: str) -> pd.DataFrame:
     """Most frequent non-null value of ``col`` per key (ties broken alphabetically)."""
     counts = (
@@ -84,7 +101,7 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
     dc = cfg.data
     q = _QualityLog()
 
-    est = conform(bundle.estimates, "estimates")
+    est = conform(bundle.estimates, "estimates") if bundle.estimates is not None else empty("estimates")
     act = conform(bundle.actuals, "actuals")
     sec = conform(bundle.securities, "securities") if bundle.securities is not None else empty("securities")
     stops = conform(bundle.stops, "stops")
@@ -113,12 +130,8 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
     conflict = est.duplicated(TARGET + ["estimator_id", "estimate_date", "available_date"], keep="last")
     est = q.drop(est, conflict, "estimates", "conflicting_duplicate")
 
-    for col in ("currency", "basis"):
-        if est[col].notna().any():
-            mode = _modal(est, TARGET, col)
-            merged = est[TARGET + [col]].merge(mode, on=TARGET, how="left")
-            bad = merged[col].notna() & merged[f"{col}_mode"].notna() & (merged[col] != merged[f"{col}_mode"])
-            est = q.drop(est, bad.to_numpy(), "estimates", f"{col}_mismatch")
+    # Mixed currencies or bases are resolved per as-of date in the snapshot (reason "basis"):
+    # a majority taken over the whole history would use estimates not yet made.
 
     # --- actuals ---------------------------------------------------------------------
     act = _filter_measure(act, dc.measure, "actuals", q)
@@ -133,29 +146,57 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
     # Later rows for the same period are restatements nobody had at the first announcement.
     act = act.sort_values(TARGET + ["announce_date"], kind="mergesort").reset_index(drop=True)
     act = q.drop(act, act.duplicated(TARGET, keep="first"), "actuals", "duplicate_or_restatement")
-    for col in ("currency", "basis"):
-        if act[col].notna().any() and est[col].notna().any():
-            merged = act[TARGET + [col]].merge(_modal(est, TARGET, col), on=TARGET, how="left")
-            bad = merged[col].notna() & merged[f"{col}_mode"].notna() & (merged[col] != merged[f"{col}_mode"])
-            act = q.drop(act, bad.to_numpy(), "actuals", f"{col}_mismatch_with_estimates")
 
     # --- estimates vs actuals ----------------------------------------------------------
     est = est.merge(act[TARGET + ["announce_date"]], on=TARGET, how="left")
     # An estimate dated on or after the actual's announcement is not a forecast.
     est = q.drop(est, (est["estimate_date"] >= est["announce_date"]).to_numpy(), "estimates", "made_on_or_after_announcement")
-    stale = est["announce_date"].isna() & (
-        est["estimate_date"] > est["period_end"] + pd.Timedelta(days=dc.max_report_lag_days)
-    )
-    est = q.drop(est, stale.to_numpy(), "estimates", "period_long_over_without_actual")
+    # Decided without looking at whether an actual arrives later, so production and backtest agree.
+    stale = est["estimate_date"] > est["period_end"] + pd.Timedelta(days=dc.max_report_lag_days)
+    est = q.drop(est, stale.to_numpy(), "estimates", "made_long_after_period_end")
+
+    # An actual in a different currency or basis than the estimates it would score cannot be
+    # compared with them: its value is blanked, but its announce date still closes the period.
+    for col in ("currency", "basis"):
+        if act[col].notna().any() and est[col].notna().any():
+            merged = act[TARGET + [col]].merge(_modal(est, TARGET, col), on=TARGET, how="left")
+            bad = (merged[col].notna() & merged[f"{col}_mode"].notna() & (merged[col] != merged[f"{col}_mode"])).to_numpy()
+            act.loc[bad, "actual_value"] = np.nan
+            q.log("actuals", f"{col}_differs_from_estimates_value_blanked", bad.sum())
 
     # --- industry and calendar buckets ---------------------------------------------------
-    sec = sec.dropna(subset=["security_id"]).drop_duplicates("security_id", keep="last")
+    sec = sec.dropna(subset=["security_id"])
+    multi = sec.dropna(subset=["industry"]).groupby("security_id")["industry"].nunique()
+    q.log("securities", "securities_with_several_industries_last_kept", int((multi > 1).sum()))
+    sec = sec.drop_duplicates("security_id", keep="last")
     industry = sec.set_index("security_id")["industry"]
     est["industry"] = est["security_id"].map(industry)
     act["industry"] = act["security_id"].map(industry)
     q.log("securities", "estimated_securities_without_industry", est.loc[est["industry"].isna(), "security_id"].nunique())
     est["period_bucket"] = period_bucket(est["period_type"], est["period_end"])
     act["period_bucket"] = period_bucket(act["period_type"], act["period_end"])
+
+    # --- vendor consensus history (consensus-only path) --------------------------------
+    cons = conform(bundle.consensus, "consensus")
+    if cons is not None and len(cons):
+        q.log("consensus", "input", len(cons))
+        cons = q.drop(cons, cons[TARGET + ["as_of"]].isna().any(axis=1), "consensus", "missing_key")
+        cons = q.drop(cons, ~np.isfinite(cons["mean"].to_numpy()), "consensus", "non_finite_mean")
+        # Rows arrive ordered by full timestamps (schema.conform): a version replaced on the day
+        # it started never stood at the end of a day, and the day's last version wins.
+        cons = q.drop(cons, (cons["valid_to"].notna() & (cons["valid_to"] <= cons["as_of"])).to_numpy(),
+                      "consensus", "replaced_the_same_day")
+        cons = cons.sort_values(TARGET + ["as_of"], kind="mergesort").reset_index(drop=True)
+        cons = q.drop(cons, cons.duplicated(TARGET + ["as_of"], keep="last"), "consensus", "duplicate_as_of")
+        cons = cons.merge(act[TARGET + ["announce_date"]], on=TARGET, how="left")
+        # Statistics published on or after the actual describe a finished period.
+        cons = q.drop(cons, (cons["as_of"] >= cons["announce_date"]).to_numpy(), "consensus", "on_or_after_announcement")
+        cons["industry"] = cons["security_id"].map(industry)
+        cons["period_bucket"] = period_bucket(cons["period_type"], cons["period_end"])
+        cons = cons.sort_values("as_of", kind="mergesort").reset_index(drop=True)
+        q.log("consensus", "output", len(cons))
+    else:
+        cons = None
 
     # --- point-in-time helper: trailing typical |actual| per security ------------------
     lag_days = pd.Timedelta(days=cfg.skill.actual_lag_days)
@@ -193,6 +234,7 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
         exclusions=excl if excl is not None and len(excl) else None,
         prices=prices.sort_values("date", kind="mergesort").reset_index(drop=True)
         if prices is not None and len(prices) else None,
+        consensus=cons,
         quality=q.frame(),
         config=cfg,
     )

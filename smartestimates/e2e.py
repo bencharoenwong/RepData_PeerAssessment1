@@ -4,6 +4,13 @@ One run: simulate (WRDS-style raw tables) -> mapping -> prepare -> engine with m
 point-in-time skills -> weekly backtest after a burn-in -> score against actuals. The same
 backtest is repeated with the true skills (oracle) as an upper bound on what weighting
 can achieve. Scenarios vary the skill structure and the data quality.
+
+Each default run also tests the trading signals (signals.py) with the research harness:
+from the engine output, and from the simulated consensus history alone (the
+consensus-only path), against the next surprise, the announcement return and 21-day
+returns. Simulated prices react to surprises against the consensus, so a signal that
+predicts surprises should predict announcement returns; in the null world, skill-based
+signals should add nothing beyond recency (ps_recency).
 """
 from __future__ import annotations
 
@@ -18,7 +25,11 @@ from .config import EngineConfig
 from .engine import SmartEstimateEngine
 from .evaluate import attach_actuals, score, skill_recovery, surprise_hits
 from .prepare import prepare
+from .research import (add_forward_returns, add_forward_surprise, event_sample, fama_macbeth, neutralize,
+                       one_per_security, signal_report, thin_dates)
+from .signals import build_signals, consensus_panel
 from .simulate import SimConfig, simulate
+from .snapshot import REASONS
 
 SCENARIOS: dict[str, SimConfig] = {
     "decomposed": SimConfig(skill_mode="decomposed"),
@@ -38,6 +49,35 @@ SCENARIO_NOTES = {
 }
 METHODS = ["consensus_median", "filtered_mean", "est_recency", "est_accuracy", "est_decomposed"]
 BURN_IN_MONTHS = 27
+ENGINE_SIGNALS = ["ps", "ps_accuracy", "ps_recency", "ps_skill", "ps_industry", "ps_firm", "ps_clean", "rev_4w",
+                  "breadth", "cluster_30d", "sue", "peer_sue"]
+CONSENSUS_SIGNALS = ["rev_4w", "rev_13w", "ind_rev_4w", "firm_rev_4w", "breadth", "dispersion", "coverage_chg",
+                     "sue", "peer_sue"]
+# Two joint regressions: does skill weighting add to recency, and which part of it (industry
+# or firm) carries the information, each next to the known consensus signals.
+FM_MODELS = {
+    "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
+    "parts": ["ps_industry", "ps_firm", "rev_4w", "sue", "peer_sue"],
+}
+
+
+def signal_study(panel: pd.DataFrame, data, signals, tag: dict) -> list[dict]:
+    """Signal tests on one panel: event-level ICs by report season, 21-day returns on
+    non-overlapping dates, and a Fama-MacBeth check of what each signal adds."""
+    sig = build_signals(panel, data)
+    sig = add_forward_returns(add_forward_surprise(sig, data), data, horizons=(21,))
+    one = neutralize(one_per_security(sig), ["ret_21d"])
+    events = event_sample(one, max_days=30)
+    out = []
+    rep = signal_report(events, signals, targets=("fwd_surprise", "event_ret"), by="season", lags=1)
+    rep = pd.concat([rep, signal_report(thin_dates(one, 28), signals, targets=("ret_21d_industry_neutral",), lags=1)])
+    out += [{**tag, "kind": "ic", **r} for r in rep.to_dict("records")]
+    for model, cols in FM_MODELS.items():
+        if all(c in sig.columns for c in cols):
+            fm = fama_macbeth(events, cols, "fwd_surprise", by="season")
+            out += [{**tag, "kind": "fama_macbeth", "model": model, "target": "fwd_surprise", **r}
+                    for r in fm.to_dict("records")]
+    return out
 
 
 def _engine_config(variant: str) -> EngineConfig:
@@ -71,7 +111,8 @@ def run_one(scenario: str, seed: int, variant: str = "default", oracle: bool = T
     engine = SmartEstimateEngine(data, cfg)
     t_skill = time.time()
     dates = pd.date_range(pd.Timestamp(sim_cfg.start) + pd.DateOffset(months=BURN_IN_MONTHS), sim.end, freq="W-FRI")
-    ev = attach_actuals(engine.run(dates).summary, data)
+    summary = engine.run(dates).summary
+    ev = attach_actuals(summary, data)
     t_run = time.time()
 
     rows = []
@@ -93,7 +134,7 @@ def run_one(scenario: str, seed: int, variant: str = "default", oracle: bool = T
     both = hits.set_index("direction").loc["both"] if len(hits) else pd.Series(dtype=float)
     rec = skill_recovery(engine.skills_as_of(sim.end), sim.truth["brokers"])
     q = data.quality.set_index(["table", "step"])["rows"]
-    excl = ev[[f"n_excluded_{r}" for r in ("vendor", "stopped", "age", "cluster", "outlier")]].sum()
+    excl = ev[[f"n_excluded_{r}" for r in REASONS]].sum()
     diag = {
         "scenario": scenario, "seed": seed, "variant": variant,
         "n_estimate_rows": int(len(data.estimates)), "n_targets_scored": int(len(ev)),
@@ -106,7 +147,15 @@ def run_one(scenario: str, seed: int, variant: str = "default", oracle: bool = T
         "seconds_prepare": t_prep - t0, "seconds_skills": t_skill - t_prep, "seconds_backtest": t_run - t_skill,
         "n_as_of_dates": len(dates),
     }
-    return {"rows": rows, "diag": diag}
+    signal_rows = []
+    if variant == "default":
+        signal_rows += signal_study(summary, data, ENGINE_SIGNALS, {**tag, "source": "engine"})
+        bundle = sim.source().load()
+        bundle.estimates = None
+        cdata = prepare(bundle, cfg)
+        signal_rows += signal_study(consensus_panel(cdata, dates), cdata, CONSENSUS_SIGNALS, {**tag, "source": "consensus"})
+        diag["seconds_signals"] = time.time() - t_run
+    return {"rows": rows, "diag": diag, "signals": signal_rows}
 
 
 def _run_job(job):
@@ -125,7 +174,8 @@ def run_study(scenarios=None, seeds=(1, 2, 3, 4, 5), variants=("default",), work
         results = [_run_job(j) for j in jobs]
     rows = pd.DataFrame([r for res in results for r in res["rows"]])
     diags = pd.DataFrame([res["diag"] for res in results])
-    return rows, diags
+    signals = pd.DataFrame([r for res in results for r in res.get("signals", [])])
+    return rows, diags, signals
 
 
 def scale_test(n_industries: int = 30, firms_per_industry: int = 40, n_brokers: int = 700,
@@ -171,7 +221,54 @@ def _pct(x):
     return "" if pd.isna(x) else f"{100 * (x - 1):+.1f}%"
 
 
-def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = None) -> str:
+def signal_tables(signals: pd.DataFrame) -> str:
+    """Mean IC (and mean t) across seeds per signal and scenario, for each source and target."""
+    if signals is None or signals.empty:
+        return ""
+    out = []
+    ic = signals.loc[signals["kind"] == "ic"]
+    scen = [x for x in SCENARIOS if x in set(ic["scenario"])]
+    titles = {"fwd_surprise": "next surprise vs consensus (one row per target, last as-of 1-30 days before the report; one IC per report season)",
+              "event_ret": "return from the next close to the day after the report (same sample)",
+              "ret_21d_industry_neutral": "21-day return minus the industry mean (as-of dates 4 weeks apart)"}
+    for source, label in (("engine", "from broker detail (engine output)"), ("consensus", "from the consensus history alone")):
+        for target, title in titles.items():
+            sub = ic.loc[(ic["source"] == source) & (ic["target"] == target)]
+            if sub.empty:
+                continue
+            g = sub.groupby(["signal", "scenario"]).agg(ic=("mean_ic", "mean"), t=("ic_t", "mean"))
+            order = [x for x in (ENGINE_SIGNALS if source == "engine" else CONSENSUS_SIGNALS) if x in set(sub["signal"])]
+            out.append(f"\n### Signals {label}: rank IC with the {title}\n")
+            out.append("Mean IC across seeds, mean t-stat in brackets.\n")
+            out.append("| signal | " + " | ".join(scen) + " |")
+            out.append("|---|" + "---|" * len(scen))
+            for sig in order:
+                cells = []
+                for sc in scen:
+                    if (sig, sc) in g.index:
+                        r = g.loc[(sig, sc)]
+                        cells.append(f"{r['ic']:+.3f} ({r['t']:+.1f})")
+                    else:
+                        cells.append("")
+                out.append(f"| {sig} | " + " | ".join(cells) + " |")
+    fm = signals.loc[(signals["kind"] == "fama_macbeth") & (signals["source"] == "engine")]
+    for model, cols in FM_MODELS.items():
+        sub = fm.loc[fm["model"] == model] if "model" in fm.columns else fm.iloc[:0]
+        if sub.empty:
+            continue
+        g = sub.groupby(["signal", "scenario"]).agg(t=("t", "mean"))
+        out.append(f"\n### What each signal adds: Fama-MacBeth t-stats, next surprise on {', '.join(cols)} together "
+                   "(engine, one regression per report season, mean t across seeds)\n")
+        out.append("| signal | " + " | ".join(scen) + " |")
+        out.append("|---|" + "---|" * len(scen))
+        for sig in cols:
+            out.append(f"| {sig} | " + " | ".join(f"{g.loc[(sig, sc), 't']:+.1f}" if (sig, sc) in g.index else ""
+                                                    for sc in scen) + " |")
+    return "\n".join(out)
+
+
+def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = None,
+                  signals: pd.DataFrame | None = None) -> str:
     """Markdown tables of the measured results (no interpretation)."""
     s = summarize(rows)
     out = []
@@ -248,6 +345,10 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
         out.append("|---|---|---|---|")
         for v, r in var.iterrows():
             out.append(f"| {v} | {_pct(r.get('est_recency'))} | {_pct(r.get('est_accuracy'))} | {_pct(r.get('est_decomposed'))} |")
+
+    sig_text = signal_tables(signals)
+    if sig_text:
+        out.append(sig_text)
 
     t = diags[diags["variant"] == "default"]
     out.append("\n### Run size and time per simulated world (mean)\n")

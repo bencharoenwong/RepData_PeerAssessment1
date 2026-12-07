@@ -12,7 +12,7 @@ from .config import EngineConfig
 from .prepare import PreparedData
 from .skill import SkillModel
 from .schema import as_of_day
-from .snapshot import apply_exclusions, candidates_at
+from .snapshot import apply_exclusions, candidates_at, revision_breadth
 
 _SKILL_COLS = ["estimator_id", "rel_total", "rel_industry", "rel_firm"]
 
@@ -56,7 +56,7 @@ class SmartEstimateEngine:
             return EstimateResult(empty, pd.DataFrame(columns=DETAIL_COLUMNS) if detail else None)
         scored = apply_exclusions(cand, events, self.data, self.config)
         skills = self.skills_as_of(tau, scored["estimator_id"].unique())
-        summary, det = combine(scored, skills, self.config)
+        summary, det = combine(scored, skills, self.config, breadth=revision_breadth(events))
         summary["config_id"] = self.config.config_id
         return EstimateResult(summary, det if detail else None)
 

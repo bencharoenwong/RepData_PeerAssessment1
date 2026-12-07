@@ -12,33 +12,55 @@ import numpy as np
 import pandas as pd
 
 from .mappings import _V2_PERTYPE
-from .schema import TARGET, as_of_day, to_day
+from .schema import TARGET, as_id, as_of_day, to_day
 
 KEYS = TARGET + ["as_of"]
+
+
+def latest_versions(df: pd.DataFrame, keys, start_col: str = "effective_date", end_col: str = "expire_date",
+                    start_ts=None, end_ts=None) -> pd.DataFrame:
+    """One version per key and day: order by full timestamps, cut to days, drop versions
+    replaced on the day they started, keep the day's last version.
+
+    ``start_ts`` / ``end_ts``: full timestamps when ``start_col`` / ``end_col`` were already
+    cut to days (default: those columns themselves).
+    """
+    keys = list(keys)
+    order = pd.DataFrame({"s": start_ts if start_ts is not None else df[start_col],
+                          "e": end_ts if end_ts is not None else df[end_col]}, index=df.index)
+    d = df.loc[order.sort_values(["s", "e"], kind="mergesort", na_position="last").index].copy()
+    d[start_col], d[end_col] = to_day(d[start_col]), to_day(d[end_col])
+    d = d.loc[~(d[end_col].notna() & (d[end_col] <= d[start_col])).to_numpy()]
+    return d.drop_duplicates(keys + [start_col], keep="last").reset_index(drop=True)
 
 
 def qa_v2_reference(raw: pd.DataFrame) -> pd.DataFrame:
     """Normalise a QA_V2_REFERENCE_QUERIES result (TRESUMPER / TRESMARTSUMPER / TRESMARTDETPER)."""
     r = raw.rename(columns=str.lower).copy()
-    r["security_id"] = r.pop("estpermid").astype(str)
+    r["security_id"] = as_id(r.pop("estpermid"))
     r["period_type"] = pd.to_numeric(r.pop("pertype"), errors="coerce").map(_V2_PERTYPE)
     r["period_end"] = to_day(r.pop("perenddate"))
-    r["effective_date"] = to_day(r.pop("effective_utc"))
-    r["expire_date"] = to_day(r.pop("expire_utc"))
+    eff = pd.to_datetime(r.pop("effective_utc"), errors="coerce", format="mixed")
+    exp = pd.to_datetime(r.pop("expire_utc"), errors="coerce", format="mixed")
+    r["effective_date"], r["expire_date"] = eff, exp
+    keys = TARGET.copy()
     if "brokerid" in r.columns:
-        r["broker_id"] = r.pop("brokerid").astype(str)
-    return r
+        r["broker_id"] = as_id(r.pop("brokerid"))
+        keys.append("broker_id")
+    return latest_versions(r, keys, start_ts=eff, end_ts=exp)
 
 
 def reference_as_of(ref: pd.DataFrame, dates, keys=TARGET, effective_col: str = "effective_date",
                     expire_col: str = "expire_date") -> pd.DataFrame:
-    """The vendor row valid at each as-of date: effective <= as_of < expire (empty expire = current)."""
+    """The vendor row valid at each as-of date: effective <= as_of < expire (empty expire = current).
+
+    Same-day versions resolve to the day's last one (see ``latest_versions``).
+    """
     dates = pd.DatetimeIndex(sorted({as_of_day(d) for d in dates}))
     keys = list(keys)
-    ref = ref.copy()
-    for col in (effective_col, expire_col, "period_end"):
-        if col in ref.columns:
-            ref[col] = to_day(ref[col])
+    ref = latest_versions(ref, keys, effective_col, expire_col)
+    if "period_end" in ref.columns:
+        ref["period_end"] = to_day(ref["period_end"])
     grid = ref[keys].drop_duplicates().merge(pd.DataFrame({"as_of": dates}), how="cross")
     right = ref.sort_values(effective_col, kind="mergesort")
     m = pd.merge_asof(grid.sort_values("as_of", kind="mergesort"), right, left_on="as_of",
@@ -118,6 +140,9 @@ def twelve_month_forward(summary: pd.DataFrame, value_col: str = "smart_estimate
     different dates, and a missing period gives NaN rather than being treated as zero.
     """
     fy = summary.loc[summary["period_type"] == "FY", ["as_of", "security_id", "relative_period", "period_end", value_col]]
+    if fy.empty:
+        return pd.DataFrame(columns=["as_of", "security_id", "FY1", "FY2", "FY3", "fy1_period_end", "weight_near",
+                                     "fy1_ended", f"{value_col}_12m"])
     wide = fy.pivot_table(index=["as_of", "security_id"], columns="relative_period", values=value_col, aggfunc="first")
     ends = fy.loc[fy["relative_period"] == "FY1"].set_index(["as_of", "security_id"])["period_end"]
     out = pd.DataFrame(index=wide.index)

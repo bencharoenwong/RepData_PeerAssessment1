@@ -10,7 +10,7 @@ Columns produced per target (as_of, security, period):
 * est_accuracy: accuracy x recency weighted mean, one skill per estimator (StarMine-like).
 * est_decomposed: each estimate's deviation from the filtered mean, in scale-free units,
   is split into the estimator's industry tilt (their average deviation across the firms
-  they cover in that industry) and a firm-specific remainder. Tilts are averaged with
+  they cover in that industry, same calendar period) and a firm-specific remainder. Tilts are averaged with
   industry-skill weights and remainders with firm-skill weights. With equal skills it
   equals the recency-weighted mean.
 * smart_estimate: the configured method; predicted_surprise_pct compares it to consensus_mean.
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .config import EngineConfig
-from .schema import TARGET
+from .schema import TARGET, object_ids
 from .skill import industry_key
 from .snapshot import GROUP, REASONS
 
@@ -42,7 +42,7 @@ SUMMARY_COLUMNS = [
     "smart_estimate", "smart_method", "smart_fallback", "industry_adj", "firm_adj",
     "predicted_surprise_pct", "surprise_signal", "low_coverage",
     "level_scale", "error_scale", "price", "eff_n_industry", "eff_n_firm",
-    "max_weight_industry", "max_weight_firm", "cluster_start",
+    "max_weight_industry", "max_weight_firm", "cluster_start", "cluster_direction", "n_up_30d", "n_down_30d",
 ]
 
 DETAIL_COLUMNS = [
@@ -61,13 +61,16 @@ def _accuracy(rel: pd.Series, config: EngineConfig) -> np.ndarray:
     return np.clip(r ** (-cc.accuracy_power), 1.0 / cc.accuracy_cap, cc.accuracy_cap)
 
 
-def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """``scored``: output of apply_exclusions. ``skills``: estimator_id, rel_total, rel_industry, rel_firm."""
+def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig,
+            breadth: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """``scored``: output of apply_exclusions. ``skills``: estimator_id, rel_total, rel_industry, rel_firm.
+    ``breadth``: optional GROUP + n_up_30d / n_down_30d (see snapshot.revision_breadth)."""
     cc = config.combine
     if scored.empty:
         return pd.DataFrame(columns=SUMMARY_COLUMNS), pd.DataFrame(columns=DETAIL_COLUMNS)
 
-    c = scored.merge(skills[["estimator_id", "rel_total", "rel_industry", "rel_firm"]], on="estimator_id", how="left")
+    sk = skills[["estimator_id", "rel_total", "rel_industry", "rel_firm"]].drop_duplicates("estimator_id", keep="last")
+    c = scored.merge(sk, on="estimator_id", how="left", validate="many_to_one")
     for comp in ("total", "industry", "firm"):
         c[f"rel_{comp}"] = c[f"rel_{comp}"].fillna(1.0)
         c[f"acc_{comp}"] = _accuracy(c[f"rel_{comp}"], config)
@@ -89,14 +92,14 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig) ->
         for col in DETAIL_COLUMNS:
             if col not in det.columns:
                 det[col] = np.nan
-        det = det[DETAIL_COLUMNS].sort_values(GROUP + ["estimator_id"], kind="mergesort").reset_index(drop=True)
+        det = object_ids(det[DETAIL_COLUMNS].sort_values(GROUP + ["estimator_id"], kind="mergesort").reset_index(drop=True))
         return pd.DataFrame(columns=SUMMARY_COLUMNS), det
     target_info = (
         c.groupby(GROUP, sort=False)
         .agg(relative_period=("relative_period", "first"), industry=("industry", "first"),
              level_scale=("level_scale", "first"), error_scale=("error_scale", "first"),
              price=("price", "first"), trailing_abs=("trailing_abs", "first"),
-             cluster_start=("cluster_start", "first"))
+             cluster_start=("cluster_start", "first"), cluster_direction=("cluster_direction", "first"))
         .reset_index()
     )
     counts = pd.crosstab([c[k] for k in GROUP], c["reason"]).reset_index()
@@ -117,9 +120,10 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig) ->
         d["z"] = (d["value"].to_numpy(float) - d["anchor"].to_numpy(float)) / s
 
         # Industry tilt: the estimator's recency-weighted mean deviation over the firms it
-        # covers in this industry at this as-of date (same relative period).
+        # covers in this industry at this as-of date, for the same calendar period (the
+        # bucket skill is measured on), so firms with shifted fiscal calendars line up.
         d["ind_key"] = industry_key(d)
-        tkeys = ["estimator_id", "ind_key", "period_type", "relative_period", "as_of"]
+        tkeys = ["estimator_id", "ind_key", "period_type", "period_bucket", "as_of"]
         d["rz"] = r * np.clip(d["z"].to_numpy(float), -cc.tilt_clip, cc.tilt_clip)
         tg = d.groupby(tkeys, sort=False)
         n_cov = tg["z"].transform("size").to_numpy(float)
@@ -185,9 +189,13 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig) ->
     ps = 100.0 * (summary["smart_estimate"].to_numpy(float) - summary["consensus_mean"].to_numpy(float)) / denom
     summary["predicted_surprise_pct"] = ps
     summary["low_coverage"] = summary["n_included"].to_numpy() < cc.min_estimates
+    if breadth is not None and len(breadth):
+        summary = summary.merge(breadth, on=GROUP, how="left")
+    for col in ("n_up_30d", "n_down_30d"):
+        summary[col] = summary[col].fillna(0).astype(int) if col in summary.columns else 0
     signal = np.where(np.abs(ps) >= cc.surprise_threshold_pct, np.sign(ps), 0.0)
     summary["surprise_signal"] = np.where(summary["low_coverage"], 0.0, signal).astype(int)
-    summary = summary[SUMMARY_COLUMNS].sort_values(GROUP, kind="mergesort").reset_index(drop=True)
+    summary = object_ids(summary[SUMMARY_COLUMNS].sort_values(GROUP, kind="mergesort").reset_index(drop=True))
 
     # --- detail ------------------------------------------------------------------------
     det = c.join(detail_extra, how="left")
@@ -198,5 +206,5 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig) ->
     for col in DETAIL_COLUMNS:
         if col not in det.columns:
             det[col] = np.nan
-    det = det[DETAIL_COLUMNS].sort_values(GROUP + ["estimator_id"], kind="mergesort").reset_index(drop=True)
+    det = object_ids(det[DETAIL_COLUMNS].sort_values(GROUP + ["estimator_id"], kind="mergesort").reset_index(drop=True))
     return summary, det

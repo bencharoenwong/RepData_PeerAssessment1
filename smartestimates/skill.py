@@ -13,10 +13,18 @@ error ``e = (estimate - actual) / scale``.
   MSE_common = max(mean(e)^2 - var/n, 0) and MSE_firm = var, each relative to the
   average of peers in the same industry and period.
 
-Records for a fiscal period close on a fixed date (period end + ``close_days``): only actuals
-reported by then count, and the record is usable from that date. Peers are compared only
-with records already closed. So the skill used at any date is computable from what was
-known at that date, which the tests check by re-running on truncated data.
+Records close on fixed dates that do not depend on which firms exist, so production and a
+backtest on later data build identical records:
+
+* total records: per firm-period at period end + ``close_days`` (only actuals reported by
+  then count); one record per estimator and close date.
+* industry / firm records: per calendar bucket at the last period end the bucket can hold
+  plus ``close_days`` (a fiscal quarter ending in mid-May still belongs to Q1), since they
+  compare an estimator's firms with each other.
+
+Peers are compared only with records already closed. So the skill used at any date is
+computable from what was known at that date, which the tests check by re-running on
+truncated data.
 
 Skill as of a date is the exponentially decayed average of usable records (half-life
 ``halflife_days``), one record per estimator and period (and industry, for the components).
@@ -31,7 +39,7 @@ import numpy as np
 import pandas as pd
 
 from .config import EngineConfig
-from .prepare import PreparedData
+from .prepare import PreparedData, bucket_last_period_end
 from .schema import TARGET, as_of_day
 from .snapshot import apply_exclusions, candidates_for_points
 
@@ -50,7 +58,7 @@ def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int
     act = data.actuals
     if act.empty or data.estimates.empty:
         return pd.DataFrame()
-    base = act[TARGET + ["actual_value", "announce_date", "industry", "period_bucket"]]
+    base = act.loc[act["actual_value"].notna(), TARGET + ["actual_value", "announce_date", "industry", "period_bucket"]]
     out = []
     for start in range(0, len(base), chunk_targets):
         chunk = base.iloc[start:start + chunk_targets]
@@ -65,10 +73,12 @@ def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int
         inc = scored.loc[scored["included"]].copy()
         err = (inc["value"] - inc["actual_value"]) / inc["error_scale"]
         inc["err"] = err.clip(-config.scale.error_clip, config.scale.error_clip)
-        close = inc["period_type"].map(sk.close_days).fillna(sk.default_close_days)
-        inc["avail"] = inc["period_end"] + pd.to_timedelta(close, unit="D")
-        inc = inc.loc[(inc["announce_date"] <= inc["avail"]).to_numpy()]   # reported too late to score
-        out.append(inc[TARGET + ["estimator_id", "offset", "industry", "period_bucket", "announce_date", "avail", "err"]])
+        close = pd.to_timedelta(inc["period_type"].map(sk.close_days).fillna(sk.default_close_days), unit="D")
+        inc["avail"] = inc["period_end"] + close
+        inc["avail_bucket"] = bucket_last_period_end(inc["period_type"], inc["period_end"]) + close
+        inc = inc.loc[(inc["announce_date"] <= inc["avail_bucket"]).to_numpy()]   # reported too late to score
+        out.append(inc[TARGET + ["estimator_id", "offset", "industry", "period_bucket", "announce_date", "avail",
+                                 "avail_bucket", "err"]])
     if not out:
         return pd.DataFrame()
     return pd.concat(out, ignore_index=True)
@@ -96,20 +106,21 @@ def build_records(scores: pd.DataFrame, config: EngineConfig) -> dict[str, pd.Da
     # Total: each estimate vs the other estimates on the same firm-period, then averaged
     # over the estimator's firms in that period (one record per estimator and period).
     tgt = TARGET + ["offset"]
-    n_peers = scores.groupby(tgt, sort=False)["err"].transform("size")
-    t = scores.loc[n_peers >= sk.min_peers].copy()
+    on_time = scores.loc[(scores["announce_date"] <= scores["avail"]).to_numpy()]
+    n_peers = on_time.groupby(tgt, sort=False)["err"].transform("size")
+    t = on_time.loc[n_peers >= sk.min_peers].copy()
     sq = t["err"] ** 2
     peer = sq.groupby([t[k] for k in tgt], sort=False).transform("mean")
     t["rel"] = ((sq + sk.eps) / (peer + sk.eps)).clip(upper=sk.rel_cap)
     total = (
-        t.groupby(["estimator_id", "period_type", "period_bucket", "offset"], sort=False)
-        .agg(x=("rel", "mean"), avail=("avail", "max"))
+        t.groupby(["estimator_id", "period_type", "period_bucket", "offset", "avail"], sort=False)
+        .agg(x=("rel", "mean"))
         .reset_index()
         .assign(weight=1.0 / n_off)
     )[_REC_COLS]
 
     # Decomposition across the firms an estimator covers in one industry and period.
-    s = scores.assign(ind_key=industry_key(scores))
+    s = scores.assign(ind_key=industry_key(scores), avail=scores["avail_bucket"])
     keys = ["estimator_id", "ind_key", "period_type", "period_bucket", "offset"]
     agg = (
         s.groupby(keys, sort=False)
