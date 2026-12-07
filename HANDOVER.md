@@ -1,6 +1,6 @@
 # Handover: SmartEstimates, industry vs firm-specific skill, and earnings-expectation signals
 
-Status as of 2026-12-07. Branch: `claude/refinitiv-smartestimates-docs-019sC59STMf37gpKNx92h8TP`.
+Status as of 2026-12-07. Branch: `claude/refinitiv-smartestimates-docs-019sC59STMf37gpKNx92h8TP`, pull request [#1](https://github.com/bencharoenwong/RepData_PeerAssessment1/pull/1) into `master`.
 
 **The goal is new trading signals from earnings expectations.** The package does three things:
 
