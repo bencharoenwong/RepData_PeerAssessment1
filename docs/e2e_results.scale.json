@@ -1,0 +1,12 @@
+{
+  "firms": 1200,
+  "brokers": 700,
+  "quarters": 24,
+  "estimate_rows": 1307446,
+  "actuals": 27312,
+  "seconds_simulate": 12.076812505722046,
+  "seconds_prepare": 14.172839641571045,
+  "seconds_skills": 10.303484439849854,
+  "seconds_per_as_of_date": 0.566317081451416,
+  "targets_per_date": 2614.125
+}

@@ -1,0 +1,5 @@
+numpy>=1.24
+pandas>=2.2
+scipy>=1.10
+pytest>=7.0
+# optional: snowflake-connector-python[pandas] (Snowflake source), pyyaml (YAML run files), pyarrow (Parquet)
