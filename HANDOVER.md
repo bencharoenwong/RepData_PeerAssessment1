@@ -20,10 +20,10 @@ on first connection, is in `docs/data_schema.md`. Measured results are in `docs/
   - **detail:** broker-level estimates; full engine and every signal.
   - **consensus:** vendor consensus history only, e.g. `TRESUMPER` or WRDS `statsum`; revisions, breadth, dispersion, surprise drift, industry spillovers.
 - **The schema is adaptable without code changes.** Run files can rename any column, remap coded columns, filter rows, replace whole queries or load a subset of tables. `discover` writes a consensus query that uses only the columns that exist.
-- **Tests.** 85 tests pass on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test is the important one; see the audit guide below.
-- **Reviews.** Two independent reviews were run this session:
-  - a code review: 8 main findings plus smaller ones, all fixed with regression tests;
-  - an adversarial "break-it" review: `ADVERSARIAL_SUMMARY`.
+- **Tests.** 105 tests pass on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test and the adversarial regressions are the important ones; see the audit guide below.
+- **Reviews.** Two independent reviews were run this session, and every confirmed finding was fixed with a regression test:
+  - a code review: 8 main findings plus smaller ones;
+  - an adversarial "break-it" review: 15 confirmed findings. Fourteen were fixed; the fifteenth is a documented trade-off.
 
   See the audit trail below.
 - **Evidence is simulated only.** No real data has been run. The simulator has known broker skills, injected data errors, a consensus history, and prices that react to surprises against the consensus. It shows that the machinery finds effects that exist and stays quiet where there are none. It is not evidence about real markets.
@@ -49,9 +49,11 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
    - Compare `detail.csv` inclusion with `TRESMARTDETPER` notes (`compare.compare_detail`).
 4. **Run the signals.** `python -m smartestimates run <file>` with `"signals": true` writes:
    - `signals.csv`;
-   - `signal_report_events.csv`: one row per target, the last date 1–30 days before its report, ICs by report season. **Read this first.**
-   - `fama_macbeth.csv`: what each signal adds to the others;
+   - `signal_report_events.csv`: one row per target, the last date 1–30 days before its report, ICs by report season, t-stats clustered by security and season. **Read this first.**
+   - `signal_regressions.csv`: what each signal adds to the others (pooled rank regressions, same clustering);
    - `signal_report_returns.csv`: non-overlapping 5/21/63-day returns, raw and industry-neutral (needs prices).
+
+   A single production date works too: the run builds a 400-day look-back grid for the signals' history and reports only that date.
 5. **Prices.** The QA queries have no price table. Add a `prices` query keyed by the estimates' `security_id`, using split-adjusted closes (`docs/data_schema.md` section 6). Without prices, the surprise tests still run.
 6. **Detail path questions.** Use these signals to answer whether skill weighting adds anything beyond recency (`ps_skill` next to `ps_recency`), and which part carries it (`ps_industry` vs `ps_firm`). Run the same accuracy backtest as the study: `evaluate.score` against `filtered_mean` and `consensus_mean`, by horizon. Compare with LSEG's `DEFSMARTEST` (`vendor_ps`).
 7. **Calibrate** on real data: recency half-life, cluster threshold, skill shrinkage. The sensitivity table shows which matter.
@@ -68,7 +70,8 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
 | claim | where it is enforced | how to check |
 |---|---|---|
 | no look-ahead (engine, detail rows, signals) | `tests/test_point_in_time.py`: dirty data with restrictions, exclusion windows, a basis switch and interval consensus. Full history vs data truncated to the date, future end dates blanked. | `python3.13 -m pytest tests/test_point_in_time.py`. Reintroducing the old stop logic makes it fail (checked). |
-| significance is not overstated | `evaluate.dm_test`: one observation per target, clustered by report quarter. Research: event samples by season, thinned dates. | `tests/test_evaluate_and_e2e.py::test_dm_test_detects_a_real_improvement_and_keeps_its_size_under_the_null` (rejection < 10% at nominal 5% with persistent errors) |
+| significance is not overstated | `evaluate.dm_test`: one observation per target, clustered by security and report quarter. Research: event samples by season, thinned dates, pooled rank tests clustered by security and season. | `tests/test_adversarial_regressions.py::test_dm_test_size_with_persistent_firm_effects` and `::test_research_t_stats_hold_size_with_persistent_firm_effects`: rejection < 12% at nominal 5% where earlier versions rejected 45–75% |
+| every review counterexample stays fixed | `tests/test_adversarial_regressions.py`: one test per confirmed finding | reverting the skill or basis fix makes its test fail (checked) |
 | exclusion rules match their descriptions | `snapshot.py` | `tests/test_snapshot.py`: one test per rule, including the review's counterexamples |
 | decomposition identities | `combine.py`, `skill.py` | equal skills ⇒ decomposed = recency-weighted; `ps = ps_clean + ps_industry + ps_firm` |
 | every dropped row is counted | `prepare.py` → `quality.csv` | `tests/test_prepare.py` |
@@ -102,7 +105,28 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
     - one TRBC row per issuer;
     - a consensus query that loads rows valid in the window.
 
-**Review 2 (adversarial).** `ADVERSARIAL_TRAIL`
+**Review 2 (adversarial, on the signal code and the fixes above).** Each item has a test in `tests/test_adversarial_regressions.py`:
+
+1. **One-day look-ahead in skill.** A record used on its close day could contain an actual announced that day. Actuals now enter a record only if they were usable (announce + 1 day) by its close.
+2. **Significance under persistent firm traits.** Quarter-only clustering ignored them: 31–75% rejections under the null. The DM test and every research t-stat are now clustered two ways, by security and by quarter or season (pooled rank regressions). Per-season Newey-West is kept for reference only.
+3. **Consensus validity was inferred from the whole table** (narrow look-ahead). Mappings now set it: WRDS statsum gets valid_to = date + 45 days, and TRESUMPER its expiry date.
+4. **A single-date run gave empty lagged signals.** Runs with signals now build a 400-day look-back grid (`history_dates`); `build_signals` warns on a one-date panel.
+5. **The consensus-only path never compared currencies.** An actual in another currency than the consensus is now blanked, and revisions across a currency change are left empty.
+6. **Event returns missed weekend and after-close reactions**, and the weekly event sample dropped tradable targets. The exit is now one trading day after the first trading day on or after the report, and `event_sample(tradable=True)` takes the last date a trade was possible.
+7. **`discover` did not check the run file's own queries** and missed tables without an alias. It now does both, and also accepts `DB.SCHEMA` names.
+8. **Stale estimates could outvote fresh ones on basis.** The majority is now taken among estimates young enough for the smart estimate.
+9. **A repeated index label multiplied rows.** `conform` now resets the index.
+10. **Mixed UTC offsets across a DST change crashed parsing**, as did tz-aware as-of dates. Both are now converted to UTC.
+11. **A run-file `_filter` replaced the base mapping's filter.** It now adds to it.
+12. **Analyst mode counted analysts.** A broker now has one live estimate, and clusters count brokers.
+13. **Numeric ids silently failed to match** (123.0 vs "123"). Ids are now canonical strings everywhere.
+14. **Edge cases:** an empty engine output, zero or negative prices, and same-day corrections of an actual (the day's last print is now kept).
+15. **Not changed:** the split-factor outlier rule still keeps 5:4 and 4:3 errors, and drops bold calls within 3% of 1.5x or 0.667x. A ±3% band is needed to catch real 3:2 errors, and smaller factors would drop plausible bold calls.
+
+Two suspected items were not confirmed:
+
+- **Reference units.** The reference (StarMine) queries do not multiply by `DEFSCALE`. That is harmless for EPS (scale 1), but check it for other measures.
+- **Quoted lower-case column names** in Snowflake would pass `discover` but fail in SQL.
 
 **Still open (need the real database):** every item marked UNVERIFIED in `smartestimates/mappings.py`. `discover --probes` checks most of them:
 

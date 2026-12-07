@@ -101,7 +101,8 @@ def test_industry_signals_leave_the_firm_out():
 def test_predicted_surprise_splits_into_clean_industry_and_firm_parts(small_sim):
     data = prepare(small_sim.source().load())
     summ = SmartEstimateEngine(data).estimate(pd.Timestamp(small_sim.config.start) + pd.DateOffset(months=24)).summary
-    s = build_signals(summ, data)
+    with pytest.warns(UserWarning, match="single date"):            # one date is enough for these identities
+        s = build_signals(summ, data)
     ok = ~s["smart_fallback"].astype(bool)
     assert ok.sum() > 20
     np.testing.assert_allclose(s.loc[ok, "ps"], s.loc[ok, "ps_clean"] + s.loc[ok, "ps_industry"] + s.loc[ok, "ps_firm"],
@@ -254,7 +255,8 @@ def test_fy_growth_uses_fy1_scale_and_an_empty_panel_is_fine():
                  dict(security_id=sec, period_type="FY", period_end="2025-12-31", as_of="2024-01-18", mean=fy2),
                  dict(security_id=sec, period_type="FQ", period_end="2024-03-31", as_of="2024-01-18", mean=fy1 / 4)]
     d = data_with(rows)
-    p = build_signals(consensus_panel(d, ["2024-02-16"]), d).groupby("security_id")["fy_growth"].agg(["min", "max"])
+    with pytest.warns(UserWarning, match="single date"):
+        p = build_signals(consensus_panel(d, ["2024-02-16"]), d).groupby("security_id")["fy_growth"].agg(["min", "max"])
     assert np.allclose(p.loc["S"], 0.2) and np.allclose(p.loc["T"], -0.1)     # same value on every row of the stock
     empty = consensus_panel(d, ["2020-01-01"])
     assert empty.empty and build_signals(empty, d).empty

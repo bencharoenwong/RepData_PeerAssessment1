@@ -86,8 +86,10 @@ names.
 | `announce_date` | strongly recommended | report date | the target stops being a forecast target on this day; the actual is usable from the next day. Missing dates are imputed **late** (FQ +90, FS/FY +120 days). |
 | `currency`, `basis`, `measure` | no | | an actual in another currency than the estimates is blanked; its date still closes the period |
 
-The first version of a period is kept. Later rows are restatements that nobody had at the
-announcement.
+The first announcement day of a period is kept: rows on later days are restatements that
+nobody had at the announcement. Several rows on that first day are corrections of one print.
+The day's last version stands, ordered by time of day, since an actual is only used from the
+next day.
 
 ### securities
 
@@ -113,7 +115,9 @@ announcement.
 ### prices
 
 `security_id, date, price`: daily closes. They are used for return tests and, optionally, price
-scaling. The entry for a signal at date T is the first close **after** T.
+scaling. The entry for a signal at date T is the first close **after** T. Rows with a zero,
+negative or missing price are dropped, and for one security and day the last row supplied is
+kept.
 
 ### consensus: vendor consensus history (consensus-only path)
 
@@ -130,7 +134,16 @@ scaling. The entry for a signal at date T is the first close **after** T.
 **Validity at a date.** A row is used at date T if it is the target's latest row published on or before T, and either of these holds:
 
 - its `valid_to` is after T;
-- it has no `valid_to` and is at most `max_staleness_days` old. By default this is 45 days when the table has no `valid_to` at all (monthly snapshots such as WRDS statsum), and unlimited otherwise.
+- it has no `valid_to` (valid until replaced). An optional `max_staleness_days` caps this.
+
+The validity rule is set by the mapping, never inferred from the data: the data seen at a date can differ from the full history.
+
+- **Snapshot tables:** valid_to = date + 45 days. This covers WRDS statsum, monthly, and legacy IBESESTL1, whose cadence is UNVERIFIED. A target that drops out of later snapshots then expires.
+- **TRESUMPER:** valid_to = its expiry date.
+- **Your own consensus table:** set `valid_to` to its publication cadence, e.g. `{"valid_to": {"column": "NEXT_DATE"}}`, or leave it empty for "valid until replaced".
+
+An actual in another currency than the target's consensus is blanked: it still closes the period
+but is not scored. A consensus revision across a currency change is left empty.
 
 ---
 
@@ -220,7 +233,9 @@ After the probes, run one date end to end and reconcile with the vendor:
 - `{"constant": value}`: the same value on every row;
 - `null`: drop the field.
 
-Add `"_filter"` to keep matching rows only.
+Add `"_filter"` to keep matching rows only. It is combined (AND) with any filter the base mapping
+already has, such as `qa_legacy_us` dropping parent-basis rows; `"_filter": null` removes the base
+filter.
 
 ```json
 {"source": {"type": "snowflake", "start": "2021-01-01", "end": "2026-12-31",
@@ -230,7 +245,8 @@ Add `"_filter"` to keep matching rows only.
 ```
 
 **Replace a query.** `"queries": "discover_out/queries.json"` (or an inline dict of name → SQL)
-replaces the default query of that name. Placeholders:
+replaces the default query of that name. `discover`, given the same run file, checks these
+replacement queries too. Placeholders:
 
 - `{schema}`;
 - bind parameters `{{start}}`, `{{end}}`, `{{measure}}`.

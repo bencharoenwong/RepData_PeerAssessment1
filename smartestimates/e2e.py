@@ -288,8 +288,10 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
 
     for baseline, title in (("filtered_mean", "weighting only: vs the filtered mean"),
                             ("consensus_mean", "cleaning + weighting: vs the vendor-style mean")):
-        out.append(f"\n### RMSE change, {title} ({seeds} seeds; mean, with seeds improved and mean DM t)\n")
-        out.append("| scenario | method | level scale | seeds better | DM t | price scale | seeds better |")
+        out.append(f"\n### RMSE change, {title} ({seeds} seeds; mean, with seeds improved and mean t)\n")
+        out.append("t: squared-error improvement, one observation per target, clustered by security and report "
+                   "quarter (about 11 quarters per world, so |t| > 2.2 is significant at 5%).\n")
+        out.append("| scenario | method | level scale | seeds better | t | price scale | seeds better |")
         out.append("|---|---|---|---|---|---|---|")
         lv, px = head(baseline, "level"), head(baseline, "price")
         for scen in SCENARIOS:

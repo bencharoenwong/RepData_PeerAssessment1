@@ -56,7 +56,11 @@ The run writes to the output folder:
 `consensus_panel.csv`. `"signals": true` adds:
 
 - `signals.csv`;
-- the research reports `signal_report_events.csv`, `fama_macbeth.csv` and `signal_report_returns.csv` (the last needs prices).
+- the research reports `signal_report_events.csv`, `signal_regressions.csv` and `signal_report_returns.csv` (the last needs prices).
+
+Signals read their own history: 4- and 13-week revisions, and the last consensus before each
+report. A run with signals therefore builds its panel over a look-back grid (400 days, weekly)
+and writes only the requested dates. This also holds for a single production `as_of`.
 
 `source.mapping` can override any column name (see [data schema plan](data_schema.md)).
 
@@ -75,7 +79,7 @@ history = engine.run(pd.date_range("2024-01-05", "2026-12-04", freq="W-FRI"))  #
 from smartestimates import build_signals, consensus_panel, add_forward_surprise, event_sample, signal_report
 sig = build_signals(history.summary, data)        # or build_signals(consensus_panel(data, dates), data)
 events = event_sample(add_forward_surprise(sig, data))
-print(signal_report(events, ["ps", "ps_firm", "rev_4w", "peer_sue"], targets=("fwd_surprise",), by="season"))
+print(signal_report(events, ["ps", "ps_firm_skill", "rev_4w", "peer_sue"], targets=("fwd_surprise",), by="season"))
 ```
 
 ---
@@ -155,7 +159,8 @@ Dates and visibility:
 - **`estimate_date`** is when the number was made; recency weighting uses it.
 - **`available_date`** is when the record could first be seen; point-in-time selection uses it.
 - **Confirmations.** A broker confirming an unchanged estimate is a later record with the same `estimate_date` and a later `available_date`.
-- **Broker vs analyst.** Skill is tracked per broker by default (`DataConfig.estimator_level`). I/B/E/S v2 detail and StarMine are broker-level, and I/B/E/S anonymised many analyst codes in 2018.
+- **Broker vs analyst.** Skill is tracked per broker by default (`DataConfig.estimator_level`). I/B/E/S v2 detail and StarMine are broker-level, and I/B/E/S anonymised many analyst codes in 2018. With `analyst`, skill is per analyst, but each broker still has one live estimate (its latest), and revision clusters count brokers.
+- **Dates and time zones.** Dates are UTC days: timestamps with UTC offsets (mixed offsets across a daylight-saving change included) are converted to UTC first, and naive ones are taken as UTC.
 
 ### Mappings
 
@@ -211,7 +216,7 @@ what to change in the run file if the answer is unexpected. In brief:
 | visible | latest record per broker with `available_date` <= as_of; the target is still unreported | point-in-time |
 | vendor exclusion | IsExcluded (and not IsOpen if enabled), or inside an `exc` window | I/B/E/S |
 | stop | **coverage stop** (WRDS, legacy): estimates made before the stop are excluded from the stop onward; a new estimate resumes coverage. **Restriction** (QA v2): every estimate of the broker is excluded while it is in force. An empty end date means still in force, so a backtest that knows the end date behaves exactly as production did. | I/B/E/S stop / restriction tables |
-| basis | an estimate whose currency or basis (primary / diluted) differs from the majority of the target's live estimates at that date | ours; the majority is decided at each date, never from later estimates |
+| basis | an estimate whose currency or basis (primary / diluted) differs from the majority at that date | ours. The majority is taken among the target's estimates young enough for the smart estimate (all live ones if none are), at each date, never from later estimates. |
 | **vendor-style consensus** | estimates updated or confirmed within 180 days | I/B/E/S excludes estimates after 180 days without update or confirmation |
 | **smart estimate age** | <= 120 days | StarMine "X-Age" |
 | revision cluster | when >= 50% of brokers (min 3 **distinct** brokers; one broker revising on several days counts once) each revise >= 1% in the same direction within 4 days, earlier estimates are excluded until their broker updates | StarMine ("X-Cluster"; QA schema docs: >= 1%, same direction, 4 days). The count threshold is not published; 50% is ours. |
@@ -317,12 +322,19 @@ support. The panel is either the engine summary (broker detail) or `consensus_pa
 
 **Testing a signal (`research.py`):**
 
-- **Targets.** `add_forward_surprise` gives the next surprise vs the consensus at the date. `add_forward_returns` gives `ret_{h}d` and `event_ret`, the return through the day after the next report.
-- **Entry and exit.** Entry is always the first close **after** the signal date. Returns past the price history are left empty.
+- **Targets.**
+  - `add_forward_surprise` gives the next surprise vs the consensus at the date.
+  - `add_forward_returns` gives `ret_{h}d`.
+  - It also gives `event_ret`: the return to the close one trading day after the first trading day on or after the report, so weekend, holiday and after-close reports are inside it.
+- **Entry and exit.** Entry is always the first close **after** the signal date. Returns past the price history are left empty. Prices that are zero, negative or missing are dropped in `prepare`.
 - **Independent samples.** Weekly panels repeat each target for months with the same eventual surprise, so weekly ICs are far from independent.
   - Use `event_sample`: one row per target, the last date 1–30 days before its report, grouped by report season.
+  - For event returns, use `event_sample(..., tradable=True)`. It takes the last date whose entry came before the report: the Friday before a Monday report enters on the report day.
   - Use `thin_dates` for non-overlapping return windows.
-- **Statistics.** `signal_report` gives mean rank IC, top-minus-bottom quantile spread and their t-stats. `fama_macbeth` asks whether a signal adds anything next to others, e.g. `ps_skill` next to `ps_recency`, `rev_4w` and `sue`. It regresses ranks on ranks, so a few extreme surprises cannot decide the slopes.
+- **Statistics.** Signals and targets are ranked within each season or date.
+  - `signal_report` gives the mean IC across groups, the top-minus-bottom quantile spread, and `ic_t`. `ic_t` is the t-stat of the pooled rank slope, clustered by security **and** by season.
+  - `panel_regression` asks whether a signal adds anything next to others, e.g. `ps_skill` next to `ps_recency`, `rev_4w` and `sue`, with the same two-way clustering.
+  - **Why two-way clustering.** Per-season ICs averaged with Newey-West (`ic_t_groups`, and `fama_macbeth`'s t) assume the seasons are independent. When signal and target both carry persistent firm traits, the same firms line up every season. In a simulated null those t-stats rejected about 45% of the time at a nominal 5%; the two-way clustered ones rejected 1–4%.
 
 ---
 
@@ -388,6 +400,7 @@ most worth revisiting on real data:
 - **Simulated prices are a test bed, not evidence.** They react to surprises against the consensus by construction. The signal tables show that the harness finds real effects and stays near zero where there are none. They say nothing about real markets.
 - **Industry is static.** It is taken as of today. `IBESPITIssue.TRBC` or `RDCTRBCData` date ranges would make it point-in-time.
 - **No transaction costs or portfolio construction** in the research harness: it measures predictive power (IC, spreads), not net returns.
+- **Few seasons.** Event-level tests have one group per report season, about four a year. With two-way clustering the degrees of freedom are seasons − 1, so a few years of history gives wide confidence intervals. That is honest, not a defect.
 - **Broker-level skill does not follow an analyst who moves.** StarMine's does.
 - **Revision clusters are inferred from the detail data.** `TRESMARTCLUSTERPER` could be read directly instead.
 - **Performance.** Skill records are computed once. Each as-of date costs a fraction of a second per few
