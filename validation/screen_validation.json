@@ -1,0 +1,3017 @@
+[
+ {
+  "cik": 1040470,
+  "company": "AEHR TEST SYSTEMS  (AEHR)  (CIK 0001040470)",
+  "filed": "2015-01-13",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1040470/000135448815000186/aehr_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1316360,
+  "company": "IHS Inc.  (CIK 0001316360)",
+  "filed": "2015-01-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1316360/000131636015000007/q41410k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 319201,
+  "company": "KLA TENCOR CORP  (KLAC)  (CIK 0000319201)",
+  "filed": "2015-01-23",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920115000013/klac10q123114.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 310568,
+  "company": "MICROSEMI CORP  (CIK 0000310568)",
+  "filed": "2015-01-28",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/310568/000031056815000015/mscc201510qq1.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 711065,
+  "company": "APPLIED MICRO CIRCUITS CORP  (CIK 0000711065)",
+  "filed": "2015-01-30",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/711065/000162828015000387/amcc12-31x201410xq.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1316625,
+  "company": "Silicon Graphics International Corp  (CIK 0001316625)",
+  "filed": "2015-01-30",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1316625/000131662515000003/a10q2015q2.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 833444,
+  "company": "TYCO INTERNATIONAL plc  (JCI)  (CIK 0000833444)",
+  "filed": "2015-01-30",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/833444/000083344415000013/tyc-20141226x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1477294,
+  "company": "Sensata Technologies Holding N.V.  (ST)  (CIK 0001477294)",
+  "filed": "2015-02-03",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1477294/000147729415000019/st1231201410-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 865415,
+  "company": "ADEPT TECHNOLOGY INC  (CIK 0000865415)",
+  "filed": "2015-02-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/865415/000119312515033647/d847213d10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 743316,
+  "company": "MAXIM INTEGRATED PRODUCTS INC  (CIK 0000743316)",
+  "filed": "2015-02-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/743316/000074331615000006/maximq21510-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 918386,
+  "company": "QLOGIC CORP  (CIK 0000918386)",
+  "filed": "2015-02-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/918386/000119312515035539/d829880d10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 854701,
+  "company": "INTEGRATED SILICON SOLUTION INC  (CIK 0000854701)",
+  "filed": "2015-02-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/854701/000085470115000003/issi-10qx12312014.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 912093,
+  "company": "JDS UNIPHASE CORP /CA/  (VIAV)  (CIK 0000912093)",
+  "filed": "2015-02-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/912093/000110465915006806/a14-26601_110q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1388133,
+  "company": "ShoreTel Inc  (CIK 0001388133)",
+  "filed": "2015-02-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1388133/000114036115004547/form10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1322705,
+  "company": "Spansion Inc.  (CIK 0001322705)",
+  "filed": "2015-02-11",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1322705/000143774915002287/code20141231_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1271024,
+  "company": "LINKEDIN CORP  (CIK 0001271024)",
+  "filed": "2015-02-12",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1271024/000127102415000008/a20141231-10xkdocument.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 50863,
+  "company": "INTEL CORP  (INTC)  (CIK 0000050863)",
+  "filed": "2015-02-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086315000015/a10kdocument12272014.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 935494,
+  "company": "NATIONAL INSTRUMENTS CORP /DE/  (CIK 0000935494)",
+  "filed": "2015-02-19",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/935494/000093549415000007/nati-20141231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 2488,
+  "company": "ADVANCED MICRO DEVICES INC  (AMD)  (CIK 0000002488)",
+  "filed": "2015-02-19",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312515054362/d871455d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1389002,
+  "company": "MARIN SOFTWARE INC  (MRIN)  (CIK 0001389002)",
+  "filed": "2015-02-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1389002/000119312515056585/d845721d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1043604,
+  "company": "JUNIPER NETWORKS INC  (JNPR)  (CIK 0001043604)",
+  "filed": "2015-02-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1043604/000104360415000022/jnpr-10k20141231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1122904,
+  "company": "NETGEAR, INC  (NTGR)  (CIK 0001122904)",
+  "filed": "2015-02-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1122904/000112290415000013/ntgr-20141231x10k1.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 767920,
+  "company": "PMC SIERRA INC  (CIK 0000767920)",
+  "filed": "2015-02-24",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/767920/000076792015000004/pmcs-20141227x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1003214,
+  "company": "SILICON IMAGE INC  (CIK 0001003214)",
+  "filed": "2015-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1003214/000100321415000017/simg-20141231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 882095,
+  "company": "GILEAD SCIENCES INC  (GILD)  (CIK 0000882095)",
+  "filed": "2015-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/882095/000088209515000008/a2014form10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1280058,
+  "company": "BLACKBAUD INC  (BLKB)  (CIK 0001280058)",
+  "filed": "2015-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1280058/000128005815000007/form10-k2014.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1524472,
+  "company": "Xylem Inc.  (XYL)  (CIK 0001524472)",
+  "filed": "2015-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1524472/000152447215000006/xyl1231201410k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1443669,
+  "company": "Proto Labs Inc  (PRLB)  (CIK 0001443669)",
+  "filed": "2015-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1443669/000143774915003620/prlb20141231_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location",
+   "end_customer"
+  ]
+ },
+ {
+  "cik": 1373715,
+  "company": "ServiceNow, Inc.  (NOW)  (CIK 0001373715)",
+  "filed": "2015-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371515000067/now-20141231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 277135,
+  "company": "GRAINGER W W INC  (GWW)  (CIK 0000277135)",
+  "filed": "2015-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/277135/000027713515000005/gww20141231-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1058811,
+  "company": "IMMERSION CORP  (IMMR)  (CIK 0001058811)",
+  "filed": "2015-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1058811/000119312515069693/d826013d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1579241,
+  "company": "Allegion plc  (ALLE)  (CIK 0001579241)",
+  "filed": "2015-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1579241/000157924115000005/alle-10kx12312014doc.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1418091,
+  "company": "TWITTER, INC.  (CIK 0001418091)",
+  "filed": "2015-03-02",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1418091/000156459015001159/twtr-10k_20141231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 855658,
+  "company": "LATTICE SEMICONDUCTOR CORP  (LSCC)  (CIK 0000855658)",
+  "filed": "2015-03-04",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/855658/000085565815000035/a201410-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "end_customer",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 101984,
+  "company": "UNIVERSAL ELECTRONICS INC  (UEIC)  (CIK 0000101984)",
+  "filed": "2015-03-06",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/101984/000010198415000011/a10k20141231-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1039399,
+  "company": "FORMFACTOR INC  (FORM)  (CIK 0001039399)",
+  "filed": "2015-03-06",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939915000005/form-20141227x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1173752,
+  "company": "ARUBA NETWORKS, INC.  (CIK 0001173752)",
+  "filed": "2015-03-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1173752/000162828015001657/arun-20150131x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1131324,
+  "company": "GENOMIC HEALTH INC  (CIK 0001131324)",
+  "filed": "2015-03-12",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1131324/000155837015000335/ghdx-20141231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1410172,
+  "company": "Rubicon Technology, Inc.  (RBCN)  (CIK 0001410172)",
+  "filed": "2015-03-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1410172/000119312515090644/d859564d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1026655,
+  "company": "CORE MOLDING TECHNOLOGIES INC  (CMT)  (CIK 0001026655)",
+  "filed": "2015-03-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1026655/000102665515000005/cmt2014123110-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1583107,
+  "company": "Theravance Biopharma, Inc.  (TBPH)  (CIK 0001583107)",
+  "filed": "2015-03-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1583107/000104746915002175/a2223389z10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 885306,
+  "company": "CYNOSURE INC  (CIK 0000885306)",
+  "filed": "2015-03-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/885306/000119312515091339/d849220d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1227025,
+  "company": "NEOPHOTONICS CORP  (CIK 0001227025)",
+  "filed": "2015-03-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1227025/000156459015001751/nptn-10k_20141231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1118037,
+  "company": "SAJAN INC  (CIK 0001118037)",
+  "filed": "2015-03-23",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1118037/000114420415017618/v402518_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1036044,
+  "company": "Identiv, Inc.  (INVE)  (CIK 0001036044)",
+  "filed": "2015-03-23",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1036044/000156459015001898/inve-10k_20141231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 61004,
+  "company": "LGL GROUP INC  (LGL, LGL-WT)  (CIK 0000061004)",
+  "filed": "2015-03-31",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/61004/000006100415000011/form10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 790715,
+  "company": "SIGMA DESIGNS INC  (CIK 0000790715)",
+  "filed": "2015-04-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/790715/000143774915007429/sigm20150131_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 866609,
+  "company": "ION GEOPHYSICAL CORP  (CIK 0000866609)",
+  "filed": "2015-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/866609/000086660915000028/io-03312015x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1371285,
+  "company": "TRUPANION INC.  (TRUP)  (CIK 0001371285)",
+  "filed": "2015-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1371285/000137128515000022/a10-qq12015.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 711665,
+  "company": "PHOTOMEDEX INC  (CIK 0000711665)",
+  "filed": "2015-05-11",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/711665/000071166515000025/form_10-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 880555,
+  "company": "AMERICAN MEDIA INC  (CIK 0000880555)",
+  "filed": "2015-07-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/880555/000088055515000023/ami-20150331x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1023731,
+  "company": "8X8 INC /DE/  (EGHT)  (CIK 0001023731)",
+  "filed": "2015-08-03",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1023731/000113626115000236/form10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 106040,
+  "company": "WESTERN DIGITAL CORP  (WDC)  (CIK 0000106040)",
+  "filed": "2015-08-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/106040/000010604015000010/wdc731510k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1138723,
+  "company": "ACCURAY INC  (ARAY)  (CIK 0001138723)",
+  "filed": "2015-08-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1138723/000104746915007028/a2225792z10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1078271,
+  "company": "EXTREME NETWORKS INC  (EXTR)  (CIK 0001078271)",
+  "filed": "2015-09-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1078271/000107827115000120/extr-06301510k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 357020,
+  "company": "Xcerra Corp  (CIK 0000357020)",
+  "filed": "2015-10-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/357020/000119312515343456/d85525d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 723125,
+  "company": "MICRON TECHNOLOGY INC  (MU)  (CIK 0000723125)",
+  "filed": "2015-10-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312515000112/a2015q4.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1393883,
+  "company": "DHI GROUP, INC.  (DHX)  (CIK 0001393883)",
+  "filed": "2015-10-28",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1393883/000139388315000037/dhx10qq32015.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 941604,
+  "company": "OUTERWALL INC  (CIK 0000941604)",
+  "filed": "2016-02-04",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/941604/000162828016010759/a201510-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 830916,
+  "company": "MULTI FINELINE ELECTRONIX INC  (CIK 0000830916)",
+  "filed": "2016-02-11",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/830916/000156459016012666/mflx-10k_20151231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_headquarters",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1610950,
+  "company": "INC Research Holdings, Inc.  (CIK 0001610950)",
+  "filed": "2016-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1610950/000161095016000036/a2015form10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1408198,
+  "company": "MSCI Inc.  (MSCI)  (CIK 0001408198)",
+  "filed": "2016-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1408198/000119312516482334/d20757d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 38725,
+  "company": "FRANKLIN ELECTRIC CO INC  (FELE)  (CIK 0000038725)",
+  "filed": "2016-03-02",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/38725/000003872516000276/a2016010210-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1077183,
+  "company": "NEOGENOMICS INC  (NEO)  (CIK 0001077183)",
+  "filed": "2016-03-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1077183/000156459016014868/neo-10k_20151231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1649744,
+  "company": "DULUTH HOLDINGS INC.  (DLTH)  (CIK 0001649744)",
+  "filed": "2016-04-08",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1649744/000164974416000023/dlth-20160131x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 876883,
+  "company": "MDC PARTNERS INC  (STGW)  (CIK 0000876883)",
+  "filed": "2016-05-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/876883/000162828016015523/mdca-20160331x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1325702,
+  "company": "MAGNACHIP SEMICONDUCTOR Corp  (MX)  (CIK 0001325702)",
+  "filed": "2016-05-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1325702/000119312516580819/d184718d10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1046327,
+  "company": "REALNETWORKS INC  (CIK 0001046327)",
+  "filed": "2016-08-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1046327/000104632716000105/q210q2016.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1065696,
+  "company": "LKQ CORP  (LKQ)  (CIK 0001065696)",
+  "filed": "2016-11-01",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1065696/000106569616000142/lkq-2016093010xq.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1175609,
+  "company": "CAVIUM, INC.  (CIK 0001175609)",
+  "filed": "2016-11-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1175609/000156459016027973/cavm-10q_20160930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 749038,
+  "company": "CONCURRENT COMPUTER CORP/DE  (CIK 0000749038)",
+  "filed": "2016-11-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/749038/000114420416134419/v451667_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1002517,
+  "company": "Nuance Communications, Inc.  (CIK 0001002517)",
+  "filed": "2016-11-22",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1002517/000100251716000088/nuan0930201610-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 933974,
+  "company": "BROOKS AUTOMATION INC  (AZTA)  (CIK 0000933974)",
+  "filed": "2016-11-29",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/933974/000093397416000096/brks10-k2016.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 6951,
+  "company": "APPLIED MATERIALS INC /DE  (AMAT)  (CIK 0000006951)",
+  "filed": "2016-12-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/6951/000000695116000068/amat10302016-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1348334,
+  "company": "BARRACUDA NETWORKS INC  (CIK 0001348334)",
+  "filed": "2017-01-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1348334/000134833417000012/cuda-fy17xq3x10qx20161130.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1288469,
+  "company": "MAXLINEAR INC  (MXL)  (CIK 0001288469)",
+  "filed": "2017-02-09",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846917000004/a12311610-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1611983,
+  "company": "Liberty Broadband Corp  (LBRDA, LBRDB, LBRDK, LBRDP)  (CIK 0001611983)",
+  "filed": "2017-02-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1611983/000155837017000665/lbrd-20161231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1580808,
+  "company": "A10 Networks, Inc.  (ATEN)  (CIK 0001580808)",
+  "filed": "2017-02-24",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1580808/000158080817000013/a10-k12312016.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 939767,
+  "company": "EXELIXIS, INC.  (EXEL)  (CIK 0000939767)",
+  "filed": "2017-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976717000019/exel2016123110-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1105472,
+  "company": "SONUS NETWORKS INC  (CIK 0001105472)",
+  "filed": "2017-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1105472/000110547217000006/sons2016123110-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1453814,
+  "company": "Medidata Solutions, Inc.  (CIK 0001453814)",
+  "filed": "2017-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1453814/000145381417000063/a10-k2016.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1345016,
+  "company": "YELP INC  (YELP)  (CIK 0001345016)",
+  "filed": "2017-03-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1345016/000120677417000642/yelp3063379-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1210708,
+  "company": "Hudson Global, Inc.  (HSON)  (CIK 0001210708)",
+  "filed": "2017-03-03",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1210708/000121070817000008/hson20161231-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1065087,
+  "company": "ALBANY MOLECULAR RESEARCH INC  (CIK 0001065087)",
+  "filed": "2017-03-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1065087/000114420417015129/v460825_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1058057,
+  "company": "MARVELL TECHNOLOGY GROUP LTD  (CIK 0001058057)",
+  "filed": "2017-03-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1058057/000162828017002968/mrvl-1282017x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1280263,
+  "company": "AMBARELLA INC  (AMBA)  (CIK 0001280263)",
+  "filed": "2017-03-30",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1280263/000156459017005590/amba-10k_20170131.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 719135,
+  "company": "BOVIE MEDICAL Corp  (APYX)  (CIK 0000719135)",
+  "filed": "2017-05-15",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/719135/000071913517000016/a2017q110-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 849399,
+  "company": "SYMANTEC CORP  (GEN)  (CIK 0000849399)",
+  "filed": "2017-05-19",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/849399/000084939917000009/symc33117-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1124610,
+  "company": "VMWARE, INC.  (CIK 0001124610)",
+  "filed": "2017-06-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1124610/000112461017000022/vmw-55201710xq.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1616533,
+  "company": "SMART Global Holdings, Inc.  (SGH)  (CIK 0001616533)",
+  "filed": "2017-06-29",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1616533/000156459017013116/sgh-10q_20170526.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1512077,
+  "company": "Global Eagle Entertainment Inc.  (CIK 0001512077)",
+  "filed": "2017-11-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1512077/000151207717000009/ent-10kdocument4q16.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1650575,
+  "company": "Borqs Technologies, Inc.  (BRQSF)  (CIK 0001650575)",
+  "filed": "2017-11-20",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1650575/000121390017012393/f10q0917_borqstechno.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 857005,
+  "company": "PTC INC.  (PTC)  (CIK 0000857005)",
+  "filed": "2017-11-29",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/857005/000085700517000021/ptc9-30x1710xk.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1172222,
+  "company": "HAWAIIAN HOLDINGS INC  (HA)  (CIK 0001172222)",
+  "filed": "2018-02-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1172222/000117222218000017/ha-12312017x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 26780,
+  "company": "DANA INC  (DAN)  (CIK 0000026780)",
+  "filed": "2018-02-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/26780/000002678018000004/dan-20171231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1001082,
+  "company": "DISH Network CORP  (CIK 0001001082)",
+  "filed": "2018-02-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1001082/000155837018000826/dish-20171231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 935036,
+  "company": "ACI WORLDWIDE, INC.  (ACIW)  (CIK 0000935036)",
+  "filed": "2018-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/935036/000119312518060188/d527277d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1708055,
+  "company": "Ribbon Communications Inc.  (RBBN)  (CIK 0001708055)",
+  "filed": "2018-03-08",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1708055/000162828018002933/rbbn2017123110-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1406666,
+  "company": "CALIX, INC  (CALX)  (CIK 0001406666)",
+  "filed": "2018-03-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1406666/000140666618000017/a2017form10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1444363,
+  "company": "GAIN Capital Holdings, Inc.  (CIK 0001444363)",
+  "filed": "2018-03-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1444363/000144436318000024/gcap2017123110-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1618732,
+  "company": "Nutanix, Inc.  (NTNX)  (CIK 0001618732)",
+  "filed": "2018-03-15",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1618732/000161873218000027/ntnx-01312018x10qxq2x18.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1042642,
+  "company": "DISH DBS CORP  (CIK 0001042642)",
+  "filed": "2018-03-30",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1042642/000155837018002595/ddbs-20171231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 27904,
+  "company": "DELTA AIR LINES INC /DE/  (DAL)  (CIK 0000027904)",
+  "filed": "2018-04-12",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790418000013/dal331201810q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 6201,
+  "company": "American Airlines Group Inc.  (AAL)  (CIK 0000006201)",
+  "filed": "2018-04-26",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/6201/000000620118000016/aalq110-q033118.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1613859,
+  "company": "PRA Health Sciences, Inc.  (CIK 0001613859)",
+  "filed": "2018-04-26",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1613859/000162828018005099/q1201810-qdocument.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1357615,
+  "company": "KBR, INC.  (KBR)  (CIK 0001357615)",
+  "filed": "2018-04-27",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1357615/000135761518000134/kbr0331201810-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1227654,
+  "company": "COMPASS MINERALS INTERNATIONAL INC  (CMP)  (CIK 0001227654)",
+  "filed": "2018-05-02",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1227654/000122765418000099/cmp-20180331x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1124198,
+  "company": "FLUOR CORP  (FLR)  (CIK 0001124198)",
+  "filed": "2018-05-03",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1124198/000110465918030273/a18-8612_110q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1114483,
+  "company": "Integer Holdings Corp  (ITGR)  (CIK 0001114483)",
+  "filed": "2018-05-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1114483/000111448318000014/form10-q2018x03x30.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1166003,
+  "company": "XPO Logistics, Inc.  (XPO)  (CIK 0001166003)",
+  "filed": "2018-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1166003/000116600318000047/xpo2018q110-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 75252,
+  "company": "OWENS & MINOR INC/VA/  (OMI)  (CIK 0000075252)",
+  "filed": "2018-05-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/75252/000007525218000077/omi3312018-10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1095277,
+  "company": "INTERSECTIONS INC  (CIK 0001095277)",
+  "filed": "2018-05-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1095277/000162828018006561/intx-20180331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 730255,
+  "company": "CalAmp Corp.  (CIK 0000730255)",
+  "filed": "2018-05-10",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/730255/000156459018012631/camp-10k_20180228.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1006837,
+  "company": "HC2 HOLDINGS, INC.  (VATE)  (CIK 0001006837)",
+  "filed": "2018-05-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1006837/000100683718000067/hc2holdings-2018q110q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 798081,
+  "company": "LAKELAND INDUSTRIES INC  (LAKE)  (CIK 0000798081)",
+  "filed": "2018-06-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/798081/000114420418033378/tv495378_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 772406,
+  "company": "CIRRUS LOGIC INC  (CRUS)  (CIK 0000772406)",
+  "filed": "2018-08-01",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/772406/000077240618000012/a10q-crus6302018.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1137789,
+  "company": "Seagate Technology plc  (STX)  (CIK 0001137789)",
+  "filed": "2018-08-03",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1137789/000119312518238271/d832608d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1696558,
+  "company": "Jerash Holdings (US), Inc.  (JRSH)  (CIK 0001696558)",
+  "filed": "2018-08-13",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1696558/000114420418044056/tv499983_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1736946,
+  "company": "Arlo Technologies, Inc.  (ARLO)  (CIK 0001736946)",
+  "filed": "2018-08-27",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1736946/000173694618000004/arlo20180701-10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1470099,
+  "company": "MOBILEIRON, INC.  (CIK 0001470099)",
+  "filed": "2018-11-01",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1470099/000155837018008276/mobl-20180930x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1040161,
+  "company": "PIXELWORKS, INC  (PXLW)  (CIK 0001040161)",
+  "filed": "2018-11-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1040161/000104016118000030/pxlw-2018930x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1308547,
+  "company": "Dolby Laboratories, Inc.  (DLB)  (CIK 0001308547)",
+  "filed": "2018-11-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1308547/000162828018014390/a10-kfy18q4.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_headquarters",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1113256,
+  "company": "MERITOR INC  (CIK 0001113256)",
+  "filed": "2018-11-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1113256/000111325618000120/mtor-20180930x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 883241,
+  "company": "SYNOPSYS INC  (SNPS)  (CIK 0000883241)",
+  "filed": "2018-12-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324118000012/snps10311810-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1090872,
+  "company": "AGILENT TECHNOLOGIES INC  (A)  (CIK 0001090872)",
+  "filed": "2018-12-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1090872/000109087218000019/a-10312018x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 68709,
+  "company": "MTS SYSTEMS CORP  (CIK 0000068709)",
+  "filed": "2019-02-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/68709/000006870919000011/q1fy19mtsc10q20181229.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 52988,
+  "company": "JACOBS ENGINEERING GROUP INC /DE/  (J)  (CIK 0000052988)",
+  "filed": "2019-02-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/52988/000005298819000008/jecfy2019q110-q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1324424,
+  "company": "Expedia Group, Inc.  (EXPE)  (CIK 0001324424)",
+  "filed": "2019-02-08",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1324424/000132442419000006/q42018-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_headquarters"
+  ]
+ },
+ {
+  "cik": 1101302,
+  "company": "ENTEGRIS INC  (ENTG)  (CIK 0001101302)",
+  "filed": "2019-02-11",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1101302/000110130219000010/entg-12312018x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1606745,
+  "company": "Liberty TripAdvisor Holdings, Inc.  (LTRPA, LTRPB)  (CIK 0001606745)",
+  "filed": "2019-02-22",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1606745/000155837019000922/ltrp-20181231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1129260,
+  "company": "VOCERA COMMUNICATIONS, INC.  (CIK 0001129260)",
+  "filed": "2019-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1129260/000112926019000007/vcra12312018-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1321646,
+  "company": "Kraton Corp  (CIK 0001321646)",
+  "filed": "2019-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1321646/000132164619000025/kra1231201810-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1145057,
+  "company": "FORESCOUT TECHNOLOGIES, INC  (CIK 0001145057)",
+  "filed": "2019-03-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1145057/000114505719000011/forescout1231201810-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 703604,
+  "company": "LAWSON PRODUCTS INC/NEW/DE/  (DSGR)  (CIK 0000703604)",
+  "filed": "2019-03-04",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/703604/000070360419000023/a2018-10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1421517,
+  "company": "Energy Recovery, Inc.  (ERII)  (CIK 0001421517)",
+  "filed": "2019-03-07",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1421517/000142151719000026/erii-12312018x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 811240,
+  "company": "BIOLASE, INC  (BIOL)  (CIK 0000811240)",
+  "filed": "2019-03-08",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/811240/000156459019006918/biol-10k_20181231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1597313,
+  "company": "ViewRay, Inc.  (VRAYQ)  (CIK 0001597313)",
+  "filed": "2019-03-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1597313/000156459019007939/vray-10k_20181231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1123494,
+  "company": "HARVARD BIOSCIENCE INC  (HBIO)  (CIK 0001123494)",
+  "filed": "2019-03-18",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1123494/000117184319001793/f10k_031819.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1282631,
+  "company": "NETLIST INC  (NLST)  (CIK 0001282631)",
+  "filed": "2019-03-22",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1282631/000155837019002368/nlst-20181229x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1703038,
+  "company": "NRC GROUP HOLDINGS CORP.  (CIK 0001703038)",
+  "filed": "2019-03-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1703038/000121390019004715/f10k2018_nrcgrouphold.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1065059,
+  "company": "CENTRUS ENERGY CORP  (LEU)  (CIK 0001065059)",
+  "filed": "2019-04-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1065059/000106505919000005/leu-20181231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 51644,
+  "company": "INTERPUBLIC GROUP OF COMPANIES, INC.  (IPG)  (CIK 0000051644)",
+  "filed": "2019-04-26",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/51644/000005164419000020/ipgq1201910q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 916789,
+  "company": "HELEN OF TROY LTD  (HELE)  (CIK 0000916789)",
+  "filed": "2019-04-29",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/916789/000091678919000008/fy19_q4x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1287808,
+  "company": "Hill International, Inc.  (CIK 0001287808)",
+  "filed": "2019-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1287808/000128780819000011/hil-03312019x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1627857,
+  "company": "Sailpoint Technologies Holdings, Inc.  (CIK 0001627857)",
+  "filed": "2019-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1627857/000156459019017247/sail-10q_20190331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1365038,
+  "company": "LEAF GROUP LTD.  (CIK 0001365038)",
+  "filed": "2019-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1365038/000155837019004462/leaf-20190331x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1447669,
+  "company": "TWILIO INC  (TWLO)  (CIK 0001447669)",
+  "filed": "2019-05-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1447669/000162828019006333/twlo-20190331x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1576280,
+  "company": "Guardant Health, Inc.  (GH)  (CIK 0001576280)",
+  "filed": "2019-05-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1576280/000162828019006594/gh-03312019x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 314227,
+  "company": "TOMI Environmental Solutions, Inc.  (TOMZ)  (CIK 0000314227)",
+  "filed": "2019-05-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/314227/000165495419005893/tomi_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1413891,
+  "company": "Spectrum Global Solutions, Inc.  (HWNI)  (CIK 0001413891)",
+  "filed": "2019-05-15",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1413891/000121390019008840/f10q0319_spectrumglobal.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1101215,
+  "company": "ALLIANCE DATA SYSTEMS CORP  (BFH)  (CIK 0001101215)",
+  "filed": "2019-08-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1101215/000110121519000173/ads-20190630x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1575828,
+  "company": "FRANK'S INTERNATIONAL N.V.  (XPRO)  (CIK 0001575828)",
+  "filed": "2019-08-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1575828/000157582819000024/a6302019-documentfy19q2.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1368622,
+  "company": "AeroVironment Inc  (AVAV)  (CIK 0001368622)",
+  "filed": "2019-09-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1368622/000155837019008481/avav-20190727x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1013237,
+  "company": "FACTSET RESEARCH SYSTEMS INC  (FDS)  (CIK 0001013237)",
+  "filed": "2019-10-30",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1013237/000143774919020894/fds20190831_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1666700,
+  "company": "DuPont de Nemours, Inc.  (DD)  (CIK 0001666700)",
+  "filed": "2019-10-31",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1666700/000166670019000073/dupont3q1993019.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 50725,
+  "company": "GRIFFON CORP  (GFF)  (CIK 0000050725)",
+  "filed": "2019-11-22",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/50725/000005072519000077/gff-20190930x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 796343,
+  "company": "ADOBE INC.  (ADBE)  (CIK 0000796343)",
+  "filed": "2020-01-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634320000013/adbe10kfy19unofficialpdf.pdf",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1333274,
+  "company": "MERCER INTERNATIONAL INC.  (MERC)  (CIK 0001333274)",
+  "filed": "2020-02-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1333274/000156459020004625/merc-10k_20191231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1093557,
+  "company": "DEXCOM INC  (DXCM)  (CIK 0001093557)",
+  "filed": "2020-02-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1093557/000109355720000029/dxcm-12312019x10kasof1.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1675820,
+  "company": "TiVo Corp  (CIK 0001675820)",
+  "filed": "2020-02-18",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1675820/000167582020000006/tivocorp12311910-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1124140,
+  "company": "EXACT SCIENCES CORP  (EXAS)  (CIK 0001124140)",
+  "filed": "2020-02-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1124140/000112414020000010/exas-20191231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1514416,
+  "company": "Bandwidth Inc.  (BAND)  (CIK 0001514416)",
+  "filed": "2020-02-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1514416/000151441620000027/band-20191231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 917273,
+  "company": "RAMBUS INC  (RMBS)  (CIK 0000917273)",
+  "filed": "2020-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/917273/000091727320000005/rmbs-20191231x10xk.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1075531,
+  "company": "Booking Holdings Inc.  (BKNG)  (CIK 0001075531)",
+  "filed": "2020-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1075531/000107553120000011/bkng1231201910k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1162194,
+  "company": "FLUIDIGM CORP  (LAB)  (CIK 0001162194)",
+  "filed": "2020-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1162194/000116219420000016/fye2019form10-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 906709,
+  "company": "NEKTAR THERAPEUTICS  (NKTR)  (CIK 0000906709)",
+  "filed": "2020-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/906709/000090670920000004/nktr-20191231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_headquarters",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 70866,
+  "company": "NCR CORP  (VYX, NCRRP)  (CIK 0000070866)",
+  "filed": "2020-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/70866/000007086620000007/ncr-20191231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 737758,
+  "company": "TORO CO  (TTC)  (CIK 0000737758)",
+  "filed": "2020-03-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/737758/000073775820000007/ttc0131202010q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1124796,
+  "company": "NLIGHT, INC.  (LASR)  (CIK 0001124796)",
+  "filed": "2020-03-09",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1124796/000112479620000037/nlightq4201910-k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 102752,
+  "company": "VSE CORP  (VSEC)  (CIK 0000102752)",
+  "filed": "2020-03-09",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/102752/000010275220000016/vsec-2019x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1264587,
+  "company": "STEMLINE THERAPEUTICS INC  (CIK 0001264587)",
+  "filed": "2020-03-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1264587/000110465920034154/tm2031081-1_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 39368,
+  "company": "FULLER H B CO  (FUL)  (CIK 0000039368)",
+  "filed": "2020-03-26",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/39368/000143774920006222/ful20200229_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1451809,
+  "company": "SITIME Corp  (SITM)  (CIK 0001451809)",
+  "filed": "2020-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1451809/000156459020022872/sitm-10q_20200331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 729580,
+  "company": "BEL FUSE INC /NJ  (BELFA, BELFB)  (CIK 0000729580)",
+  "filed": "2020-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/729580/000143774920010042/belfb20200331_10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1568100,
+  "company": "PagerDuty, Inc.  (PD)  (CIK 0001568100)",
+  "filed": "2020-06-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1568100/000156810020000028/pagerdutyq1fy2021-10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 101829,
+  "company": "RAYTHEON TECHNOLOGIES CORP  (RTX)  (CIK 0000101829)",
+  "filed": "2020-07-29",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/101829/000010182920000055/utx-20200630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1543151,
+  "company": "Uber Technologies, Inc  (UBER)  (CIK 0001543151)",
+  "filed": "2020-08-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315120000029/uber-20200630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1603923,
+  "company": "Weatherford International plc  (WFRD)  (CIK 0001603923)",
+  "filed": "2020-08-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1603923/000160392320000064/wft-20200630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 866291,
+  "company": "ALLEGRO MICROSYSTEMS, INC.  (ALGM)  (CIK 0000866291)",
+  "filed": "2020-11-20",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/866291/000086629120000011/algm-20200925.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1314727,
+  "company": "Sonos Inc  (SONO)  (CIK 0001314727)",
+  "filed": "2020-11-23",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1314727/000131472720000052/sono-20201003.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1044777,
+  "company": "OneSpan Inc.  (OSPN)  (CIK 0001044777)",
+  "filed": "2021-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1044777/000155837021001842/ospn-20201231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 746838,
+  "company": "UNISYS CORP  (UIS)  (CIK 0000746838)",
+  "filed": "2021-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/746838/000074683821000014/uis-20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1783317,
+  "company": "McAfee Corp.  (CIK 0001783317)",
+  "filed": "2021-03-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1783317/000156459021009891/mcfe-10k_20201226.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1089872,
+  "company": "GAIA, INC  (GAIA)  (CIK 0001089872)",
+  "filed": "2021-03-02",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1089872/000156459021010274/gaia-10k_20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 921582,
+  "company": "IMAX CORP  (IMAX)  (CIK 0000921582)",
+  "filed": "2021-03-04",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/921582/000156459021010996/imax-10k_20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 910638,
+  "company": "3D SYSTEMS CORP  (DDD)  (CIK 0000910638)",
+  "filed": "2021-03-05",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/910638/000091063821000008/ddd-20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1082038,
+  "company": "DURECT CORP  (DRRX)  (CIK 0001082038)",
+  "filed": "2021-03-05",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1082038/000156459021011240/drrx-10k_20201231.htm",
+  "n_change": 1,
+  "change_sentences": [
+   "Revenue by geography is determined by the location of the customer. Inventories are stated at the lower of cost or net realizable value, with cost determined on a first-in, first-out basis. The Company may be required to expense previously capitalized inventory costs upon a change in management\u2019s judgment due to new information that suggests that the inventory will not be saleable."
+  ],
+  "basis": []
+ },
+ {
+  "cik": 1515156,
+  "company": "Advanced Emissions Solutions, Inc.  (ARQ)  (CIK 0001515156)",
+  "filed": "2021-03-10",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1515156/000151515621000010/ades-20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1688757,
+  "company": "ESTABLISHMENT LABS HOLDINGS INC.  (ESTA)  (CIK 0001688757)",
+  "filed": "2021-03-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1688757/000168875721000028/esta-20201231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1166691,
+  "company": "COMCAST CORP  (CCZ, CMCSA)  (CIK 0001166691)",
+  "filed": "2021-04-29",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1166691/000116669121000020/cmcsa-20210331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 12208,
+  "company": "BIO-RAD LABORATORIES, INC.  (BIO, BIO-B)  (CIK 0000012208)",
+  "filed": "2021-04-30",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/12208/000001220821000024/bio-20210331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1737927,
+  "company": "Canopy Growth Corp  (CGC)  (CIK 0001737927)",
+  "filed": "2021-06-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1737927/000156459021031214/cgc-10k_20210331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1577526,
+  "company": "C3.ai, Inc.  (AI)  (CIK 0001577526)",
+  "filed": "2021-06-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577526/000162828021012990/ai-20210430.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1611052,
+  "company": "PROCORE TECHNOLOGIES, INC.  (PCOR)  (CIK 0001611052)",
+  "filed": "2021-08-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1611052/000156459021042138/pcor-10q_20210630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 743988,
+  "company": "XILINX INC  (CIK 0000743988)",
+  "filed": "2021-10-28",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/743988/000074398821000045/xlnx-20211002.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1822492,
+  "company": "Hillman Solutions Corp.  (HLMN)  (CIK 0001822492)",
+  "filed": "2021-11-03",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1822492/000182249221000023/hlm-20210925.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1799332,
+  "company": "GAN Ltd  (GAN)  (CIK 0001799332)",
+  "filed": "2021-11-12",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1799332/000149315221028228/form10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1825079,
+  "company": "Velo3D, Inc.  (VLD, VLD-WT)  (CIK 0001825079)",
+  "filed": "2021-11-16",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1825079/000162828021023566/velo-20210930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1038074,
+  "company": "SILICON LABORATORIES INC.  (SLAB)  (CIK 0001038074)",
+  "filed": "2022-02-02",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1038074/000110465922010931/slab-20220101x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1324948,
+  "company": "RBC Bearings INC  (RBC, RBCP)  (CIK 0001324948)",
+  "filed": "2022-02-10",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1324948/000121390022006497/f10q0122_rbcbearings.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1121788,
+  "company": "GARMIN LTD  (GRMN)  (CIK 0001121788)",
+  "filed": "2022-02-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1121788/000095017022001303/grmn-20211225.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1001902,
+  "company": "INTEVAC INC  (IVAC)  (CIK 0001001902)",
+  "filed": "2022-02-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1001902/000119312522045448/d239023d10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 73756,
+  "company": "OCEANEERING INTERNATIONAL INC  (OII)  (CIK 0000073756)",
+  "filed": "2022-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/73756/000007375622000018/oii-20211231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1487952,
+  "company": "Vishay Precision Group, Inc.  (VPG)  (CIK 0001487952)",
+  "filed": "2022-03-04",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1487952/000148795222000006/vpg-20211231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1838672,
+  "company": "AdTheorent Holding Company, Inc.  (CIK 0001838672)",
+  "filed": "2022-03-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1838672/000095017022004082/adth-20211231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1819994,
+  "company": "Rocket Lab USA, Inc.  (RKLB)  (CIK 0001819994)",
+  "filed": "2022-03-24",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1819994/000095017022004458/rklb-20211231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1665300,
+  "company": "Phunware, Inc.  (PHUN)  (CIK 0001665300)",
+  "filed": "2022-04-07",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1665300/000162828022008722/phun-20211231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 200406,
+  "company": "JOHNSON & JOHNSON  (JNJ)  (CIK 0000200406)",
+  "filed": "2022-04-29",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040622000048/jnj-20220403.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1821825,
+  "company": "Organon & Co.  (OGN)  (CIK 0001821825)",
+  "filed": "2022-05-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1821825/000182182522000006/ogn-20220331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1785592,
+  "company": "Leafly Holdings, Inc. /DE  (LFLY, LFLYW)  (CIK 0001785592)",
+  "filed": "2022-05-16",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1785592/000162828022014549/lfly-20220331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1423774,
+  "company": "ZUORA INC  (ZUO)  (CIK 0001423774)",
+  "filed": "2022-06-03",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1423774/000142377422000099/zuo-20220430.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1777946,
+  "company": "IronNet, Inc.  (CIK 0001777946)",
+  "filed": "2022-06-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1777946/000095017022011634/irnt-20220430.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1023024,
+  "company": "ANI PHARMACEUTICALS INC  (ANIP)  (CIK 0001023024)",
+  "filed": "2022-08-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1023024/000102302422000017/anip-20220630x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 926282,
+  "company": "ADTRAN Holdings, Inc.  (ADTN)  (CIK 0000926282)",
+  "filed": "2022-11-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/926282/000095017022023803/adtn-20220930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1902314,
+  "company": "M-tron Industries, Inc.  (MPTI)  (CIK 0001902314)",
+  "filed": "2022-11-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1902314/000156459022037653/mpti-10q_20220930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1045810,
+  "company": "NVIDIA CORP  (NVDA)  (CIK 0001045810)",
+  "filed": "2022-11-18",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000166/nvda-20221030.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location",
+   "end_customer"
+  ]
+ },
+ {
+  "cik": 808362,
+  "company": "Baker Hughes Holdings LLC  (CIK 0000808362)",
+  "filed": "2023-02-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/808362/000080836223000010/llc-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1701605,
+  "company": "Baker Hughes Co  (BKR)  (CIK 0001701605)",
+  "filed": "2023-02-14",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1701605/000170160523000044/bkr-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 927003,
+  "company": "ADVANCED ENERGY INDUSTRIES INC  (AEIS)  (CIK 0000927003)",
+  "filed": "2023-02-17",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/927003/000155837023001498/aeis-20221231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1679788,
+  "company": "Coinbase Global, Inc.  (COIN)  (CIK 0001679788)",
+  "filed": "2023-02-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978823000031/coin-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 8818,
+  "company": "Avery Dennison Corp  (AVY)  (CIK 0000008818)",
+  "filed": "2023-02-22",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/8818/000000881823000002/avy-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1315098,
+  "company": "Roblox Corp  (RBLX)  (CIK 0001315098)",
+  "filed": "2023-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509823000035/rblx-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1023313,
+  "company": "FORRESTER RESEARCH, INC.  (FORR)  (CIK 0001023313)",
+  "filed": "2023-03-10",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1023313/000095017023007151/forr-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1580560,
+  "company": "Flywire Corp  (FLYW)  (CIK 0001580560)",
+  "filed": "2023-03-10",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1580560/000095017023007149/flyw-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1719489,
+  "company": "Kaleyra, Inc.  (CIK 0001719489)",
+  "filed": "2023-03-16",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1719489/000095017023008497/klr-20221231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 850209,
+  "company": "FOOT LOCKER, INC.  (FL)  (CIK 0000850209)",
+  "filed": "2023-03-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/850209/000085020923000006/fl-20230128x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1842718,
+  "company": "INTEGRAL AD SCIENCE HOLDING CORP.  (IAS)  (CIK 0001842718)",
+  "filed": "2023-05-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1842718/000184271823000040/ias-20230331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1436126,
+  "company": "Mistras Group, Inc.  (MG)  (CIK 0001436126)",
+  "filed": "2023-05-05",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1436126/000143612623000024/mg-20230331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1581760,
+  "company": "Life360, Inc.  (LIF, LIFX)  (CIK 0001581760)",
+  "filed": "2023-05-15",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1581760/000158176023000045/lifx-20230331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1843724,
+  "company": "LanzaTech Global, Inc.  (LNZA, LNZAW)  (CIK 0001843724)",
+  "filed": "2023-08-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1843724/000162828023028380/lnza-20230630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 45012,
+  "company": "HALLIBURTON CO  (HAL)  (CIK 0000045012)",
+  "filed": "2023-10-25",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/45012/000004501223000056/hal-20230930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1533758,
+  "company": "Hughes Satellite Systems Corp  (CIK 0001533758)",
+  "filed": "2023-11-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1533758/000153375823000019/hssc-20230930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1415404,
+  "company": "EchoStar CORP  (SATS)  (CIK 0001415404)",
+  "filed": "2023-11-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1415404/000141540423000020/sats-20230930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1805833,
+  "company": "System1, Inc.  (SST, SST-WT)  (CIK 0001805833)",
+  "filed": "2023-11-09",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1805833/000180583323000174/sst-20230930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1834045,
+  "company": "Vintage Wine Estates, Inc.  (VWESQ, VWEWQ)  (CIK 0001834045)",
+  "filed": "2023-11-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1834045/000095017023063772/vwe-20230930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 810136,
+  "company": "PHOTRONICS INC  (PLAB)  (CIK 0000810136)",
+  "filed": "2023-12-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/810136/000114036123059254/ef20012464_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1855467,
+  "company": "MOBIX LABS, INC  (MOBX, MOBXW)  (CIK 0001855467)",
+  "filed": "2024-02-20",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1855467/000121390024015301/f10q1223_mobixlabs.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 937556,
+  "company": "MASIMO CORP  (MASI)  (CIK 0000937556)",
+  "filed": "2024-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/937556/000093755624000018/masi-20231230.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1830043,
+  "company": "Bumble Inc.  (BMBL)  (CIK 0001830043)",
+  "filed": "2024-02-28",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1830043/000095017024022104/bmbl-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1828318,
+  "company": "Enovix Corp  (ENVX)  (CIK 0001828318)",
+  "filed": "2024-02-29",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1828318/000182831824000021/envx-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1164727,
+  "company": "NEWMONT Corp /DE/  (NEM, NEMCL)  (CIK 0001164727)",
+  "filed": "2024-02-29",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1164727/000116472724000016/nem-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1840856,
+  "company": "SOUNDHOUND AI, INC.  (SOUN, SOUNW)  (CIK 0001840856)",
+  "filed": "2024-03-01",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1840856/000184085624000013/soun-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1579091,
+  "company": "Maplebear Inc.  (CART)  (CIK 0001579091)",
+  "filed": "2024-03-05",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909124000027/cart-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1759425,
+  "company": "Mirum Pharmaceuticals, Inc.  (MIRM)  (CIK 0001759425)",
+  "filed": "2024-03-15",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1759425/000095017024032289/mirm-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1941536,
+  "company": "Bridger Aerospace Group Holdings, Inc.  (BAER, BAERW)  (CIK 0001941536)",
+  "filed": "2024-03-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1941536/000162828024012213/baer-20231231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1397187,
+  "company": "lululemon athletica inc.  (LULU)  (CIK 0001397187)",
+  "filed": "2024-03-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1397187/000139718724000010/lulu-20240128.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 721371,
+  "company": "CARDINAL HEALTH INC  (CAH)  (CIK 0000721371)",
+  "filed": "2024-05-02",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/721371/000072137124000038/cah-20240331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1866550,
+  "company": "Thoughtworks Holding, Inc.  (TWKS)  (CIK 0001866550)",
+  "filed": "2024-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1866550/000186655024000040/twks-20240331.htm",
+  "n_change": 1,
+  "change_sentences": [
+   "During the first quarter of 2024, in connection with the restructuring, the Company updated the disaggregation of revenue by customer location to reflect the geographical market based on contracting location, consistent with client ownership within our geographical markets, versus billing location, as previously reported. All corresponding disclosures and historical amounts, including revenue by country noted below, have been recast to reflect the change. Disaggregation of Revenues"
+  ],
+  "basis": []
+ },
+ {
+  "cik": 1496963,
+  "company": "Squarespace, Inc.  (SQSP)  (CIK 0001496963)",
+  "filed": "2024-05-07",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1496963/000149696324000032/sqsp-20240331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1614178,
+  "company": "Yext, Inc.  (YEXT)  (CIK 0001614178)",
+  "filed": "2024-09-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1614178/000161417824000104/yext-20240731.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1262976,
+  "company": "CIMPRESS plc  (CMPR)  (CIK 0001262976)",
+  "filed": "2024-10-31",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1262976/000126297624000115/cmpr-20240930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1114925,
+  "company": "LANTRONIX INC  (LTRX)  (CIK 0001114925)",
+  "filed": "2024-11-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1114925/000168316824007780/lantronix_i10q-093024.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1046102,
+  "company": "RB GLOBAL INC.  (RBA)  (CIK 0001046102)",
+  "filed": "2024-11-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1046102/000162828024046505/rba-20240930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1627475,
+  "company": "UPWORK, INC  (UPWK)  (CIK 0001627475)",
+  "filed": "2025-02-13",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1627475/000162747525000011/upwk-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location"
+  ]
+ },
+ {
+  "cik": 1647088,
+  "company": "WillScot Holdings Corp  (WSC)  (CIK 0001647088)",
+  "filed": "2025-02-20",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1647088/000164708825000009/wsc-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1794515,
+  "company": "ZoomInfo Technologies Inc.  (ZI)  (CIK 0001794515)",
+  "filed": "2025-02-25",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1794515/000179451525000045/zi-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1854139,
+  "company": "Zevia PBC  (ZVIA)  (CIK 0001854139)",
+  "filed": "2025-02-26",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1854139/000095017025027728/zvia-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1437578,
+  "company": "BRIGHT HORIZONS FAMILY SOLUTIONS INC.  (BFAM)  (CIK 0001437578)",
+  "filed": "2025-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1437578/000143757825000007/bfam-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1809104,
+  "company": "Alight, Inc. / Delaware  (ALIT)  (CIK 0001809104)",
+  "filed": "2025-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1809104/000180910425000062/alit-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1766363,
+  "company": "Endeavor Group Holdings, Inc.  (EDR)  (CIK 0001766363)",
+  "filed": "2025-02-27",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1766363/000095017025028394/edr-20241231.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "seller_location"
+  ]
+ },
+ {
+  "cik": 1964789,
+  "company": "Hut 8 Corp.  (HUT)  (CIK 0001964789)",
+  "filed": "2025-03-03",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1964789/000155837025001996/hut-20241231x10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 746210,
+  "company": "Oblong, Inc.  (OBLG)  (CIK 0000746210)",
+  "filed": "2025-03-18",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/746210/000143774925008262/oblg20241231_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1512673,
+  "company": "Block, Inc.  (XYZ, BSQKZ)  (CIK 0001512673)",
+  "filed": "2025-05-01",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1512673/000162828025021538/sq-20250331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 817720,
+  "company": "SYNAPTICS Inc  (SYNA)  (CIK 0000817720)",
+  "filed": "2025-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/817720/000081772025000041/syna-20250329.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "billing_location",
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1974138,
+  "company": "NCR Atleos Corp  (NATL)  (CIK 0001974138)",
+  "filed": "2025-05-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1974138/000197413825000024/natl-20250331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1803914,
+  "company": "PLBY Group, Inc.  (PLBY)  (CIK 0001803914)",
+  "filed": "2025-05-15",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1803914/000180391425000087/ply-20250331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 2052959,
+  "company": "Lionsgate Studios Corp.  (LION)  (CIK 0002052959)",
+  "filed": "2025-05-30",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/2052959/000205295925000010/lion-20250331.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1773383,
+  "company": "Dynatrace, Inc.  (DT)  (CIK 0001773383)",
+  "filed": "2025-08-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1773383/000177338325000154/dt-20250630.htm",
+  "n_change": 1,
+  "change_sentences": [
+   "Effective April 1, 2025, the Company evaluates total revenue by geographic region based on the location of the customer (or end-customer under partner transactions) per the executed contract, rather than based on the location of the Company\u2019s contracting entity. Prior period amounts have been recast to conform to the current period presentation. For the three months ended June 30, 2025 and 2024, the United States was the only country that represented more than 10% of the Company\u2019s revenue, constituting $212.1 million and 44% and $187.2 million and 47% of total revenue, respectively."
+  ],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 1005286,
+  "company": "LIFECORE BIOMEDICAL, INC. \\DE\\  (LFCR)  (CIK 0001005286)",
+  "filed": "2025-08-07",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1005286/000100528625000108/lfcr-20250525.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_location"
+  ]
+ },
+ {
+  "cik": 355811,
+  "company": "GENTEX CORP  (GNTX)  (CIK 0000355811)",
+  "filed": "2025-08-08",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/355811/000035581125000041/gntx-20250630.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 2023554,
+  "company": "Sandisk Corp  (SNDK)  (CIK 0002023554)",
+  "filed": "2025-08-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/2023554/000202355425000034/sndk-20250627.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "customer_headquarters",
+   "customer_location",
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1645590,
+  "company": "Hewlett Packard Enterprise Co  (HPE, HPE-PC)  (CIK 0001645590)",
+  "filed": "2025-09-04",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000101/hpe-20250731.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 87347,
+  "company": "SLB LIMITED/NV  (SLB)  (CIK 0000087347)",
+  "filed": "2025-10-22",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/87347/000119312525246028/slb-20250930.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1425205,
+  "company": "IOVANCE BIOTHERAPEUTICS, INC.  (IOVA)  (CIK 0001425205)",
+  "filed": "2025-11-06",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1425205/000110465925107470/iova-20250930x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": []
+ },
+ {
+  "cik": 1682149,
+  "company": "Datavault AI Inc.  (DVLT)  (CIK 0001682149)",
+  "filed": "2025-11-14",
+  "form": "10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/1682149/000110465925112637/dvlt-20250930x10q.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 1001115,
+  "company": "GEOSPACE TECHNOLOGIES CORP  (GEOS)  (CIK 0001001115)",
+  "filed": "2025-11-21",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1001115/000143774925036009/geos20250930_10k.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ },
+ {
+  "cik": 936395,
+  "company": "CIENA CORP  (CIEN)  (CIK 0000936395)",
+  "filed": "2025-12-12",
+  "form": "10-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/cien-20251101.htm",
+  "n_change": 0,
+  "change_sentences": [],
+  "basis": [
+   "ship_to_location"
+  ]
+ }
+]

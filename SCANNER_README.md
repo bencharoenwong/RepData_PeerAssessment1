@@ -36,6 +36,7 @@ python3 scan.py company 1045810 320193 --start 2024-01-01 --end 2025-12-31 --out
 | Category | Meaning |
 |---|---|
 | `geographic_attribution_change` | A statement of the geographic revenue basis together with change language ("previously…", "recast", "changed…basis") |
+| `geographic_presentation_recast` | Geographic revenue regrouped or recast without a stated basis |
 | `segment_change` | Segment reorganization, realignment or recast |
 | `accounting_principle_change` | Change in accounting principle; "preferable" (ASC 250) |
 | `estimate_change` | Change in accounting estimate, including useful lives |
@@ -48,12 +49,13 @@ python3 scan.py company 1045810 320193 --start 2024-01-01 --end 2025-12-31 --out
 
 **Explicit statuses.** Statuses are `ok`, `too_short`, `missing` and `download_or_parse_error`. A parse failure is never reported as "no change". Many 10-Qs just say "no material changes" in Item 1A, which shows up as `too_short`; Filzen (2015) treats that as the baseline.
 
-## Validation so far
+## Validation
 
-See `validation/`. NVIDIA (CIK 1045810), filings from Aug 2024 to Nov 2025:
+See [VALIDATION.md](VALIDATION.md):
 
-- The only `geographic_attribution_change` is in the 10-Q filed 2025-11-19.
-- `geo_basis_shift` flags billing_location → customer_headquarters in that filing, with no false shift earlier.
+- NVIDIA's change is detected in the correct filing.
+- The screen found 3 previously unknown geographic-attribution changes (Thoughtworks, Dynatrace, Organon).
+- On 60 control filings, all 7 flagged events are real changes.
 
 ## Known limitations
 
@@ -61,4 +63,4 @@ See `validation/`. NVIDIA (CIK 1045810), filings from Aug 2024 to Nov 2025:
 - Similarity is not yet length-adjusted or ranked within each period (see LITERATURE.md, next steps).
 - Some idiosyncratic 10-K layouts still fail section splitting. GE's MD&A, for example, comes back `too_short`. Sentence classification is unaffected because it runs on the whole document.
 - Foreign private issuers (20-F/6-K) aren't included yet.
-- Recall beyond NVIDIA is unmeasured until the screen validation is reviewed by hand.
+- Recall is not yet measured (see VALIDATION.md).

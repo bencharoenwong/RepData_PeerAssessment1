@@ -63,8 +63,16 @@ CHANGE_MARKER = _rx(
     r"|\brecast\b|\bretrospective(ly)?\b|\brevised\b.{0,40}\b(prior|previously)\b"
     r"|\bconform to (the )?current (period|year)\b|\beffective (as of |beginning )\w+")
 
+REVENUE_ATTR = _rx(r"\b(revenue|sales)\b.{0,80}\b(geograph\w*|countr(y|ies)|region\w*|area)\b"
+                   r"|\bprior period\b|\bhistorical amounts\b")
+
 PATTERNS = [
     # (category, regex, boilerplate?)  -- first match wins, order matters
+    # Geographic presentation recast without a stated basis (e.g. regrouped regions):
+    # "prior period sales by geographic area have been recast"
+    ("geographic_presentation_recast",
+     _rx(r"\b(revenue|sales)\b.{0,60}\b(geograph\w*|by (country|region)|regions?)\b.{0,80}\b(recast|reclassified|revised|restated)\b"
+         r"|\b(recast|reclassified|revised|restated)\b.{0,80}\b(revenue|sales)\b.{0,40}\b(by )?(geograph\w*|country|region)"), False),
     ("error_correction",
      _rx(r"\b(immaterial (error|misstatement)s?|out[- ]of[- ]period adjustment|revision of (the )?previously issued"
          r"|restate(d|ment) (of )?(our |the )?previously issued|error in (the |our )?previously (issued|reported)"
@@ -86,6 +94,19 @@ PATTERNS = [
 ]
 
 
+# Generic policy wording that mentions a change category without reporting one
+# ("we reevaluate reporting units ... upon reorganization", "to evaluate if a change in
+# estimate is necessary"), and short table labels such as "Cumulative effect of a change
+# in accounting principle(a)".
+_GENERIC = _rx(r"\b(annually or when|when triggered|as applicable|to evaluate (if|whether)|whether a change"
+               r"|is recognized in the (quarter|period) in which|not impacted by the|in the event (of|that)"
+               r"|if (a|any) (change|reorganization))\b")
+
+
+def _is_generic(s):
+    return bool(_GENERIC.search(s)) or (len(s) < 80 and not s.rstrip().endswith("."))
+
+
 def classify_sentences(text):
     """Return findings: list of dicts {category, boilerplate, sentence, ...}."""
     sents = list(sentences(text))
@@ -95,15 +116,21 @@ def classify_sentences(text):
         if GEO_CONTEXT.search(s) and GEO_VERB.search(s):
             bases = [b for b, rx in GEO_BASIS.items() if rx.search(s)]
             if bases and re.search(r"\b(revenue|sales|net sales)\b", s, re.I):
-                window = " ".join(sents[i:i + 3])           # the change is often explained in the next sentence
-                changed = bool(CHANGE_MARKER.search(window)) and len(bases) >= 1
+                # The change is often explained in the next sentence(s); only count a neighbour
+                # if it is itself about geography / revenue attribution (DURECT false positive:
+                # "previously capitalized inventory" in the following sentence).
+                related = [s] + [n for n in sents[i + 1:i + 3]
+                                 if GEO_CONTEXT.search(n) or REVENUE_ATTR.search(n)
+                                 or any(rx.search(n) for rx in GEO_BASIS.values())]
+                window = " ".join(related)
+                changed = bool(CHANGE_MARKER.search(window))
                 out.append({"category": "geographic_attribution_change" if changed else "geographic_attribution_basis",
                             "boilerplate": not changed, "bases": bases,
                             "sentence": s, "context": window if changed else ""})
                 continue
         for cat, rx, boiler in PATTERNS:
             if rx.search(s):
-                out.append({"category": cat, "boilerplate": boiler, "sentence": s})
+                out.append({"category": cat, "boilerplate": boiler or _is_generic(s), "sentence": s})
                 break
     # de-duplicate identical sentences (repeated in MD&A and notes)
     seen, uniq = set(), []
@@ -139,8 +166,24 @@ def _clean_lines(text):
     return out
 
 
-def _tokens(s):
-    return [w for w in _WORD.findall(s.lower()) if w not in _STOP]
+def _tokens(s, drop=frozenset()):
+    out = []
+    for w in _WORD.findall(s.lower().replace("’", "'")):
+        w = w[:-2] if w.endswith("'s") else w
+        if w not in _STOP and w not in drop:
+            out.append(w)
+    return out
+
+
+_CORP_SUFFIX = {"inc", "corp", "corporation", "co", "company", "ltd", "plc", "llc", "holdings", "holding",
+                "group", "nv", "sa", "ag", "the", "de"}
+
+
+def entity_tokens(company):
+    """Tokens of the filer's own name, plus their concatenation, so a self-rename
+    ("JPMorgan Chase" -> "JPMorganChase") is not counted as changed text."""
+    words = [w for w in re.findall(r"[a-z]+", company.lower().split("(")[0]) if w not in _CORP_SUFFIX]
+    return frozenset(words + ["".join(words)] + ["".join(words[i:i + 2]) for i in range(len(words) - 1)])
 
 
 def _cosine(a, b):
@@ -156,18 +199,20 @@ def _jaccard(a, b):
     return len(sa & sb) / len(sa | sb) if sa | sb else 1.0
 
 
-def _paragraphs(text, min_words=12):
+def _paragraphs(text, drop=frozenset(), min_words=12):
     paras = []
     for line in _clean_lines(text):
-        toks = _tokens(line)
+        toks = _tokens(line, drop)
         if len(toks) >= min_words:
             paras.append((line, toks))
     return paras
 
 
-def compare_sections(old_text, new_text, match_threshold=0.85, modified_floor=0.5):
-    """Lazy-Prices similarity plus paragraph-level added/removed/modified lists."""
-    old_p, new_p = _paragraphs(old_text), _paragraphs(new_text)
+def compare_sections(old_text, new_text, company="", match_threshold=0.85, modified_floor=0.5):
+    """Lazy-Prices similarity plus paragraph-level added/removed/modified lists.
+    `company` (the filer name) is used to ignore the filer's own name tokens."""
+    drop = entity_tokens(company) if company else frozenset()
+    old_p, new_p = _paragraphs(old_text, drop), _paragraphs(new_text, drop)
     old_all = [t for _, toks in old_p for t in toks]
     new_all = [t for _, toks in new_p for t in toks]
 

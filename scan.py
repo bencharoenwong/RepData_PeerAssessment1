@@ -72,9 +72,10 @@ def scan_company(cik, start, end, verbose=True):
                 texts[f.accession], secs[f.accession] = None, {"error": str(e)}
         return texts[f.accession], secs[f.accession]
 
-    results, prev_bases = [], None
+    results, prev_bases, seen = [], None, []
     for f in filings:
         in_window = (not start or f.filed >= start)
+        pending = []
         text, sec = load(f)
         if text is None:
             if in_window:
@@ -84,8 +85,14 @@ def scan_company(cik, start, end, verbose=True):
             continue
 
         findings = detectors.classify_sentences(text)
-        bases = sorted({b for x in findings if x["category"].startswith("geographic")
-                        for b in x["bases"]})
+        # A finding is "new" only if no similar sentence appeared in an earlier filing, so a
+        # change is counted once, when first disclosed, not in every later filing that repeats it.
+        for x in findings:
+            if x["boilerplate"]:
+                continue
+            toks = set(detectors._tokens(detectors._NUM.sub(" ", x["sentence"])))
+            x["new"] = not any(len(toks & p) / (len(toks | p) or 1) >= 0.7 for p in seen)
+            pending.append(toks)
         # Stated basis = bases named in basis statements (not in sentences describing the
         # old method). Only the core bases count; "end customer" appears in caveats and
         # "customer location" is generic, used only when nothing more specific is named.
@@ -97,6 +104,7 @@ def scan_company(cik, start, end, verbose=True):
             prior_stated, prev_bases = prev_bases, stated
         else:
             prior_stated = prev_bases
+        seen.extend(pending)
 
         if not in_window:
             continue
@@ -122,13 +130,14 @@ def scan_company(cik, start, end, verbose=True):
                 continue
             ps = psec[name]
             if s.status == "ok" and ps.status == "ok":
-                row["comparison"][name] = _summarise_cmp(detectors.compare_sections(ps.text, s.text))
+                row["comparison"][name] = _summarise_cmp(
+                    detectors.compare_sections(ps.text, s.text, company=f.company))
             else:
                 row["comparison"][name] = {"skipped": f"current={s.status}, prior={ps.status}"}
         results.append(row)
 
         if verbose:
-            cats = sorted({x["category"] for x in row["findings"]})
+            cats = sorted({x["category"] for x in row["findings"] if x.get("new")})
             rf = row["comparison"].get("risk_factors", {})
             print(f"  {f.form:5} {f.filed}  findings={cats or '-'}"
                   f"{'  GEO-BASIS-SHIFT ' + str(prior_stated) + '->' + str(stated) if basis_shift else ''}"
@@ -140,7 +149,7 @@ def scan_company(cik, start, end, verbose=True):
 def write_outputs(results, out):
     with open(out + ".json", "w") as fh:
         json.dump(results, fh, indent=1)
-    cats = ["geographic_attribution_change", "segment_change", "accounting_principle_change",
+    cats = ["geographic_attribution_change", "geographic_presentation_recast", "segment_change", "accounting_principle_change",
             "estimate_change", "error_correction"]
     with open(out + ".csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -153,7 +162,7 @@ def write_outputs(results, out):
                 w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], r["status"]] +
                            [""] * (len(cats) + 13) + [r["url"]])
                 continue
-            n = {c: sum(1 for x in r["findings"] if x["category"] == c) for c in cats}
+            n = {c: sum(1 for x in r["findings"] if x["category"] == c and x.get("new")) for c in cats}
             rf, md = r["comparison"].get("risk_factors", {}), r["comparison"].get("mdna", {})
             w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], "ok", r["compared_to"],
                         *[n[c] for c in cats], "|".join(r["geo_basis"]),
