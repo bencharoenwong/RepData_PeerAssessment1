@@ -17,7 +17,7 @@ from typing import Callable, Mapping
 import numpy as np
 import pandas as pd
 
-from .schema import DataBundle, SchemaError
+from .schema import DataBundle, SchemaError, to_day
 
 Derive = Callable[[pd.DataFrame], pd.Series]
 
@@ -114,6 +114,11 @@ def _pdicity_type(df: pd.DataFrame) -> pd.Series:
     return pd.Series(p.map({"ANN": "FY", "QTR": "FQ", "SAN": "FS"}), index=df.index, dtype=object)
 
 
+def _snapshot_valid_to(col: str, days: int = 45) -> Derive:
+    """Snapshot tables: a row stands for ``days`` after its date unless a newer one replaces it."""
+    return lambda df: to_day(df[col]) + pd.Timedelta(days=days)
+
+
 def wrds(industry_col: str = "INDUSTRY") -> SourceMap:
     """WRDS column names. ANNDATS = estimate date; ACTDATS (when LSEG recorded it) bounds availability.
 
@@ -150,13 +155,15 @@ def wrds(industry_col: str = "INDUSTRY") -> SourceMap:
             derive={"period_type": _fpi_type},
         ),
         prices=TableMap(columns={"security_id": "TICKER", "date": "DATE", "price": "PRICE"}),
-        # Summary history ibes.statsum_epsus: one row per statistics date (STATPERS).
-        # NUMUP/NUMDOWN count revisions over the previous month.
+        # Summary history ibes.statsum_epsus: monthly snapshots, one row per statistics date
+        # (STATPERS). A row stands until the next month's (45 days at most): a target missing
+        # from later snapshots has no live estimates. NUMUP/NUMDOWN count revisions over the
+        # previous month.
         consensus=TableMap(
             columns={"security_id": "TICKER", "period_end": "FPEDATS", "as_of": "STATPERS", "mean": "MEANEST"},
             optional={"median": "MEDEST", "std": "STDEV", "high": "HIGHEST", "low": "LOWEST", "n_estimates": "NUMEST",
                       "n_up": "NUMUP", "n_down": "NUMDOWN", "currency": "CURCODE"},
-            derive={"period_type": _fpi_type},
+            derive={"period_type": _fpi_type, "valid_to": _snapshot_valid_to("STATPERS")},
         ),
     )
 
@@ -430,7 +437,8 @@ def qa_legacy_us() -> SourceMap:
             columns={"security_id": "CODE", "period_end": "PERDATE", "as_of": "ESTDATE", "mean": "MEAN"},
             optional={"median": "MEDIAN", "std": "STDDEV", "high": "HIGH", "low": "LOW", "n_estimates": "NUMEST",
                       "n_up": "NUMUP", "n_down": "NUMDOWN"},
-            derive={"period_type": lambda df: pd.to_numeric(df["PERTYPE"], errors="coerce").map(_LEGACY_PERTYPE).astype(object)},
+            derive={"period_type": lambda df: pd.to_numeric(df["PERTYPE"], errors="coerce").map(_LEGACY_PERTYPE).astype(object),
+                    "valid_to": _snapshot_valid_to("ESTDATE")},     # monthly snapshots (UNVERIFIED cadence)
         ),
     )
 
@@ -473,7 +481,8 @@ def table_map_from_spec(spec: Mapping, base: TableMap | None = None) -> TableMap
     - ``{"constant": "FQ"}``: the same value on every row
     - ``null``: drop the field
 
-    ``"_filter": {"column": "MEASURE", "in": [9]}`` (or a list of such) keeps matching rows.
+    ``"_filter": {"column": "MEASURE", "in": [9]}`` (or a list of such) keeps matching rows, on top
+    of any filter the base mapping already has; ``"_filter": null`` removes the base filter.
     """
     columns = dict(base.columns) if base else {}
     optional = dict(base.optional) if base else {}
@@ -482,7 +491,13 @@ def table_map_from_spec(spec: Mapping, base: TableMap | None = None) -> TableMap
     keep = base.keep if base else None
     for canon, rule in spec.items():
         if canon == "_filter":
-            keep = _filter(rule)
+            # Combined with the base mapping's own row filter (e.g. qa_legacy_us drops parent
+            # basis rows); "_filter": null removes the base filter.
+            if rule is None:
+                keep = None
+            else:
+                new, base_keep = _filter(rule), keep
+                keep = new if base_keep is None else (lambda b, n: (lambda df: b(df).fillna(False) & n(df)))(base_keep, new)
             continue
         for d in (columns, optional, derive, constants):
             d.pop(canon, None)

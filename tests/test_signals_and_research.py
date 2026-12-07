@@ -31,8 +31,15 @@ def data_with(consensus, actuals=(), securities=None, prices=None):
 
 def test_snapshot_consensus_goes_stale_and_interval_consensus_does_not():
     snap = data_with(cons_rows("S", [("2024-01-18", 1.0)]))
-    p = consensus_panel(snap, ["2024-02-01", "2024-02-15", "2024-03-15"])
-    assert list(p["as_of"].dt.strftime("%m-%d")) == ["02-01", "02-15"]      # 45-day staleness for snapshots
+    p = consensus_panel(snap, ["2024-02-01", "2024-02-15", "2024-03-15"], max_staleness_days=45)
+    assert list(p["as_of"].dt.strftime("%m-%d")) == ["02-01", "02-15"]      # explicit staleness for snapshots
+    # The WRDS statsum mapping says so itself: valid_to = statistics date + 45 days.
+    from smartestimates.mappings import wrds
+    raw = pd.DataFrame({"TICKER": ["S"], "FPEDATS": ["2024-06-30"], "STATPERS": [20240118], "MEANEST": [1.0], "FPI": ["6"]})
+    act = pd.DataFrame({"TICKER": ["S"], "PENDS": ["2023-12-31"], "VALUE": [1.0], "ANNDATS": ["2024-01-25"], "PDICITY": ["QTR"]})
+    b = wrds().apply({"consensus": raw, "actuals": act})
+    p = consensus_panel(prepare(b), ["2024-02-01", "2024-02-15", "2024-03-15"])
+    assert list(p["as_of"].dt.strftime("%m-%d")) == ["02-01", "02-15"]
     interval = data_with(cons_rows("S", [("2024-01-18", 1.0)], valid_to=None)
                          + [dict(security_id="T", period_type="FQ", period_end="2024-06-30", as_of="2024-01-18",
                                  mean=2.0, valid_to="2024-05-01")])

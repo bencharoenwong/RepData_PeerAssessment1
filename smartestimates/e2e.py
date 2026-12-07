@@ -26,8 +26,8 @@ from .config import EngineConfig
 from .engine import SmartEstimateEngine
 from .evaluate import attach_actuals, score, skill_recovery, surprise_hits
 from .prepare import prepare
-from .research import (add_forward_returns, add_forward_surprise, event_sample, fama_macbeth, neutralize,
-                       one_per_security, signal_report, thin_dates)
+from .research import (add_forward_returns, add_forward_surprise, event_sample, neutralize, one_per_security,
+                       panel_regression, signal_report, thin_dates)
 from .signals import build_signals, consensus_panel
 from .simulate import SimConfig, simulate
 from .snapshot import REASONS
@@ -63,21 +63,26 @@ FM_MODELS = {
 
 
 def signal_study(panel: pd.DataFrame, data, signals, tag: dict) -> list[dict]:
-    """Signal tests on one panel: event-level ICs by report season, 21-day returns on
-    non-overlapping dates, and a Fama-MacBeth check of what each signal adds."""
+    """Signal tests on one panel: event-level ICs by report season (next surprise; event
+    return on the tradable sample), 21-day returns on non-overlapping dates, and a pooled
+    regression of what each signal adds. t-stats are clustered by security and season/date."""
     sig = build_signals(panel, data)
-    sig = add_forward_returns(add_forward_surprise(sig, data), data, horizons=(21,))
-    one = neutralize(one_per_security(sig), ["ret_21d"])
+    one = add_forward_returns(one_per_security(add_forward_surprise(sig, data)), data, horizons=(21,))
+    one = neutralize(one, ["ret_21d"])
     events = event_sample(one, max_days=30)
+    trades = event_sample(one, max_days=30, tradable=True)
     out = []
-    rep = signal_report(events, signals, targets=("fwd_surprise", "event_ret"), by="season", lags=1)
-    rep = pd.concat([rep, signal_report(thin_dates(one, 28), signals, targets=("ret_21d_industry_neutral",), lags=1)])
+    rep = pd.concat([
+        signal_report(events, signals, targets=("fwd_surprise",), by="season"),
+        signal_report(trades, signals, targets=("event_ret",), by="season"),
+        signal_report(thin_dates(one, 28), signals, targets=("ret_21d_industry_neutral",)),
+    ])
     out += [{**tag, "kind": "ic", **r} for r in rep.to_dict("records")]
     for model, cols in FM_MODELS.items():
         if all(c in sig.columns for c in cols):
-            fm = fama_macbeth(events, cols, "fwd_surprise", by="season")
-            out += [{**tag, "kind": "fama_macbeth", "model": model, "target": "fwd_surprise", **r}
-                    for r in fm.to_dict("records")]
+            reg = panel_regression(events, cols, "fwd_surprise", by="season")
+            out += [{**tag, "kind": "regression", "model": model, "target": "fwd_surprise", **r}
+                    for r in reg.to_dict("records")]
     return out
 
 
@@ -230,8 +235,8 @@ def signal_tables(signals: pd.DataFrame) -> str:
     out = []
     ic = signals.loc[signals["kind"] == "ic"]
     scen = [x for x in SCENARIOS if x in set(ic["scenario"])]
-    titles = {"fwd_surprise": "next surprise vs consensus (one row per target, last as-of 1-30 days before the report; one IC per report season)",
-              "event_ret": "return from the next close to the day after the report (same sample)",
+    titles = {"fwd_surprise": "next surprise vs consensus (one row per target, last as-of 1-30 days before the report; ICs by report season)",
+              "event_ret": "return from the next close to the close one trading day after the report (last as-of where that trade was possible)",
               "ret_21d_industry_neutral": "21-day return minus the industry mean (as-of dates 4 weeks apart)"}
     for source, label in (("engine", "from broker detail (engine output)"), ("consensus", "from the consensus history alone")):
         for target, title in titles.items():
@@ -241,7 +246,8 @@ def signal_tables(signals: pd.DataFrame) -> str:
             g = sub.groupby(["signal", "scenario"]).agg(ic=("mean_ic", "mean"), t=("ic_t", "mean"))
             order = [x for x in (ENGINE_SIGNALS if source == "engine" else CONSENSUS_SIGNALS) if x in set(sub["signal"])]
             out.append(f"\n### Signals {label}: rank IC with the {title}\n")
-            out.append("Mean IC across seeds, mean t-stat in brackets.\n")
+            out.append("Mean of per-season ICs across seeds; in brackets the mean t-stat of the pooled rank slope, "
+                       "clustered by security and season (date).\n")
             out.append("| signal | " + " | ".join(scen) + " |")
             out.append("|---|" + "---|" * len(scen))
             for sig in order:
@@ -253,14 +259,14 @@ def signal_tables(signals: pd.DataFrame) -> str:
                     else:
                         cells.append("")
                 out.append(f"| {sig} | " + " | ".join(cells) + " |")
-    fm = signals.loc[(signals["kind"] == "fama_macbeth") & (signals["source"] == "engine")]
+    fm = signals.loc[(signals["kind"] == "regression") & (signals["source"] == "engine")]
     for model, cols in FM_MODELS.items():
         sub = fm.loc[fm["model"] == model] if "model" in fm.columns else fm.iloc[:0]
         if sub.empty:
             continue
         g = sub.groupby(["signal", "scenario"]).agg(t=("t", "mean"))
-        out.append(f"\n### What each signal adds: Fama-MacBeth t-stats, next surprise on {', '.join(cols)} together "
-                   "(engine, one regression per report season, mean t across seeds)\n")
+        out.append(f"\n### What each signal adds: t-stats from one pooled regression of the next surprise's rank on "
+                   f"{', '.join(cols)} (ranks within report season; clustered by security and season; mean across seeds)\n")
         out.append("| signal | " + " | ".join(scen) + " |")
         out.append("|---|" + "---|" * len(scen))
         for sig in cols:

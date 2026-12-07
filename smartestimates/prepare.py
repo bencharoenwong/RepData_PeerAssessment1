@@ -89,6 +89,18 @@ def _modal(df: pd.DataFrame, keys: list[str], col: str) -> pd.DataFrame:
     return counts.drop_duplicates(keys)[keys + [col]].rename(columns={col: f"{col}_mode"})
 
 
+def _clean_prices(prices: pd.DataFrame | None, q: _QualityLog) -> pd.DataFrame | None:
+    """Positive, finite closes; one per security and day (the last supplied)."""
+    if prices is None or not len(prices):
+        return None
+    q.log("prices", "input", len(prices))
+    p = q.drop(prices, prices[["security_id", "date"]].isna().any(axis=1).to_numpy(), "prices", "missing_key")
+    v = p["price"].to_numpy(float)
+    p = q.drop(p, ~(np.isfinite(v) & (v > 0)), "prices", "non_positive_or_missing_price")
+    p = q.drop(p, p.duplicated(["security_id", "date"], keep="last").to_numpy(), "prices", "duplicate_day")
+    return p.sort_values("date", kind="mergesort").reset_index(drop=True) if len(p) else None
+
+
 def _filter_measure(df: pd.DataFrame, measure: str | None, table: str, q: _QualityLog) -> pd.DataFrame:
     if measure is None or df["measure"].isna().all():
         return df
@@ -143,9 +155,13 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
     act["announce_imputed"] = imputed.to_numpy()
     q.log("actuals", "announce_date_imputed_late", imputed.sum())
     act = q.drop(act, act["announce_date"] < act["period_end"], "actuals", "announced_before_period_end")
-    # Later rows for the same period are restatements nobody had at the first announcement.
+    # Rows on later days are restatements nobody had at the first announcement. Several rows
+    # on the first day are corrections of one print: the day's last version stands, since an
+    # actual is only used from the next day. (Rows arrive in time-of-day order: conform.)
     act = act.sort_values(TARGET + ["announce_date"], kind="mergesort").reset_index(drop=True)
-    act = q.drop(act, act.duplicated(TARGET, keep="first"), "actuals", "duplicate_or_restatement")
+    first_day = act.groupby(TARGET, sort=False)["announce_date"].transform("min")
+    act = q.drop(act, (act["announce_date"] > first_day).to_numpy(), "actuals", "restatement")
+    act = q.drop(act, act.duplicated(TARGET, keep="last"), "actuals", "same_day_correction_or_duplicate")
 
     # --- estimates vs actuals ----------------------------------------------------------
     est = est.merge(act[TARGET + ["announce_date"]], on=TARGET, how="left")
@@ -191,6 +207,15 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
         cons = cons.merge(act[TARGET + ["announce_date"]], on=TARGET, how="left")
         # Statistics published on or after the actual describe a finished period.
         cons = q.drop(cons, (cons["as_of"] >= cons["announce_date"]).to_numpy(), "consensus", "on_or_after_announcement")
+        # An actual in another currency than the consensus cannot be scored against it (the
+        # consensus-only path has no estimates for the check above).
+        if cons["currency"].notna().any() and act["currency"].notna().any():
+            mode = _modal(cons, TARGET, "currency")
+            merged = act[TARGET + ["currency"]].merge(mode, on=TARGET, how="left")
+            bad = (merged["currency"].notna() & merged["currency_mode"].notna()
+                   & (merged["currency"] != merged["currency_mode"])).to_numpy() & act["actual_value"].notna().to_numpy()
+            act.loc[bad, "actual_value"] = np.nan
+            q.log("actuals", "currency_differs_from_consensus_value_blanked", bad.sum())
         cons["industry"] = cons["security_id"].map(industry)
         cons["period_bucket"] = period_bucket(cons["period_type"], cons["period_end"])
         cons = cons.sort_values("as_of", kind="mergesort").reset_index(drop=True)
@@ -232,8 +257,7 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
         securities=sec.reset_index(drop=True),
         stops=stops if stops is not None and len(stops) else None,
         exclusions=excl if excl is not None and len(excl) else None,
-        prices=prices.sort_values("date", kind="mergesort").reset_index(drop=True)
-        if prices is not None and len(prices) else None,
+        prices=_clean_prices(prices, q),
         consensus=cons,
         quality=q.frame(),
         config=cfg,

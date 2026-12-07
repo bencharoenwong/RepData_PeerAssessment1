@@ -76,9 +76,13 @@ def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int
         close = pd.to_timedelta(inc["period_type"].map(sk.close_days).fillna(sk.default_close_days), unit="D")
         inc["avail"] = inc["period_end"] + close
         inc["avail_bucket"] = bucket_last_period_end(inc["period_type"], inc["period_end"]) + close
-        inc = inc.loc[(inc["announce_date"] <= inc["avail_bucket"]).to_numpy()]   # reported too late to score
-        out.append(inc[TARGET + ["estimator_id", "offset", "industry", "period_bucket", "announce_date", "avail",
-                                 "avail_bucket", "err"]])
+        # An actual is usable from announce + actual_lag_days; one that is not usable by the
+        # close date is not in the record (otherwise a record used on its close day would
+        # contain an actual announced that same day).
+        inc["usable"] = inc["announce_date"] + pd.Timedelta(days=sk.actual_lag_days)
+        inc = inc.loc[(inc["usable"] <= inc["avail_bucket"]).to_numpy()]      # reported too late to score
+        out.append(inc[TARGET + ["estimator_id", "offset", "industry", "period_bucket", "announce_date", "usable",
+                                 "avail", "avail_bucket", "err"]])
     if not out:
         return pd.DataFrame()
     return pd.concat(out, ignore_index=True)
@@ -106,7 +110,7 @@ def build_records(scores: pd.DataFrame, config: EngineConfig) -> dict[str, pd.Da
     # Total: each estimate vs the other estimates on the same firm-period, then averaged
     # over the estimator's firms in that period (one record per estimator and period).
     tgt = TARGET + ["offset"]
-    on_time = scores.loc[(scores["announce_date"] <= scores["avail"]).to_numpy()]
+    on_time = scores.loc[(scores["usable"] <= scores["avail"]).to_numpy()]
     n_peers = on_time.groupby(tgt, sort=False)["err"].transform("size")
     t = on_time.loc[n_peers >= sk.min_peers].copy()
     sq = t["err"] ** 2

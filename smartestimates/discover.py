@@ -28,7 +28,10 @@ import pandas as pd
 
 from .mappings import QA_V2_QUERIES, QA_V2_REFERENCE_QUERIES, qa_v2_consensus_query
 
-_FROM = re.compile(r"\b(?:FROM|JOIN)\s+\{schema\}\.(\w+)(?:\s+(?:AS\s+)?(\w+))?", re.IGNORECASE)
+_KEYWORDS = ("WHERE|JOIN|ON|LEFT|RIGHT|INNER|OUTER|FULL|CROSS|GROUP|ORDER|QUALIFY|UNION|LIMIT|HAVING|USING|"
+             "WINDOW|NATURAL|LATERAL|SAMPLE|PIVOT|UNPIVOT|MATCH_RECOGNIZE|EXCEPT|INTERSECT|MINUS")
+_FROM = re.compile(r"\b(?:FROM|JOIN)\s+\{schema\}\.(\w+)(?:\s+(?:AS\s+)?(?!(?:" + _KEYWORDS + r")\b)(\w+))?",
+                   re.IGNORECASE)
 _REF = re.compile(r"\b([A-Za-z]\w*)\.([A-Za-z_]\w*)\b")
 _NOT_ALIASES = {"schema"}
 
@@ -106,8 +109,13 @@ def list_columns(conn, schema: str | None) -> pd.DataFrame:
                 rows += [(table.upper(), r[1].upper(), str(r[2]).upper()) for r in c2.fetchall()]
                 c2.close()
         else:
-            cur.execute("SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
-                        "WHERE TABLE_SCHEMA = %(schema)s", {"schema": (schema or "").upper()})
+            # A database-qualified schema (DB.DBO) reads that database's INFORMATION_SCHEMA.
+            db, _, sch = (schema or "").rpartition(".")
+            if db and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", db):
+                raise ValueError(f"invalid database name: {db!r}")
+            view = f"{db}.INFORMATION_SCHEMA.COLUMNS" if db else "INFORMATION_SCHEMA.COLUMNS"
+            cur.execute(f"SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM {view} WHERE TABLE_SCHEMA = %(schema)s",
+                        {"schema": sch.upper()})
             rows = [(str(t).upper(), str(c).upper(), str(d).upper()) for t, c, d in cur.fetchall()]
     finally:
         cur.close()

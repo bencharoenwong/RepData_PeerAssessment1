@@ -16,6 +16,8 @@ own value, so "industry" and "firm" parts can be tested separately.
 """
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -67,6 +69,17 @@ def _level_scale(panel: pd.DataFrame, data: PreparedData, center: pd.Series, con
     return np.maximum(np.maximum(center.abs().to_numpy(float), floor), sc.abs_floor)
 
 
+def history_dates(dates, lookback_days: int = 400, freq: str = "W-FRI") -> pd.DatetimeIndex:
+    """The requested dates plus a grid over the ``lookback_days`` before them.
+
+    Signals read their own history (revisions compare with the panel 4 and 13 weeks back;
+    surprises use the panel's last consensus before each report), so a panel for one
+    production date must be built over this grid; keep only the requested dates afterwards.
+    """
+    d = pd.DatetimeIndex(sorted({as_of_day(x) for x in dates}))
+    return d.union(pd.date_range(d.min() - pd.Timedelta(days=lookback_days), d.max(), freq=freq))
+
+
 def _ranges(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Row index and position for every integer in [lo, hi) per row (vectorised ranges)."""
     n = np.clip(hi - lo, 0, None)
@@ -76,23 +89,24 @@ def _ranges(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def consensus_panel(data: PreparedData, dates, config: EngineConfig | None = None,
-                    max_staleness_days="auto", lookback_days: int = 400) -> pd.DataFrame:
+                    max_staleness_days: int | None = None, lookback_days: int = 400) -> pd.DataFrame:
     """Vendor consensus as it stood at each date, one row per unreported target.
 
-    The row used at date T is the target's latest consensus row published on or before T.
-    It counts while it is valid: a row with ``valid_to`` (slowly-changing tables such as
-    TRESUMPER) until valid_to; a row without one (snapshot tables such as WRDS statsum,
-    published monthly) for ``max_staleness_days``. "auto" = 45 days when the table has no
-    valid_to at all (monthly snapshots), otherwise no limit. Columns follow the engine
-    summary (consensus_mean, consensus_median, consensus_std, n_estimates, ...), so
-    ``build_signals`` treats both sources the same way; consensus_date is the row's date.
+    The row used at date T is the target's latest consensus row published on or before T,
+    while it is valid: until its ``valid_to``, or, without one, until replaced (or for
+    ``max_staleness_days`` if given). Snapshot tables say how long a row stands through
+    their mapping: WRDS statsum (monthly) maps valid_to = statistics date + 45 days, and
+    TRESUMPER maps its expiry date. The rule is never inferred from the data, since the
+    data seen at a date can differ from the full history.
+
+    Columns follow the engine summary (consensus_mean, consensus_median, consensus_std,
+    n_estimates, ...), so ``build_signals`` treats both sources the same way;
+    consensus_date is the row's date.
     """
     cfg = config or data.config
     cons = data.consensus
     if cons is None or cons.empty:
         raise ValueError("no consensus history in the prepared data (load a 'consensus' table)")
-    if max_staleness_days == "auto":
-        max_staleness_days = 45 if cons["valid_to"].isna().all() else None
     grid_dates = pd.DatetimeIndex(sorted({as_of_day(d) for d in dates}))
 
     # Date grid per target, only over the span where the target can be alive.
@@ -124,7 +138,7 @@ def consensus_panel(data: PreparedData, dates, config: EngineConfig | None = Non
     p["level_scale"] = _level_scale(p, data, center, cfg) if len(p) else np.array([], dtype=float)
     p["relative_period"] = label_relative_periods(p) if len(p) else np.array([], dtype=object)
     keep = ["as_of", *TARGET, "relative_period", "industry", "consensus_date", "consensus_mean", "consensus_median",
-            "consensus_std", "consensus_high", "consensus_low", "n_estimates", "n_up", "n_down", "level_scale"]
+            "consensus_std", "consensus_high", "consensus_low", "n_estimates", "n_up", "n_down", "currency", "level_scale"]
     return p[keep].sort_values(["as_of", *TARGET], kind="mergesort").reset_index(drop=True)
 
 
@@ -177,8 +191,17 @@ def _leave_one_out(values: pd.Series, groups: list[pd.Series], min_peers: int) -
 
 def build_signals(panel: pd.DataFrame, data: PreparedData, revision_weeks=(4, 13), peer_days: int = 45,
                   min_peers: int = 2) -> pd.DataFrame:
-    """Add every signal in ``SIGNALS`` that the panel's columns support."""
+    """Add every signal in ``SIGNALS`` that the panel's columns support.
+
+    The panel must hold history, not just the dates of interest: build it over
+    ``history_dates(dates)`` and keep the dates you need afterwards.
+    """
     p = normalize_keys(panel.reset_index(drop=True).copy())
+    if p.empty:
+        return p
+    if p["as_of"].nunique() < 2:
+        warnings.warn("build_signals got a panel with a single date: revisions and surprises need the panel's "
+                      "history and will be empty. Build the panel over history_dates(dates).", stacklevel=2)
     s = p["level_scale"].astype(float)
     has = lambda *cols: all(c in p.columns for c in cols)
     if has("smart_estimate"):
@@ -209,9 +232,13 @@ def build_signals(panel: pd.DataFrame, data: PreparedData, revision_weeks=(4, 13
     if has("cluster_direction", "cluster_start"):
         recent = ((p["as_of"] - p["cluster_start"]).dt.days <= 30).fillna(False)
         p["cluster_30d"] = np.where(recent, p["cluster_direction"].fillna(0.0), 0.0)
+    same_units = pd.Series(True, index=p.index)
     for w in revision_weeks:
         tol = max(7, w * 7 // 2)
-        p[f"rev_{w}w"] = (p["consensus_mean"] - _lagged(p, "consensus_mean", 7 * w, tol)) / s
+        if "currency" in p.columns and p["currency"].notna().any():
+            lag_cur = _lagged(p, "currency", 7 * w, tol)
+            same_units = p["currency"].isna() | lag_cur.isna() | (p["currency"] == lag_cur)
+        p[f"rev_{w}w"] = ((p["consensus_mean"] - _lagged(p, "consensus_mean", 7 * w, tol)) / s).where(same_units)
         if has("smart_estimate") and w == revision_weeks[0]:
             p[f"smart_rev_{w}w"] = (p["smart_estimate"] - _lagged(p, "smart_estimate", 7 * w, tol)) / s
     if n is not None and revision_weeks:

@@ -6,9 +6,10 @@ look-ahead) and clipped so one bad record cannot dominate.
 Significance: a target is re-scored on many consecutive as-of dates, so per-date averages
 are strongly autocorrelated and ordinary time-series t-stats overstate significance
 (about 2x on simulated data with no true difference). The test here therefore uses one
-observation per target (its average loss difference over the dates in the bucket) and
-clusters by the calendar quarter of the report, since targets reported in the same
-season share industry and market news. The t-stat has (clusters - 1) degrees of freedom.
+observation per target (its average loss difference over the dates in the bucket), with
+standard errors clustered two ways: by security (a firm's targets share persistent traits)
+and by the calendar quarter of the report (targets reported in the same season share
+industry and market news). The t-stat has min(clusters) - 1 degrees of freedom.
 """
 from __future__ import annotations
 
@@ -45,6 +46,53 @@ def newey_west_se(x: np.ndarray, lags: int) -> float:
     return float(np.sqrt(max(s, 0.0) / n))
 
 
+def _meat(scores: np.ndarray, codes: np.ndarray) -> tuple[np.ndarray, int]:
+    """Sum over clusters of (summed scores)(summed scores)', with the G/(G-1) correction."""
+    groups = int(codes.max()) + 1 if len(codes) else 0
+    sums = np.zeros((groups, scores.shape[1]))
+    np.add.at(sums, codes, scores)
+    adj = groups / (groups - 1) if groups > 1 else np.nan
+    return sums.T @ sums * adj, groups
+
+
+def clustered_ols(y, x, clusters) -> tuple[np.ndarray, np.ndarray, int]:
+    """OLS slopes with standard errors clustered on one or more dimensions (Cameron-Gelbach-Miller).
+
+    ``clusters``: a list of label arrays. Two dimensions add their variances and subtract
+    the variance clustered on their intersection. Returns coefficients, standard errors
+    and the degrees of freedom (fewest clusters - 1).
+    """
+    y = np.asarray(y, float)
+    x = np.asarray(x, float).reshape(len(y), -1)
+    bread = np.linalg.pinv(x.T @ x)
+    beta = bread @ x.T @ y
+    u = x * (y - x @ beta)[:, None]
+    labels = [pd.factorize(pd.Series(np.asarray(c)).astype(str))[0] for c in clusters]
+    meats, sizes = zip(*(_meat(u, codes) for codes in labels))
+    meat = sum(meats)
+    if len(labels) == 2:
+        joint = pd.factorize(pd.Series(labels[0]).astype(str) + "|" + pd.Series(labels[1]).astype(str))[0]
+        meat = meat - _meat(u, joint)[0]
+    var = np.diag(bread @ meat @ bread)
+    if np.any(var <= 0):                     # two-way variance can be negative in small samples
+        var = np.max([np.diag(bread @ m @ bread) for m in meats], axis=0)
+    return beta, np.sqrt(np.maximum(var, 0.0)), int(min(sizes)) - 1
+
+
+def two_way_mean_test(values, clusters_a, clusters_b) -> tuple[float, float, float, int]:
+    """Mean of ``values`` with a t-stat clustered on two dimensions; p-value from t(min clusters - 1)."""
+    v = np.asarray(values, float)
+    ok = np.isfinite(v)
+    v, a, b = v[ok], np.asarray(clusters_a)[ok], np.asarray(clusters_b)[ok]
+    if len(v) < 3:
+        return float(v.mean()) if len(v) else float("nan"), float("nan"), float("nan"), 0
+    beta, se, dof = clustered_ols(v, np.ones((len(v), 1)), [a, b])
+    if dof < 2 or not se[0] > 0:
+        return float(beta[0]), float("nan"), float("nan"), dof
+    t = float(beta[0] / se[0])
+    return float(beta[0]), t, float(2 * stats.t.sf(abs(t), dof)), dof
+
+
 def clustered_mean_test(values, clusters) -> tuple[float, float, float, int]:
     """Mean of ``values``, its cluster-robust t-stat, two-sided p-value (t with G-1 df), and G."""
     v = pd.Series(np.asarray(values, float))
@@ -68,15 +116,16 @@ def report_quarter(announce_date: pd.Series) -> pd.Series:
 
 def dm_test(loss_base: np.ndarray, loss_method: np.ndarray, targets: pd.DataFrame,
             cluster: pd.Series) -> tuple[float, float, float]:
-    """Mean loss improvement (base - method) per target, tested across targets clustered by ``cluster``.
+    """Mean loss improvement (base - method) per target, clustered by security and by ``cluster``.
 
-    ``targets``: one row per loss (the target keys); ``cluster``: per loss, e.g. report quarter.
+    ``targets``: one row per loss, the target keys (security_id first); ``cluster``: per loss,
+    e.g. the report quarter.
     """
     d = pd.DataFrame({"d": np.asarray(loss_base, float) - np.asarray(loss_method, float),
-                      "c": np.asarray(cluster)}, index=targets.index)
+                      "c": np.asarray(cluster), "s": targets.iloc[:, 0].to_numpy()}, index=targets.index)
     keys = [targets[k] for k in targets.columns]
-    per_target = d.groupby(keys, sort=False).agg(d=("d", "mean"), c=("c", "first"))
-    mean, t, p, _ = clustered_mean_test(per_target["d"], per_target["c"])
+    per_target = d.groupby(keys, sort=False).agg(d=("d", "mean"), c=("c", "first"), s=("s", "first"))
+    mean, t, p, _ = two_way_mean_test(per_target["d"], per_target["s"], per_target["c"])
     return mean, t, p
 
 

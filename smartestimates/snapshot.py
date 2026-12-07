@@ -27,7 +27,7 @@ _RECORD_COLS = [
     "estimator_id", "broker_id", "analyst_id", "value", "prev_value", "estimate_date",
     "available_date", "vendor_excluded", "currency", "basis", "row_id",
 ]
-_EVENT_COLS = ["estimator_id", "estimate_date", "value", "prev_value"]
+_EVENT_COLS = ["estimator_id", "broker_id", "estimate_date", "value", "prev_value"]
 
 
 def _days(values) -> np.ndarray:
@@ -52,6 +52,9 @@ def candidates_at(data: PreparedData, as_of, config: EngineConfig) -> tuple[pd.D
     )
     window = window.loc[alive.to_numpy()]
     latest = window.drop_duplicates(TARGET + ["estimator_id"], keep="last")
+    if config.data.estimator_level == "analyst":
+        # Skill is per analyst, but a broker has one live estimate (its latest), as in I/B/E/S.
+        latest = latest.drop_duplicates(TARGET + ["broker_id"], keep="last")
     cand = latest[TARGET + _RECORD_COLS + ["industry", "period_bucket"]].assign(as_of=tau).reset_index(drop=True)
     recent = window["available_date"] >= tau - pd.Timedelta(days=f.max_age_days)
     events = window.loc[recent.to_numpy(), TARGET + _EVENT_COLS].assign(as_of=tau)
@@ -72,6 +75,9 @@ def candidates_for_points(data: PreparedData, points: pd.DataFrame, config: Engi
         by=TARGET + ["estimator_id"], direction="backward",
     )
     cand = cand[cand["value"].notna()].reset_index(drop=True)
+    if config.data.estimator_level == "analyst":
+        cand = (cand.sort_values(["available_date", "estimate_date"], kind="mergesort")
+                .drop_duplicates(TARGET + ["as_of", "broker_id"], keep="last").reset_index(drop=True))
     ev = points[GROUP].merge(est[TARGET + _EVENT_COLS + ["available_date"]], on=TARGET)
     in_window = (ev["available_date"] <= ev["as_of"]) & (
         ev["available_date"] >= ev["as_of"] - pd.Timedelta(days=f.max_age_days)
@@ -121,13 +127,23 @@ def _stopped(c: pd.DataFrame, stops: pd.DataFrame | None) -> np.ndarray:
     return hit
 
 
-def _minority(c: pd.DataFrame, ok: np.ndarray, col: str) -> np.ndarray:
-    """Rows whose ``col`` differs from the most common value among ``ok`` rows of the same target and date."""
+def _minority(c: pd.DataFrame, ok: np.ndarray, col: str, prefer: np.ndarray | None = None) -> np.ndarray:
+    """Rows whose ``col`` differs from the most common value among ``ok`` rows of the same target and date.
+
+    ``prefer``: when a target has any such rows (e.g. estimates young enough for the smart
+    estimate), the majority is taken among them only, so stale estimates cannot outvote
+    current ones.
+    """
     vals = c[col]
     use = ok & vals.notna().to_numpy()
     if not use.any():
         return np.zeros(len(c), dtype=bool)
-    counts = (c.loc[use].groupby(GROUP + [col], sort=False).size().rename("n").reset_index()
+    basis = use
+    if prefer is not None:
+        pref = use & prefer
+        has_pref = pd.Series(pref, index=c.index).groupby([c[k] for k in GROUP], sort=False).transform("any").to_numpy()
+        basis = np.where(has_pref, pref, use)
+    counts = (c.loc[basis].groupby(GROUP + [col], sort=False).size().rename("n").reset_index()
               .sort_values(GROUP + ["n", col], ascending=[True] * len(GROUP) + [False, True], kind="mergesort"))
     mode = counts.drop_duplicates(GROUP)[GROUP + [col]].rename(columns={col: "_mode"})
     m = c[GROUP + [col]].merge(mode, on=GROUP, how="left")
@@ -158,7 +174,7 @@ def cluster_starts(eligible: pd.DataFrame, events: pd.DataFrame, config: EngineC
     if ev.empty:
         return pd.DataFrame(columns=cols)
     code = ev.groupby(GROUP + ["direction"], sort=False).ngroup().to_numpy(np.int64)
-    who = ev.groupby("estimator_id", sort=False).ngroup().to_numpy(np.int64)
+    who = ev.groupby("broker_id", sort=False).ngroup().to_numpy(np.int64)     # brokers, also in analyst mode
     day = _days(ev["estimate_date"])
     span = f.cluster_window_days - 1
     big = np.int64(10**7)
@@ -252,13 +268,14 @@ def apply_exclusions(cand: pd.DataFrame, events: pd.DataFrame, data: PreparedDat
 
     reason[c["vendor_excluded"].to_numpy(bool) | _vendor_window(c, data.exclusions)] = "vendor"
     reason[_stopped(c, data.stops) & (reason == "")] = "stopped"
-    for col in ("currency", "basis"):
-        reason[_minority(c, reason == "", col) & (reason == "")] = "basis"
 
     ref = c["available_date"] if f.age_basis == "last_update" else c["estimate_date"]
     c["age_days"] = (c["as_of"] - ref).dt.days.to_numpy()
     c["recency_days"] = (c["as_of"] - c["estimate_date"]).dt.days.to_numpy()
-    reason[(c["age_days"].to_numpy() > f.max_age_days) & (reason == "")] = "age"
+    young = c["age_days"].to_numpy() <= f.max_age_days
+    for col in ("currency", "basis"):
+        reason[_minority(c, reason == "", col, prefer=young) & (reason == "")] = "basis"
+    reason[~young & (reason == "")] = "age"
 
     c = _attach_scales(c, reason == "", data, config)
 
@@ -322,7 +339,7 @@ def revision_breadth(events: pd.DataFrame, days: int = 30) -> pd.DataFrame:
     ev = ev.loc[(ev["estimate_date"] > ev["as_of"] - pd.Timedelta(days=days)) & (ev["value"] != ev["prev_value"])]
     if ev.empty:
         return pd.DataFrame(columns=cols)
-    ev = ev.sort_values("estimate_date", kind="mergesort").drop_duplicates(GROUP + ["estimator_id"], keep="last")
+    ev = ev.sort_values("estimate_date", kind="mergesort").drop_duplicates(GROUP + ["broker_id"], keep="last")
     up = (ev["value"] > ev["prev_value"]).astype(int)
     out = ev[GROUP].assign(n_up_30d=up, n_down_30d=1 - up).groupby(GROUP, sort=False)[["n_up_30d", "n_down_30d"]].sum()
     return out.reset_index()

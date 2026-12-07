@@ -109,8 +109,8 @@ FM_DEFAULT = {
 
 def research_outputs(sig: pd.DataFrame, data, out: Path, research: dict) -> list[str]:
     """Signal tests next to the signals: event-level (by report season) and on returns."""
-    from .research import (add_forward_returns, add_forward_surprise, event_sample, fama_macbeth,
-                           neutralize, one_per_security, signal_report, thin_dates)
+    from .research import (add_forward_returns, add_forward_surprise, event_sample, neutralize,
+                           one_per_security, panel_regression, signal_report, thin_dates)
     from .signals import SIGNALS
 
     names = [s for s in SIGNALS if s in sig.columns]
@@ -120,19 +120,21 @@ def research_outputs(sig: pd.DataFrame, data, out: Path, research: dict) -> list
     if data.prices is not None:
         one = add_forward_returns(one, data, horizons=horizons, event_days=research.get("event_days", 30))
     events = event_sample(one, max_days=research.get("event_days", 30))
-    targets = [t for t in ("fwd_surprise", "event_ret") if t in events.columns]
     if len(events):
-        signal_report(events, names, targets=targets, by="season", lags=1).to_csv(
-            out / "signal_report_events.csv", index=False)
+        reports = [signal_report(events, names, targets=("fwd_surprise",), by="season")]
+        if "event_ret" in one.columns:
+            trades = event_sample(one, max_days=research.get("event_days", 30), tradable=True)
+            reports.append(signal_report(trades, names, targets=("event_ret",), by="season"))
+        pd.concat(reports, ignore_index=True).to_csv(out / "signal_report_events.csv", index=False)
         written.append("signal_report_events.csv")
-        models = research.get("fama_macbeth", FM_DEFAULT)
+        models = research.get("regressions", FM_DEFAULT)
         if isinstance(models, list):
             models = {"custom": models}
-        fms = [fama_macbeth(events, cols, "fwd_surprise", by="season").assign(model=name)
-               for name, cols in models.items() if all(c in events.columns for c in cols)]
-        if fms:
-            pd.concat(fms, ignore_index=True).to_csv(out / "fama_macbeth.csv", index=False)
-            written.append("fama_macbeth.csv")
+        regs = [panel_regression(events, cols, "fwd_surprise", by="season").assign(model=name)
+                for name, cols in models.items() if all(c in events.columns for c in cols)]
+        if regs:
+            pd.concat(regs, ignore_index=True).to_csv(out / "signal_regressions.csv", index=False)
+            written.append("signal_regressions.csv")
     rets = [f"ret_{h}d" for h in horizons if f"ret_{h}d" in one.columns]
     if rets:
         one = neutralize(one, rets)
@@ -147,7 +149,7 @@ def cmd_run(args) -> int:
     from .config import EngineConfig
     from .engine import SmartEstimateEngine
     from .prepare import prepare
-    from .signals import build_signals, consensus_panel
+    from .signals import build_signals, consensus_panel, history_dates
 
     spec = _load(args.config)
     cfg = EngineConfig.from_dict(spec.get("engine"))
@@ -159,34 +161,39 @@ def cmd_run(args) -> int:
     if mode == "consensus":
         bundle.estimates = None
     data = prepare(bundle, cfg)
-    dates = _dates(spec)
+    dates = pd.DatetimeIndex(sorted({pd.Timestamp(d).normalize() for d in _dates(spec)}))
+    # Signals read the panel's own history (revisions, surprises): build it over a look-back
+    # grid and report only the requested dates.
+    run_dates = (history_dates(dates, spec.get("research", {}).get("lookback_days", 400))
+                 if spec.get("signals") else dates)
     out = Path(spec.get("output_dir", "smartestimates_out"))
     out.mkdir(parents=True, exist_ok=True)
     written = []
     if mode == "detail":
         engine = SmartEstimateEngine(data, cfg)
-        res = engine.run(dates, detail=bool(spec.get("detail")),
+        res = engine.run(run_dates, detail=bool(spec.get("detail")),
                          progress=lambda i, n: print(f"\r{i}/{n} as-of dates", end="", file=sys.stderr))
         print(file=sys.stderr)
         panel = res.summary
-        panel.to_csv(out / "summary.csv", index=False)
+        panel.loc[panel["as_of"].isin(dates)].to_csv(out / "summary.csv", index=False)
         written.append("summary.csv")
         if res.detail is not None:
-            res.detail.to_csv(out / "detail.csv", index=False)
+            res.detail.loc[res.detail["as_of"].isin(dates)].to_csv(out / "detail.csv", index=False)
             written.append("detail.csv")
     else:
-        panel = consensus_panel(data, dates, cfg)
-        panel.to_csv(out / "consensus_panel.csv", index=False)
+        panel = consensus_panel(data, run_dates, cfg)
+        panel.loc[panel["as_of"].isin(dates)].to_csv(out / "consensus_panel.csv", index=False)
         written.append("consensus_panel.csv")
     if spec.get("signals"):
         sig = build_signals(panel, data)
+        sig = sig.loc[sig["as_of"].isin(dates)].reset_index(drop=True)
         sig.to_csv(out / "signals.csv", index=False)
         written.append("signals.csv")
         written += research_outputs(sig, data, out, spec.get("research", {}))
     data.quality.to_csv(out / "quality.csv", index=False)
     (out / "config.json").write_text(json.dumps({"config_id": cfg.config_id, "mode": mode, **cfg.to_dict()},
                                                 indent=2, default=str))
-    print(f"{len(panel):,} rows for {len(dates)} as-of dates ({mode}) -> {out}/: {', '.join(written)} "
+    print(f"{int(panel['as_of'].isin(dates).sum()):,} rows for {len(dates)} as-of dates ({mode}) -> {out}/: {', '.join(written)} "
           f"(config {cfg.config_id})")
     return 0
 
@@ -194,8 +201,12 @@ def cmd_run(args) -> int:
 def cmd_discover(args) -> int:
     from .discover import discover
 
+    from .discover import default_queries
+
     spec = _load(args.config)["source"] if args.config else {"type": "snowflake"}
     kind = spec.get("type", "snowflake")
+    # Check what `run` will execute: the defaults with the run file's own queries on top.
+    queries = {**default_queries(), **_queries(spec.get("queries"))}
     if kind == "snowflake":
         from .sources import snowflake_connector
 
@@ -207,7 +218,7 @@ def cmd_discover(args) -> int:
     else:
         raise ValueError("discover needs a 'snowflake' or 'sqlite' source")
     try:
-        found = discover(conn, schema, probes=args.probes, samples=args.samples, counts=args.counts)
+        found = discover(conn, schema, queries=queries, probes=args.probes, samples=args.samples, counts=args.counts)
     finally:
         conn.close()
     out = Path(args.out)

@@ -130,12 +130,14 @@ def object_ids(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def normalize_keys(df: pd.DataFrame) -> pd.DataFrame:
-    """Key columns as object and every datetime column as naive datetime64[ns], in place.
+    """Key columns as canonical string ids and every datetime column as naive datetime64[ns], in place.
 
-    Frames read from CSV or built by hand carry other units (pandas 3 parses strings to
-    datetime64[us]); merges on dates refuse mixed units.
+    Frames read from CSV or built by hand carry other types: numeric ids (123 or 123.0 for
+    "123"), other datetime units (pandas 3 parses strings to datetime64[us]), time zones.
+    Merges on mismatched keys either fail or silently match nothing.
     """
-    object_ids(df)
+    for c in df.columns.intersection(ID_COLUMNS):
+        df[c] = as_id(df[c])
     for c in df.columns:
         col = df[c]
         if pd.api.types.is_datetime64_any_dtype(col):
@@ -149,29 +151,34 @@ def normalize_keys(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def as_of_day(value) -> pd.Timestamp:
-    """An as-of date at day resolution with nanosecond unit (pandas 3 parses strings to coarser units)."""
-    return pd.Timestamp(value).normalize().as_unit("ns")
+    """An as-of date at day resolution, naive (time zones converted to UTC), nanosecond unit."""
+    t = pd.Timestamp(value)
+    if t.tzinfo is not None:
+        t = t.tz_convert("UTC").tz_localize(None)
+    return t.normalize().as_unit("ns")
 
 
 def _parse_dates(values) -> pd.Series:
-    """Datetimes from strings, datetimes or YYYYMMDD integers (never seconds since 1970)."""
+    """Naive UTC datetimes from strings (any mix of UTC offsets, e.g. across a DST change),
+    datetimes or YYYYMMDD integers (never seconds since 1970). Naive input is taken as UTC."""
     s = values if isinstance(values, pd.Series) else pd.Series(values)
     if pd.api.types.is_datetime64_any_dtype(s):
-        return s
-    if pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
+        out = s
+    elif pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
         num = pd.to_numeric(s, errors="coerce")
-        text = num.where(num.notna() & (num % 1 == 0)).astype("Int64").astype(str)
-        return pd.to_datetime(text.where(num.notna(), None), errors="coerce", format="%Y%m%d")
-    text = s.astype(object).where(s.notna(), None)
-    eight = text.astype(str).str.fullmatch(r"\d{8}(\.0)?")
-    out = pd.to_datetime(text.where(~eight, None), errors="coerce", format="mixed")
-    if eight.any():
-        out = out.astype("datetime64[ns]") if not pd.api.types.is_datetime64_any_dtype(out) else out
-        compact = pd.to_datetime(text[eight].astype(str).str[:8], errors="coerce", format="%Y%m%d")
-        if getattr(out.dt, "tz", None) is not None:
-            compact = compact.dt.tz_localize("UTC").dt.tz_convert(out.dt.tz)
-        out = out.astype(compact.dtype) if out.isna().all() else out
-        out.loc[eight] = compact
+        whole = num.notna() & (num % 1 == 0)
+        text = num.where(whole).astype("Int64").astype(str).where(whole, None)
+        out = pd.to_datetime(text, errors="coerce", format="%Y%m%d")
+    else:
+        text = s.astype(object).where(s.notna(), None)
+        compact = (text.astype(str).str.fullmatch(r"\d{8}(\.0+)?") & s.notna()).to_numpy()
+        out = pd.to_datetime(text.where(~compact, None), errors="coerce", format="mixed", utc=True)
+        if compact.any():
+            out = out.copy()
+            out[compact] = pd.to_datetime(text[compact].astype(str).str[:8], errors="coerce",
+                                          format="%Y%m%d").dt.tz_localize("UTC")
+    if getattr(out.dt, "tz", None) is not None:
+        out = out.dt.tz_convert("UTC").dt.tz_localize(None)
     return out
 
 
@@ -180,24 +187,22 @@ def to_day(values) -> pd.Series:
 
     Accepts strings, datetimes (time zones are converted to UTC) and YYYYMMDD integers.
     """
-    s = _parse_dates(values)
-    if getattr(s.dt, "tz", None) is not None:
-        s = s.dt.tz_convert("UTC").dt.tz_localize(None)
-    return s.dt.normalize().astype("datetime64[ns]")
+    return _parse_dates(values).dt.normalize().astype("datetime64[ns]")
 
 
 def as_id(values: pd.Series) -> pd.Series:
-    """String keys with NaN for missing; integral floats lose their '.0'."""
+    """String keys with NaN for missing; integral numbers lose their '.0' (123.0 and "123.0" -> "123")."""
     s = values
     if pd.api.types.is_float_dtype(s):
         finite = s.dropna()
         if len(finite) and bool((finite % 1 == 0).all()):
             s = s.astype("Int64")
     out = s.astype(object)
-    mask = pd.isna(out)
-    out = out.where(mask, out.astype(str).str.strip())
-    out[out == ""] = np.nan
-    return out.astype(object)
+    mask = pd.isna(out).to_numpy()
+    text = out.astype(str).str.strip().str.replace(r"^(-?\d+)\.0+$", r"\1", regex=True)
+    out = text.astype(object)
+    out[mask | (text == "").to_numpy()] = np.nan          # missing is always np.nan, never pd.NA
+    return out
 
 
 def _as_float(values: pd.Series) -> pd.Series:
@@ -228,10 +233,7 @@ VERSION_ORDER = {
 
 def _timestamps(values: pd.Series) -> pd.Series:
     """Full timestamps (UTC, naive), keeping the time of day."""
-    t = _parse_dates(values)
-    if getattr(t.dt, "tz", None) is not None:
-        t = t.dt.tz_convert("UTC").dt.tz_localize(None)
-    return t
+    return _parse_dates(values)
 
 
 def _version_order(df: pd.DataFrame, table: str) -> pd.Index:
@@ -252,6 +254,7 @@ def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
     missing = [c for c, (_, required, _) in spec.items() if required and c not in df.columns]
     if missing:
         raise SchemaError(f"{table} table is missing required columns {missing}")
+    df = df.reset_index(drop=True)            # a repeated index label must not multiply rows
     df = df.loc[_version_order(df, table)]
     out = pd.DataFrame(index=df.index)
     for col, (kind, _, default) in spec.items():
