@@ -67,17 +67,17 @@ MEASURES = ("cosine", "jaccard", "minedit", "simple_c", "sim_simple", "bt_score"
             "n_added", "n_removed", "format_change")
 
 
-def scan_company(cik, start, end, verbose=True):
+def scan_company(cik, start, end, verbose=True, forms=("10-K", "10-Q")):
     # Fetch an extra ~14 months of history so early filings have a comparison base.
     lookback = (_d(start) - timedelta(days=430)).isoformat() if start else None
-    filings = edgar.company_filings(cik, start=lookback, end=end)
+    filings = edgar.company_filings(cik, forms=forms, start=lookback, end=end)
     texts, secs = {}, {}
 
     def load(f):
         if f.accession not in texts:
             try:
                 texts[f.accession] = edgar.document_text(f)
-                secs[f.accession] = edgar.split_sections(texts[f.accession])
+                secs[f.accession] = edgar.split_sections(texts[f.accession], form=f.form)
             except Exception as e:                      # record, don't hide
                 texts[f.accession], secs[f.accession] = None, {"error": str(e)}
         return texts[f.accession], secs[f.accession]
@@ -190,22 +190,23 @@ def apply_panel_steps(results):
 
 
 def _scan_quiet(args):
-    return scan_company(*args, verbose=False)
+    cik, start, end, forms = args
+    return scan_company(cik, start, end, verbose=False, forms=forms)
 
 
-def scan_many(ciks, start, end, workers=None):
+def scan_many(ciks, start, end, workers=None, forms=("10-K", "10-Q")):
     """Stage 1: list and download every needed filing (threads, I/O bound).
     Stage 2: parse and score companies in parallel processes (CPU bound)."""
     t0 = time.time()
     lookback = (_d(start) - timedelta(days=430)).isoformat() if start else None
-    filings = [f for cik in ciks for f in edgar.company_filings(cik, start=lookback, end=end)]
+    filings = [f for cik in ciks for f in edgar.company_filings(cik, forms=forms, start=lookback, end=end)]
     fetched = edgar.prefetch(filings)
     t1 = time.time()
     print(f"stage 1: {len(filings)} filings listed, {fetched['requested']} downloaded "
           f"({len(fetched['errors'])} errors) via {edgar.doc_source()} in {t1 - t0:.1f}s", flush=True)
     results = []
     with ProcessPoolExecutor(max_workers=workers or 1) as ex:
-        for cik, rows in zip(ciks, ex.map(_scan_quiet, [(c, start, end) for c in ciks])):
+        for cik, rows in zip(ciks, ex.map(_scan_quiet, [(c, start, end, tuple(forms)) for c in ciks])):
             results += rows
     print(f"stage 2: scored {len(results)} filings from {len(ciks)} companies in "
           f"{time.time() - t1:.1f}s", flush=True)
@@ -259,6 +260,7 @@ def main():
     c.add_argument("ciks", nargs="+", type=int)
     c.add_argument("--start"); c.add_argument("--end")
     c.add_argument("--out", default="company_scan")
+    c.add_argument("--forms", default="10-K,10-Q", help="comma-separated, e.g. 20-F")
     c.add_argument("--workers", type=int, default=os.cpu_count(), help="parallel processes for scoring")
     a = ap.parse_args()
 
@@ -271,7 +273,7 @@ def main():
                 w.writerow([h.cik, h.company, h.form, h.filed, h.period, h.filing().url])
         print(f"{len(hits)} filings from {len({h.cik for h in hits})} companies -> {a.out}.csv")
     else:
-        results = scan_many(a.ciks, a.start, a.end, workers=a.workers)
+        results = scan_many(a.ciks, a.start, a.end, workers=a.workers, forms=tuple(a.forms.split(",")))
         write_outputs(results, a.out)
 
 

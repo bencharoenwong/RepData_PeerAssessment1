@@ -408,26 +408,54 @@ class Section:
         return "reference" if _REFERENCE_FORMAT.search(self.text[:3000]) else "full"
 
 
+# Form 20-F (foreign private issuers): risk factors are Item 3.D, often under a bare
+# "Risk Factors" heading inside Item 3; the MD&A equivalent is Item 5 "Operating and
+# Financial Review(s) and Prospects" (TSMC writes "Reviews").
+_ITEM_HEADINGS_20F = {
+    "risk_factors": rf"^\s*(item{_SEP}3{_SEP}d{_SEP}|d{_SEP})?risk\s+factors\s*\.?\s*$",
+    "mdna":         rf"^\s*item{_SEP}5{_SEP}operating\s+and\s+financial\s+reviews?\s+and\s+prospects",
+}
+_TITLE_20F = {
+    "risk_factors": r"risk factors( \(continued\))?[\.:]?",
+    "mdna": r"operating and financial reviews? and prospects[\.:]?",
+}
+_TITLE_INLINE_UPPER_20F = {"risk_factors": r"RISK FACTORS\.\s", "mdna": r"OPERATING AND FINANCIAL REVIEWS? AND PROSPECTS\.\s"}
+_MAJOR_TITLES_20F = re.compile(
+    r"^\s*(risk factors|key information|information on the company|operating and financial reviews?"
+    r"|directors,? senior management|major shareholders|financial information|the offer and listing"
+    r"|additional information|quantitative and qualitative disclosures|controls and procedures"
+    r"|unresolved staff comments|cybersecurity|exhibits|signatures|consolidated financial statements)\b.{0,60}$", re.I)
+
+_SPECS = {
+    "us":  (_ITEM_HEADINGS, _TITLE, _TITLE_INLINE_UPPER, _MAJOR_TITLES),
+    "20f": (_ITEM_HEADINGS_20F, _TITLE_20F, _TITLE_INLINE_UPPER_20F, _MAJOR_TITLES_20F),
+}
+
+
+def _spec(form):
+    return _SPECS["20f" if form and form.upper().startswith("20-F") else "us"]
+
+
 def _item_split(text, pat):
     starts = [m.start() for m in _ANY_ITEM.finditer(text)] + [len(text)]
     best = ""
     for m in re.finditer(pat, text, re.M | re.I):
         nxt = next((s for s in starts if s > m.end()), len(text))
-        if nxt - m.start() > len(best):
+        if nxt - m.start() > len(best) and nxt - m.start() < 0.5 * len(text):
             best = text[m.start():nxt]
     return best
 
 
-def _title_split(text, name):
+def _title_split(text, title_pat, inline_pat, major):
     lines = text.split("\n")
-    title_re = re.compile(rf"^\s*{_TITLE[name]}\s*$", re.I)
-    inline_re = re.compile(rf"^\s*{_TITLE_INLINE_UPPER[name]}")   # case-sensitive on purpose
+    title_re = re.compile(rf"^\s*{title_pat}\s*$", re.I)
+    inline_re = re.compile(rf"^\s*{inline_pat}")   # case-sensitive on purpose
     best = ""
     for i, line in enumerate(lines):
         if not (title_re.match(line) or inline_re.match(line)):
             continue
         j = i + 1
-        while j < len(lines) and not (_MAJOR_TITLES.match(lines[j]) and not title_re.match(lines[j])):
+        while j < len(lines) and not (major.match(lines[j]) and not title_re.match(lines[j])):
             j += 1
         span = "\n".join(lines[i:j])
         if len(best) < len(span) < 0.5 * len(text):
@@ -435,14 +463,16 @@ def _title_split(text, name):
     return best
 
 
-def split_sections(text, min_chars=1500):
+def split_sections(text, form="10-K", min_chars=1500):
     """Locate each section; when a heading appears several times (table of contents,
-    cross-references), keep the candidate that yields the longest span."""
+    cross-references), keep the candidate that yields the longest span (under half the
+    document). `form` selects the heading map: US 10-K/10-Q or Form 20-F."""
+    items, titles, inline, major = _spec(form)
     out = {}
-    for name, pat in _ITEM_HEADINGS.items():
+    for name, pat in items.items():
         span, method = _item_split(text, pat), "item_heading"
         if len(span) < min_chars:
-            alt = _title_split(text, name)
+            alt = _title_split(text, titles[name], inline[name], major)
             if len(alt) > len(span):
                 span, method = alt, "title_fallback"
         if not span:
