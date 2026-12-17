@@ -1343,18 +1343,13 @@
    {
     "category": "estimate_change",
     "boilerplate": false,
-    "sentence": "If the actual amounts subsequently paid differ from the above estimated amounts, the differences will be recorded in the year fully paid as a change in accounting estimate.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
     "sentence": "If there is a change in the proposed amounts after the annual consolidated financial statements are authorized for issue, the differences are recorded as a change in accounting estimate.",
     "new": false
    }
   ],
   "boilerplate_counts": {
-   "geographic_attribution_basis": 2
+   "geographic_attribution_basis": 2,
+   "estimate_change": 1
   },
   "geo_basis": [
    "customer_headquarters"
@@ -1484,18 +1479,13 @@
    {
     "category": "estimate_change",
     "boilerplate": false,
-    "sentence": "If the actual amounts subsequently paid differ from the above estimated amounts, the differences will be recorded in the year fully paid as a change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
     "sentence": "If there is a change in the proposed amounts after the annual consolidated financial statements are authorized for issue, the differences are recorded as a change in accounting estimate.",
     "new": false
    }
   ],
   "boilerplate_counts": {
-   "geographic_attribution_basis": 2
+   "geographic_attribution_basis": 2,
+   "estimate_change": 1
   },
   "geo_basis": [
    "customer_headquarters"
@@ -17309,15 +17299,10 @@
   "url": "https://www.sec.gov/Archives/edgar/data/835403/000119312516676099/d211646d20f.htm",
   "status": "ok",
   "doc_chars": 860978,
-  "findings": [
-   {
-    "category": "accounting_principle_change",
-    "boilerplate": false,
-    "sentence": "The group has changed its accounting policy to be in line with the interpretation, but has not restated the prior year financial statements as the amounts involved are not material.",
-    "new": true
-   }
-  ],
-  "boilerplate_counts": {},
+  "findings": [],
+  "boilerplate_counts": {
+   "accounting_principle_change": 1
+  },
   "geo_basis": [],
   "geo_basis_prior": [
    "billing_location"
@@ -19912,7 +19897,7 @@
   "geo_basis_prior": [
    "customer_headquarters"
   ],
-  "geo_basis_shift": true,
+  "geo_basis_shift": false,
   "sections": {
    "risk_factors": {
     "status": "ok",
@@ -23192,12 +23177,10 @@
    "geographic_attribution_basis": 3
   },
   "geo_basis": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_prior": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -23389,12 +23372,10 @@
    "geographic_attribution_basis": 3
   },
   "geo_basis": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_prior": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -23586,12 +23567,10 @@
    "geographic_attribution_basis": 3
   },
   "geo_basis": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_prior": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -23762,12 +23741,10 @@
    "geographic_attribution_basis": 3
   },
   "geo_basis": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_prior": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -23960,13 +23937,12 @@
    "accounting_principle_change": 1
   },
   "geo_basis": [
-   "ship_to_location"
+   "customer_location"
   ],
   "geo_basis_prior": [
-   "billing_location",
-   "ship_to_location"
+   "billing_location"
   ],
-  "geo_basis_shift": true,
+  "geo_basis_shift": false,
   "sections": {
    "risk_factors": {
     "status": "ok",
@@ -24109,12 +24085,6 @@
     "new": false
    },
    {
-    "category": "error_correction",
-    "boilerplate": false,
-    "sentence": "The outcome of the investigation did not result in restatement of previously issued financial statements and this was disclosed in a press release which was filed with the Stock Exchanges and SEC on Form 6-K on January 10,2020.",
-    "new": true
-   },
-   {
     "category": "segment_change",
     "boilerplate": false,
     "sentence": "Consequent to the internal reorganization, there were changes in the reportable business segment based on \u201cManagement Approach\u201d as defined under IFRS 8 \u2013 Operating Segments.",
@@ -24134,16 +24104,16 @@
    }
   ],
   "boilerplate_counts": {
+   "error_correction": 1,
    "geographic_attribution_basis": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "ship_to_location"
+   "customer_location"
   ],
-  "geo_basis_shift": true,
+  "geo_basis_shift": false,
   "sections": {
    "risk_factors": {
     "status": "ok",
@@ -24310,12 +24280,10 @@
    "accounting_principle_change": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -24464,12 +24432,10 @@
    "geographic_attribution_basis": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -24618,12 +24584,10 @@
    "geographic_attribution_basis": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -24772,12 +24736,10 @@
    "geographic_attribution_basis": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -24926,12 +24888,10 @@
    "geographic_attribution_basis": 1
   },
   "geo_basis": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_prior": [
-   "customer_headquarters",
-   "ship_to_location"
+   "customer_headquarters"
   ],
   "geo_basis_shift": false,
   "sections": {
@@ -26702,19 +26662,15 @@
   "doc_chars": 1427135,
   "findings": [
    {
-    "category": "accounting_principle_change",
-    "boilerplate": false,
-    "sentence": "(8) FY2011 data has not been restated for the effects of new accounting standards and interpretations and other voluntary changes in accounting policy, which were effective in the financial year commencing from 1 July 2013.",
-    "new": false
-   },
-   {
     "category": "estimate_change",
     "boilerplate": false,
     "sentence": "Estimates of residual values and useful lives are reassessed annually and any change in estimate is",
     "new": true
    }
   ],
-  "boilerplate_counts": {},
+  "boilerplate_counts": {
+   "accounting_principle_change": 1
+  },
   "geo_basis": [],
   "geo_basis_prior": null,
   "geo_basis_shift": false,
