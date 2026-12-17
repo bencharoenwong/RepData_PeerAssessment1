@@ -99,8 +99,16 @@ _GENERIC = _rx(r"\b(annually or when|when triggered|as applicable|to evaluate (i
                r"|if (a|any) (change|reorganization))\b")
 
 
+# Later references to a change already disclosed ("Excluding the impact of the change in
+# accounting estimate, gross margin ..."): mentions, not new disclosures.
+_BACK_REFERENCE = _rx(r"\b(excluding|offset in part by|driven by|due to|as well as|and|from|reflecting)"
+                      r"\s+(the\s+)?(impact\s+of\s+)?(the\s+)?(prior[- ]year\s+)?(change|changes)\s+in\s+"
+                      r"(accounting\s+)?(estimate|principle)")
+
+
 def _is_generic(s):
-    return bool(_GENERIC.search(s)) or (len(s) < 80 and not s.rstrip().endswith("."))
+    return (bool(_GENERIC.search(s)) or bool(_BACK_REFERENCE.search(s))
+            or (len(s) < 80 and not s.rstrip().endswith(".")))
 
 
 def classify_sentences(text):

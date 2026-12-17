@@ -229,11 +229,24 @@ _MAJOR_TITLES = re.compile(
     r"consolidated statements? of (income|operations|earnings))\b.{0,60}$", re.I)
 
 
+# 10-Q risk-factor sections often just point to the 10-K ("no material changes")
+# instead of repeating the full text. Comparing that with a full-text section from a
+# year earlier yields a huge "change" that is only a format switch.
+_REFERENCE_FORMAT = re.compile(
+    r"(no\s+material\s+changes?|have\s+not\s+materially\s+changed|refer\s+to\s+.{0,80}?annual\s+report"
+    r"|described\s+in\s+.{0,60}?form\s+10-k|previously\s+disclosed\s+in\s+.{0,80}?10-k)", re.I | re.S)
+
+
 @dataclass
 class Section:
     status: str      # ok | missing | too_short
     text: str = ""
     method: str = ""  # item_heading | title_fallback
+
+    @property
+    def format(self):
+        """'reference' if the section defers to the 10-K, else 'full'."""
+        return "reference" if _REFERENCE_FORMAT.search(self.text[:3000]) else "full"
 
 
 def _item_split(text, pat):

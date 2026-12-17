@@ -60,7 +60,7 @@ def _summarise_cmp(c, keep=15):
 
 
 MEASURES = ("cosine", "jaccard", "minedit", "simple_c", "sim_simple", "bt_score", "words_new",
-            "n_added", "n_removed")
+            "n_added", "n_removed", "format_change")
 
 
 def scan_company(cik, start, end, verbose=True):
@@ -132,7 +132,8 @@ def scan_company(cik, start, end, verbose=True):
                 row["comparison"]["document"] = similarity.compare_texts(ptext, text, company=f.company)
         for name in SECTIONS:
             s = sec[name]
-            row["sections"][name] = {"status": s.status, "chars": len(s.text), "method": s.method}
+            row["sections"][name] = {"status": s.status, "chars": len(s.text), "method": s.method,
+                                     "format": s.format if s.text else ""}
             if prior is None:
                 continue
             _, psec = load(prior)
@@ -142,6 +143,10 @@ def scan_company(cik, start, end, verbose=True):
             if s.status == "ok" and ps.status == "ok":
                 row["comparison"][name] = _summarise_cmp(
                     detectors.compare_sections(ps.text, s.text, company=f.company))
+                # Flag format switches (full text vs "refer to the 10-K") so the score is not
+                # read as a change in risk; the score itself is left as the paper defines it.
+                row["comparison"][name]["format_change"] = (
+                    f"{ps.format}->{s.format}" if ps.format != s.format else "")
             else:
                 row["comparison"][name] = {"skipped": f"current={s.status}, prior={ps.status}"}
         results.append(row)

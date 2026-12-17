@@ -76,3 +76,17 @@ def test_length_adjustment_removes_length_trend():
     rows = [{"cosine": 1 - (0.3 - 0.00001 * n), "words_new": n} for n in range(1000, 21000, 1000)]
     panel.length_adjusted(rows)
     assert all(abs(r["bt_score"]) < 1e-6 for r in rows)
+
+
+def test_back_reference_is_not_a_new_estimate_change():
+    import detectors
+    txt = ("Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points.\n"
+           "Effective July 1, 2022, we changed the estimated useful lives of our server equipment; this change in accounting estimate reduced depreciation.")
+    f = [x for x in detectors.classify_sentences(txt) if x["category"] == "estimate_change"]
+    assert [x["boilerplate"] for x in f] == [True, False]
+
+
+def test_reference_format_detected():
+    import edgar
+    assert edgar.Section("ok", "Item 1A. Risk Factors. There have been no material changes from the risk factors described in our Form 10-K.").format == "reference"
+    assert edgar.Section("ok", "Item 1A. Risk Factors. Our business faces intense competition.").format == "full"
