@@ -1,14 +1,16 @@
 # Accounting & risk change scanner (EDGAR)
 
-This replaces the sec-api.io scripts. The sec-api free tier stops at 100 requests, which rules it out for scaling. The new pipeline reads directly from SEC EDGAR, which is free, has no request cap and includes delisted filers.
+Documents come from the sec-api.io EDGAR mirror (200 requests/s) when `SEC_API_KEY` is set, otherwise from www.sec.gov (10 requests/s). Filing lists come from EDGAR's free submissions API by default, or from the sec-api Query API with `SEC_LIST_SOURCE=secapi` (needs a paid key). Delisted filers are covered either way. Speed, update design, logging and global expansion: [PIPELINE_DESIGN.md](PIPELINE_DESIGN.md).
 
 Design choices are tied to published research in [LITERATURE.md](LITERATURE.md).
 
 ## Setup
 
 ```bash
-pip install requests beautifulsoup4 lxml
+pip install -r requirements.txt
 echo 'SEC_USER_AGENT=Your Name your.email@example.com' >> .env   # SEC requires a contact User-Agent
+echo 'SEC_API_KEY=...' >> .env                                    # optional: sec-api mirror for documents
+# optional: SEC_DOC_SOURCE=secapi|edgar, SEC_LIST_SOURCE=edgar|secapi
 ```
 
 `.env` is gitignored. Downloads are cached in `cache/`, also gitignored, so re-runs don't hit SEC again.

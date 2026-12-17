@@ -21,6 +21,9 @@ Outputs: <out>.json (full detail) and <out>.csv (one row per filing).
 """
 
 import argparse
+import os
+import time
+from concurrent.futures import ProcessPoolExecutor
 import csv
 import json
 import sys
@@ -186,6 +189,29 @@ def apply_panel_steps(results):
                 r_out["comparison"][unit]["bt_score"] = r["bt_score"]
 
 
+def _scan_quiet(args):
+    return scan_company(*args, verbose=False)
+
+
+def scan_many(ciks, start, end, workers=None):
+    """Stage 1: list and download every needed filing (threads, I/O bound).
+    Stage 2: parse and score companies in parallel processes (CPU bound)."""
+    t0 = time.time()
+    lookback = (_d(start) - timedelta(days=430)).isoformat() if start else None
+    filings = [f for cik in ciks for f in edgar.company_filings(cik, start=lookback, end=end)]
+    fetched = edgar.prefetch(filings)
+    t1 = time.time()
+    print(f"stage 1: {len(filings)} filings listed, {fetched['requested']} downloaded "
+          f"({len(fetched['errors'])} errors) via {edgar.doc_source()} in {t1 - t0:.1f}s", flush=True)
+    results = []
+    with ProcessPoolExecutor(max_workers=workers or 1) as ex:
+        for cik, rows in zip(ciks, ex.map(_scan_quiet, [(c, start, end) for c in ciks])):
+            results += rows
+    print(f"stage 2: scored {len(results)} filings from {len(ciks)} companies in "
+          f"{time.time() - t1:.1f}s", flush=True)
+    return results
+
+
 def write_outputs(results, out):
     apply_panel_steps(results)
     with open(out + ".json", "w") as fh:
@@ -233,6 +259,7 @@ def main():
     c.add_argument("ciks", nargs="+", type=int)
     c.add_argument("--start"); c.add_argument("--end")
     c.add_argument("--out", default="company_scan")
+    c.add_argument("--workers", type=int, default=os.cpu_count(), help="parallel processes for scoring")
     a = ap.parse_args()
 
     if a.cmd == "screen":
@@ -244,10 +271,7 @@ def main():
                 w.writerow([h.cik, h.company, h.form, h.filed, h.period, h.filing().url])
         print(f"{len(hits)} filings from {len({h.cik for h in hits})} companies -> {a.out}.csv")
     else:
-        results = []
-        for cik in a.ciks:
-            print(f"\nCIK {cik}", flush=True)
-            results += scan_company(cik, a.start, a.end)
+        results = scan_many(a.ciks, a.start, a.end, workers=a.workers)
         write_outputs(results, a.out)
 
 

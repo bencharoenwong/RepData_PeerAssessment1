@@ -90,3 +90,29 @@ def test_reference_format_detected():
     import edgar
     assert edgar.Section("ok", "Item 1A. Risk Factors. There have been no material changes from the risk factors described in our Form 10-K.").format == "reference"
     assert edgar.Section("ok", "Item 1A. Risk Factors. Our business faces intense competition.").format == "full"
+
+
+def test_missing_text_gives_nan_not_zero():
+    r = s.compare_texts("", "Our results may fluctuate.")
+    assert all(math.isnan(r[k]) for k in ("cosine", "jaccard", "minedit", "simple_c"))  # not "totally changed"
+    assert r["missing"] == "old"
+    r = s.compare_texts("", "")
+    assert all(math.isnan(r[k]) for k in ("cosine", "jaccard", "minedit", "simple_c"))
+
+
+def test_only_numeric_tables_counts_as_missing():
+    t = "\n".join([T0, "Revenue\t1,234\t5,678", T1])
+    assert math.isnan(s.compare_texts(t, t)["cosine"])
+
+
+def test_panel_steps_skip_missing():
+    rows = [{"simple_c": 0.2, "filed": "2020-01-01"}, {"simple_c": float("nan"), "filed": "2020-01-01"},
+            {"filed": "2020-01-01"}]
+    panel.simple_similarity(rows)
+    assert rows[0]["sim_simple"] == 0 and math.isnan(rows[1]["sim_simple"]) and math.isnan(rows[2]["sim_simple"])
+    rows = [{"cosine": 0.9, "words_new": n} for n in range(100, 1300, 100)] + [{"cosine": float("nan"), "words_new": 5}]
+    panel.length_adjusted(rows)
+    assert "bt_score" not in rows[-1] and all("bt_score" in r for r in rows[:-1])
+    rows = [{"filed": "2020-01-01", "x": v} for v in range(10)] + [{"filed": "2021-01-01", "x": float("nan")}]
+    panel.quintiles(rows, "x")
+    assert "x_q" not in rows[-1]

@@ -1,5 +1,15 @@
 """
-SEC EDGAR client (free, no quota; covers delisted filers).
+SEC filing client. Two interchangeable backends:
+
+  documents   SEC_DOC_SOURCE  = "secapi" (default when SEC_API_KEY is set): the
+                                sec-api.io EDGAR mirror, 200 requests/second
+                              = "edgar": www.sec.gov, 10 requests/second
+  filing list SEC_LIST_SOURCE = "edgar" (default): data.sec.gov submissions, one
+                                request per company, free
+                              = "secapi": sec-api.io Query API (needs a paid key)
+
+Every document is cached under its sec.gov URL whichever backend fetched it, so
+the cache (and any shared document pool built on it) is backend-independent.
 
 - full_text_search(): EDGAR full-text search (filings from 2001 on). Used as
   the wide-net screen: find every 10-K/10-Q containing a phrase, across all
@@ -17,57 +27,151 @@ import hashlib
 import json
 import os
 import re
+import sys
+import threading
 import time
-import warnings
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
-from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+from lxml import etree
+
+sys.setrecursionlimit(20000)          # deeply nested filing HTML
 
 CACHE_DIR = Path(__file__).with_name("cache")
+TEXT_CACHE = CACHE_DIR / "text"
+PARSER_VERSION = "lxml-1"             # bump when document_text output changes
 TABLE_START, TABLE_END = "\u27e6T\u27e7", "\u27e6/T\u27e7"
-_MIN_INTERVAL = 0.15          # ~6-7 requests/second, under SEC's 10/s limit
-_last_request = [0.0]
+
+# Minimum seconds between requests, per host (SEC: 10/s; sec-api mirror: 200/s).
+_INTERVAL = {"www.sec.gov": 0.15, "data.sec.gov": 0.15, "efts.sec.gov": 0.15,
+             "edgar-mirror.sec-api.io": 0.007, "api.sec-api.io": 0.1}
+_last, _lock = {}, threading.Lock()
+_session = requests.Session()
+
+
+def _setting(name, default=None):
+    v = os.environ.get(name)
+    env = Path(__file__).with_name(".env")
+    if v is None and env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith(name + "="):
+                v = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return v if v not in (None, "") else default
 
 
 def _user_agent():
-    ua = os.environ.get("SEC_USER_AGENT")
-    env = Path(__file__).with_name(".env")
-    if not ua and env.exists():
-        for line in env.read_text().splitlines():
-            if line.startswith("SEC_USER_AGENT="):
-                ua = line.split("=", 1)[1].strip().strip('"')
+    ua = _setting("SEC_USER_AGENT")
     if not ua:
         raise RuntimeError('Set SEC_USER_AGENT="Your Name your.email@example.com" in env or .env')
     return ua
 
 
-def _get(url, params=None, as_json=False):
-    """Rate-limited, cached GET."""
-    key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
-    CACHE_DIR.mkdir(exist_ok=True)
+def doc_source():
+    return _setting("SEC_DOC_SOURCE", "secapi" if _setting("SEC_API_KEY") else "edgar")
+
+
+def list_source():
+    return _setting("SEC_LIST_SOURCE", "edgar")
+
+
+def _throttle(host):
+    gap = _INTERVAL.get(host, 0.15)
+    while True:
+        with _lock:
+            now = time.monotonic()
+            wait = _last.get(host, 0) + gap - now
+            if wait <= 0:
+                _last[host] = now
+                return
+        time.sleep(wait)
+
+
+def _decode(content):
+    try:
+        return content.decode("utf-8")
+    except UnicodeDecodeError:
+        return content.decode("cp1252", errors="replace")
+
+
+def _request(method, url, *, params=None, body=None, headers=None):
+    host = urlsplit(url).netloc
+    for attempt in range(5):
+        _throttle(host)
+        r = _session.request(method, url, params=params, json=body, headers=headers, timeout=90)
+        if r.status_code in (429, 500, 502, 503, 504):
+            time.sleep(2 ** attempt)
+            continue
+        r.raise_for_status()
+        return _decode(r.content)
+    r.raise_for_status()
+
+
+def _cached(key_parts, fetch):
+    key = hashlib.sha1(json.dumps(key_parts, sort_keys=True).encode()).hexdigest()
     path = CACHE_DIR / key
+    if path.exists():
+        return path.read_text()
+    raw = fetch()
+    CACHE_DIR.mkdir(exist_ok=True)
+    tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+    tmp.write_text(raw)
+    tmp.replace(path)                 # atomic, safe with parallel downloads
+    return raw
+
+
+def _get(url, params=None, as_json=False):
+    """Cached GET against SEC hosts (key kept compatible with earlier caches)."""
+    key = url + json.dumps(params or {}, sort_keys=True)
+    h = hashlib.sha1(key.encode()).hexdigest()
+    path = CACHE_DIR / h
     if path.exists():
         raw = path.read_text()
     else:
-        wait = _MIN_INTERVAL - (time.time() - _last_request[0])
-        if wait > 0:
-            time.sleep(wait)
-        for attempt in range(4):
-            r = requests.get(url, params=params, timeout=60,
-                             headers={"User-Agent": _user_agent()})
-            _last_request[0] = time.time()
-            if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(2 ** attempt)
-                continue
-            r.raise_for_status()
-            break
-        else:
-            r.raise_for_status()
-        raw = r.text
-        path.write_text(raw)
+        raw = _request("GET", url, params=params, headers={"User-Agent": _user_agent()})
+        CACHE_DIR.mkdir(exist_ok=True)
+        tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+        tmp.write_text(raw)
+        tmp.replace(path)
     return json.loads(raw) if as_json else raw
+
+
+def fetch_document(sec_url):
+    """A filing document by its sec.gov URL, from the configured backend; cached
+    under the sec.gov URL either way."""
+    h = hashlib.sha1((sec_url + "{}").encode()).hexdigest()
+    path = CACHE_DIR / h
+    if path.exists():
+        return path.read_text()
+    if doc_source() == "secapi":
+        key = _setting("SEC_API_KEY")
+        if not key:
+            raise RuntimeError("SEC_DOC_SOURCE=secapi needs SEC_API_KEY")
+        tail = sec_url.split("/Archives/edgar/data/", 1)[1]
+        raw = _request("GET", "https://edgar-mirror.sec-api.io/" + tail, headers={"Authorization": key})
+        CACHE_DIR.mkdir(exist_ok=True)
+        tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+        tmp.write_text(raw)
+        tmp.replace(path)
+        return raw
+    return _get(sec_url)
+
+
+def prefetch(filings, workers=None):
+    """Download documents in parallel (I/O bound); per-host rate limits still apply."""
+    workers = workers or (32 if doc_source() == "secapi" else 6)
+    todo = [f for f in filings if not (CACHE_DIR / hashlib.sha1((f.url + "{}").encode()).hexdigest()).exists()]
+    errors = {}
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(fetch_document, f.url): f for f in todo}
+        for fu in futs:
+            try:
+                fu.result()
+            except Exception as e:                    # recorded; scan reports it per filing
+                errors[futs[fu].accession] = str(e)
+    return {"requested": len(todo), "errors": errors}
 
 
 # --------------------------------------------------------------- filings
@@ -89,6 +193,8 @@ class Filing:
 
 def company_filings(cik, forms=("10-K", "10-Q"), start=None, end=None):
     """All filings of the given forms for a CIK, oldest first (includes delisted filers)."""
+    if list_source() == "secapi":
+        return _secapi_filings(int(cik), forms, start, end)
     cik = int(cik)
     sub = _get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", as_json=True)
     blocks = [sub["filings"]["recent"]]
@@ -104,6 +210,30 @@ def company_filings(cik, forms=("10-K", "10-Q"), start=None, end=None):
                 continue
             out.append(Filing(cik, sub["name"], form, filed, b["reportDate"][i],
                               b["accessionNumber"][i], b["primaryDocument"][i]))
+    return sorted(out, key=lambda f: f.filed)
+
+
+def _secapi_filings(cik, forms, start, end):
+    """sec-api.io Query API: 50 per page, at most 10,000 per query."""
+    key = _setting("SEC_API_KEY")
+    form_q = ", ".join(f'"{f}"' for f in forms)
+    q = f"cik:{cik} AND formType:({form_q}) AND filedAt:[{start or '1994-01-01'} TO {end or '2100-01-01'}]"
+    out, offset = [], 0
+    while offset < 10000:
+        body = {"query": q, "from": str(offset), "size": "50", "sort": [{"filedAt": {"order": "asc"}}]}
+        d = json.loads(_cached(["secapi-query", body],
+                               lambda: _request("POST", "https://api.sec-api.io", body=body,
+                                                headers={"Authorization": key})))
+        batch = d.get("filings", [])
+        for x in batch:
+            if x.get("formType") not in forms:          # exact forms only (no 10-K/A)
+                continue
+            doc = x["linkToFilingDetails"].rsplit("/", 1)[1]
+            out.append(Filing(int(x["cik"]), x.get("companyName", ""), x["formType"],
+                              x["filedAt"][:10], x.get("periodOfReport", ""), x["accessionNo"], doc))
+        if len(batch) < 50:
+            break
+        offset += 50
     return sorted(out, key=lambda f: f.filed)
 
 
@@ -151,48 +281,77 @@ def full_text_search(query, forms=("10-K", "10-Q"), start=None, end=None, max_hi
 
 
 # ------------------------------------------------------------------ text
-def document_text(filing):
-    """Primary document as plain text, one block element per line."""
-    html = _get(filing.url)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
-        soup = BeautifulSoup(html, "lxml")
-    for t in soup(["script", "style"]):
-        t.decompose()
-    for t in soup.find_all(style=re.compile(r"display:\s*none")):   # hidden iXBRL header
-        t.decompose()
+_BLOCK = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table"}
+_HIDDEN = re.compile(r"display:\s*none")
+_BARE = re.compile(r"^\s*(part\s+[ivx, ]+|items?\s+\d{1,2}[a-c]?(\s*,\s*\d{1,2}[a-c]?)*)\s*$", re.I)
+
+
+def _flat(t):
     # Older filings hard-wrap text inside the HTML source; those newlines are not
-    # paragraph breaks, so flatten them before adding breaks at block boundaries.
-    for s in soup.find_all(string=True):
-        if "\n" in s:
-            s.replace_with(s.replace("\r", " ").replace("\n", " "))
-    # Mark outermost tables so similarity code can drop numeric tables as a whole
-    # (Lazy Prices removes tables whose numeric content exceeds 15%). The marker
-    # lines are too short to be sentences or section headings, so other code ignores them.
-    for t in soup.find_all("table"):
-        if t.find_parent("table") is None:
-            t.insert_before("\n" + TABLE_START + "\n")
-            t.insert_after("\n" + TABLE_END + "\n")
-    # Line breaks only at block boundaries, so styled spans inside a heading
-    # ("ITEM 1A. RIS" + "K FACTORS") stay on one line. Table cells become tab-separated.
-    for t in soup.find_all(["p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table"]):
-        t.insert_after("\n")
-    for t in soup.find_all(["td", "th"]):
-        t.insert_after("\t")
-    text = soup.get_text("")
-    text = text.replace("\xa0", " ")
+    # paragraph breaks, so they are flattened (breaks come from block elements).
+    return t.replace("\r", " ").replace("\n", " ")
+
+
+def _walk(el, out, in_table):
+    tag = el.tag if isinstance(el.tag, str) else None        # comments / PIs have no str tag
+    if tag is not None:
+        tag = tag.lower()
+        skip = tag in ("script", "style") or bool(_HIDDEN.search(el.get("style") or ""))
+        if not skip:
+            outer = tag == "table" and not in_table
+            if outer:
+                # Mark outermost tables so similarity code can drop numeric tables as a
+                # whole (Lazy Prices removes tables with >15% numeric content).
+                out.append("\n" + TABLE_START + "\n")
+            if el.text:
+                out.append(_flat(el.text))
+            for ch in el:
+                _walk(ch, out, in_table or tag == "table")
+            # Line breaks only at block boundaries, so styled spans inside a heading
+            # ("ITEM 1A. RIS" + "K FACTORS") stay on one line; table cells get a separator.
+            if tag in _BLOCK:
+                out.append("\n")
+            elif tag in ("td", "th"):
+                out.append("\t")
+            if outer:
+                out.append("\n" + TABLE_END + "\n")
+    if el.tail:
+        out.append(_flat(el.tail))
+
+
+def html_to_text(html):
+    """Filing HTML as plain text, one block element per line."""
+    parser = etree.HTMLParser(encoding="utf-8", huge_tree=True, remove_comments=True, remove_pis=True)
+    root = etree.fromstring(html.encode("utf-8"), parser)
+    if root is None:
+        return ""
+    out = []
+    _walk(root, out, False)
+    text = "".join(out).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n", text)
     # Drop running page headers that are bare labels ("PART II", "Item 7", "Item 9, 9A"):
     # they repeat on every page and would otherwise look like section starts.
     lines = text.split("\n")
-    bare = re.compile(r"^\s*(part\s+[ivx, ]+|items?\s+\d{1,2}[a-c]?(\s*,\s*\d{1,2}[a-c]?)*)\s*$", re.I)
     counts = {}
     for line in lines:
-        if bare.match(line):
+        if _BARE.match(line):
             counts[line.strip().lower()] = counts.get(line.strip().lower(), 0) + 1
-    lines = [l for l in lines if not (bare.match(l) and counts[l.strip().lower()] >= 3)]
-    return "\n".join(lines)
+    return "\n".join(l for l in lines if not (_BARE.match(l) and counts[l.strip().lower()] >= 3))
+
+
+def document_text(filing):
+    """Primary document as plain text; the parsed text is cached per PARSER_VERSION."""
+    key = hashlib.sha1((filing.url + PARSER_VERSION).encode()).hexdigest()
+    path = TEXT_CACHE / key
+    if path.exists():
+        return path.read_text()
+    text = html_to_text(fetch_document(filing.url))
+    TEXT_CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+    tmp.write_text(text)
+    tmp.replace(path)
+    return text
 
 
 # Sections used for period-over-period comparison. Accounting-change detection

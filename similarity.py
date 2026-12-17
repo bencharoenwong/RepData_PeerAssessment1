@@ -39,6 +39,7 @@ import math
 import re
 from collections import Counter
 
+import numpy as np
 from rapidfuzz import fuzz, process
 from rapidfuzz.distance import Levenshtein
 
@@ -98,25 +99,33 @@ def jaccard(a, b):
     return len(sa & sb) / len(sa | sb) if sa | sb else float("nan")
 
 
-def minedit(a, b):
+def _word_ids(a, b):
+    """Map words to small integers; Levenshtein on int lists is much faster than on strings."""
+    vocab = {}
+    ids = lambda xs: [vocab.setdefault(w, len(vocab)) for w in xs]
+    return ids(a), ids(b)
+
+
+def edit_distance(a, b):
+    """Word-level Levenshtein distance = words added + deleted + changed in the
+    minimal edit script (LP's track-changes count), so it serves both measures."""
+    ia, ib = _word_ids(a, b)
+    return Levenshtein.distance(ia, ib)
+
+
+def minedit(a, b, dist=None):
     if not a and not b:
         return float("nan")
-    return 1 - Levenshtein.distance(a, b) / max(len(a), len(b))
+    d = edit_distance(a, b) if dist is None else dist
+    return 1 - d / max(len(a), len(b))
 
 
-def simple_c(a, b):
+def simple_c(a, b, dist=None):
     """Track-changes ratio: words added + deleted + changed over total words."""
     if not a and not b:
         return float("nan")
-    changed = 0
-    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(a, b).as_list():
-        if tag == "insert":
-            changed += j2 - j1
-        elif tag == "delete":
-            changed += i2 - i1
-        elif tag == "replace":
-            changed += max(i2 - i1, j2 - j1)
-    return changed / (len(a) + len(b))
+    d = edit_distance(a, b) if dist is None else dist
+    return d / (len(a) + len(b))
 
 
 def compare_texts(old_text, new_text, company=""):
@@ -124,8 +133,16 @@ def compare_texts(old_text, new_text, company=""):
     old = strip_numeric_tables(old_text)
     new = strip_numeric_tables(new_text)
     a, b = tokens(old), tokens(new)
-    out = {"cosine": cosine(a, b), "jaccard": jaccard(a, b), "minedit": minedit(a, b),
-           "simple_c": simple_c(a, b), "words_old": len(a), "words_new": len(b)}
+    if not a or not b:
+        # No text on one side is missing data, not "everything changed": every measure
+        # is NaN (excluded from panel steps) and the reason is recorded.
+        nan = float("nan")
+        return {"cosine": nan, "jaccard": nan, "minedit": nan, "simple_c": nan,
+                "words_old": len(a), "words_new": len(b),
+                "missing": "old" if not a and b else "new" if a and not b else "both"}
+    dist = edit_distance(a, b)
+    out = {"cosine": cosine(a, b), "jaccard": jaccard(a, b), "minedit": minedit(a, b, dist),
+           "simple_c": simple_c(a, b, dist), "words_old": len(a), "words_new": len(b)}
     if company:                          # robustness variant, not the LP baseline
         drop = entity_tokens(company)
         a2, b2 = [w for w in a if w not in drop], [w for w in b if w not in drop]
@@ -135,10 +152,6 @@ def compare_texts(old_text, new_text, company=""):
 
 
 # ---------------------------------------------------------------- paragraph diagnostic
-def _lrs_score(s1, s2, **_):
-    return (fuzz.token_sort_ratio(s1, s2) + fuzz.token_set_ratio(s1, s2) + fuzz.ratio(s1, s2)) / 3
-
-
 def _paragraphs(text, min_words=8):
     paras = []
     for line in strip_numeric_tables(text).split("\n"):
@@ -151,19 +164,35 @@ def _paragraphs(text, min_words=8):
 def match_paragraphs(old_text, new_text, threshold=85.0):
     """Added / removed paragraphs. As in LRS, each current paragraph is compared with
     every prior paragraph; it is 'added' if no prior paragraph scores above the
-    threshold, and a prior paragraph no current one matches is 'removed'."""
+    threshold, and a prior paragraph no current one matches is 'removed'.
+
+    Speed: a paragraph with a word-for-word identical counterpart scores 100 and is
+    matched by lookup; only the remaining paragraphs are fuzzy-scored, against all
+    paragraphs on the other side (rapidfuzz cdist). Results equal the full matrix."""
     old_p, new_p = _paragraphs(old_text), _paragraphs(new_text)
     if not old_p or not new_p:
-        return {"added": new_p, "removed": old_p, "n_old": len(old_p), "n_new": len(new_p)}
-    proc = lambda s: " ".join(tokens(s))
-    old_proc = [proc(p) for p in old_p]
-    used, added = set(), []
-    for p in new_p:
-        best = process.extractOne(proc(p), old_proc, scorer=_lrs_score,
-                                  processor=None, score_cutoff=threshold)
-        if best is None:
-            added.append(p)
-        else:
-            used.add(best[2])
-    removed = [p for j, p in enumerate(old_p) if j not in used]
+        # One side has no paragraphs: missing data, not "everything added/removed".
+        return {"added": [], "removed": [], "n_old": len(old_p), "n_new": len(new_p),
+                "missing": "old" if not old_p and new_p else "new" if old_p and not new_p else "both"}
+    a = [" ".join(tokens(p)) for p in new_p]
+    b = [" ".join(tokens(p)) for p in old_p]
+    sa, sb = set(a), set(b)
+    rest_new = [i for i, x in enumerate(a) if x not in sb]
+    rest_old = [j for j, x in enumerate(b) if x not in sa]
+
+    def any_match(rows, cols):
+        if not rows or not cols:
+            return np.zeros(len(rows), dtype=bool)
+        # The mean of three scores (each <= 100) exceeds `threshold` only if every
+        # score exceeds 3*threshold - 200 (55 at 85), so lower scores are cut off
+        # early (returned as 0) without changing which pairs match.
+        floor = max(0.0, 3 * threshold - 200)
+        score = sum(process.cdist(rows, cols, scorer=sc, workers=-1, dtype=np.float32, score_cutoff=floor)
+                    for sc in (fuzz.ratio, fuzz.token_sort_ratio, fuzz.token_set_ratio)) / 3
+        return (score > threshold).any(axis=1)
+
+    new_matched = any_match([a[i] for i in rest_new], b)
+    old_matched = any_match([b[j] for j in rest_old], a)
+    added = [new_p[i] for i, m in zip(rest_new, new_matched) if not m]
+    removed = [old_p[j] for j, m in zip(rest_old, old_matched) if not m]
     return {"added": added, "removed": removed, "n_old": len(old_p), "n_new": len(new_p)}
