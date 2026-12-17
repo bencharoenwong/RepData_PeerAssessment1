@@ -22,7 +22,7 @@ on first connection, is in `docs/data_schema.md`. Measured results are in `docs/
 - **The schema is adaptable without code changes.** Run files can rename any column, remap coded columns, filter rows, replace whole queries or load a subset of tables. `discover` writes a consensus query that uses only the columns that exist.
 - **Repeatable runs.** `pull` reads the database once and saves the raw query results: the SQL, bind values, column types and file hashes go in `snapshot.json`. `run` works from that snapshot and writes `manifest.json`: code version and commit, configuration, a fingerprint of every input and output table, and timings. The same snapshot gives the same output, row for row, whatever order the database returned rows in and however many workers run.
 - **Scales across processes.** With `"workers"`, skill records and as-of dates run in parallel processes and give exactly the serial result. A `universe` restricts a run to some securities, for a quick trial or to split a global run by region. Database queries run several at once.
-- **Tests.** 118 tests: 117 pass and one is skipped (Parquet output, which needs pyarrow), on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test, the adversarial regressions and the repeatability tests are the important ones; see the audit guide below.
+- **Tests.** 127 tests: 126 pass and one is skipped (Parquet output, which needs pyarrow), on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test, the adversarial regressions and the repeatability tests are the important ones; see the audit guide below.
 - **Reviews.** Two independent reviews were run this session, and every confirmed finding was fixed with a regression test:
   - a code review: 8 main findings plus smaller ones;
   - an adversarial "break-it" review: 15 confirmed findings. Fourteen were fixed; the fifteenth is a documented trade-off.
@@ -161,7 +161,7 @@ Also open: industry is static (today's classification), and estimate withdrawals
 
 - **Simplified.**
   - One research battery, `research.signal_tests`, now serves both the CLI and the e2e study. They had drifted apart.
-  - `fama_macbeth` and `clustered_mean_test` were removed: their t-stats overstate significance (Review 2) and nothing needed them.
+  - `fama_macbeth` was removed: its t-stats overstate significance (Review 2) and nothing needed it. The unused `clustered_mean_test` went too.
   - `consensus_panel` and `compare.reference_as_of` share one as-of lookup (`schema.asof_rows`). It builds only the (key, date) pairs inside each key's span, instead of a keys × dates cross join.
   - One flag parser (`schema.truthy`) replaces two that disagreed.
   - The command line is a thin layer over `pipeline.run_spec`, which notebooks can call directly.
@@ -170,11 +170,29 @@ Also open: industry is static (today's classification), and estimate withdrawals
   - `pull` / snapshot sources and `manifest.json`, as above.
   - Files keep key columns as text. A code like "0100" used to become 100 in one file and stay "0100" in another, and then silently fail to match.
   - Flags accept "1.00" and -1.
+  - A "no end" date written as 9999-12-31 crashed date parsing on pandas 3. It now reads as an empty end date, which is what it means.
 - **Scalable.**
-  - Ids are parsed once per distinct value, and every row shares one string object. Memory per estimate row fell from about 585 to about 140 bytes, and preparing 1.3M rows from 13.5 s to 8 s.
+  - Ids are parsed once per distinct value, and every row shares one string object. Memory per estimate row fell from about 585 to about 140 bytes, and preparing 1.3M rows from 14 s to 8 s.
   - `period_bucket` uses integer arithmetic.
   - `universe` restricts runs; queries run in parallel.
 - **Parallel.** Skill scoring runs in chunks of targets and the engine in blocks of dates, across processes. Numbers are in `docs/e2e_results.md` (scale test).
+- **Independent review of this audit** (a separate agent, with reproducers). It confirmed 10 bugs in the new code; all are fixed, each with a test that fails when the bug is put back (checked):
+  1. CSV snapshots changed floats in the last digit, because pandas' default float parser is inexact for about half of all values. A snapshot run then differed from a database run (about 5% of `consensus_mean` values). CSV now uses the round-trip parser. Text and decimals are converted with Python's float, so a decimal from the database and its text in a snapshot give the same double.
+  2. `"strict_pit": true` next to `"mapping": "qa_v2"` was ignored. `mapping_spec` now applies `strict_pit` and `mapping_options` for every source, snapshots included.
+  3. A snapshot loaded only its mode's default tables, not everything pulled. It now loads every table it holds, as the database run did.
+  4. A list universe did not filter queries without the placeholder, and a string was split into characters. Lists are now also applied after loading, a SQL universe refuses queries without the placeholder, and a string is rejected.
+  5. The total order picked the highest price among same-day duplicates and the largest industry code. Prices are now ordered by their full timestamp, so a later correction wins. Securities keep the order they were supplied in, so the last one wins.
+  6. A date range with no as-of dates crashed after loading. It now fails at once, with a message.
+  7. `{schema}` inside a universe subquery was not filled in.
+  8. `reference_as_of` rejected a generator of dates.
+  9. `run.json` held a path relative to the current folder. It now points at its own folder (`"."`, resolved by `load_run_file`).
+  10. Duplicate column names from a query passed silently into a snapshot. Every query now refuses them with a clear message.
+
+  Also handled from its list of suspected issues:
+  - process pools now avoid forking a process with other threads (a deadlock risk next to database drivers), and concurrent pools keep separate state;
+  - list universes over 16,000 ids are refused for Snowflake, which caps IN lists; use a SQL universe instead;
+  - a time zone in `as_of` no longer empties the outputs;
+  - row counts are re-checked after reading a snapshot, and the manifest records a hash of `snapshot.json`.
 - **What may move the study's numbers slightly:**
   - the deterministic tie-break between conflicting duplicates (the dirty world);
   - 21-day return windows are now thinned to dates at least 21 days apart, the same rule the CLI uses.

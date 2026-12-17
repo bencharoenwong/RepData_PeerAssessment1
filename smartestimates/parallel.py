@@ -5,19 +5,25 @@ reads the prepared data and the skill model) and chunks of reported actuals when
 measured. Work is split into contiguous chunks and results come back in order, so the
 output is identical to the serial run, row for row.
 
-On Linux workers are forked and share the prepared data copy-on-write, so nothing is
-copied or pickled. Elsewhere (macOS, Windows) they are spawned and each receives one
-pickled copy of the shared object. ``SMARTESTIMATES_START_METHOD`` overrides the choice.
+On Linux, in a process with no other threads, workers are forked and share the prepared
+data copy-on-write, so nothing is copied or pickled. Otherwise they are started fresh
+(forkserver on Linux, spawn on macOS and Windows) and each receives one pickled copy of the
+shared object: forking a process that runs other threads (a database driver's, a notebook
+kernel's, a second ``map_chunks``) can leave a child waiting on a lock forever.
+``SMARTESTIMATES_START_METHOD`` overrides the choice.
 """
 from __future__ import annotations
 
+import itertools
 import multiprocessing as mp
 import os
 import sys
+import threading
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any, Callable, Sequence
 
-_SHARED: dict[str, Any] = {}
+_SHARED: dict[int, dict[str, Any]] = {}       # one entry per running map_chunks call
+_TOKENS = itertools.count()
 
 
 def resolve_workers(workers: int | None) -> int:
@@ -31,15 +37,19 @@ def _start_method() -> str:
     method = os.environ.get("SMARTESTIMATES_START_METHOD")
     if method:
         return method
-    return "fork" if sys.platform.startswith("linux") else "spawn"
+    if not sys.platform.startswith("linux"):
+        return "spawn"
+    return "fork" if threading.active_count() == 1 else "forkserver"
 
 
-def _init(shared: dict[str, Any]) -> None:
-    _SHARED.update(shared)
+def _init(token: int, shared: dict[str, Any]) -> None:
+    _SHARED[token] = shared
 
 
-def _call(chunk):
-    return _SHARED["fn"](_SHARED["obj"], chunk, **_SHARED["kwargs"])
+def _call(job):
+    token, chunk = job
+    s = _SHARED[token]
+    return s["fn"](s["obj"], chunk, **s["kwargs"])
 
 
 def split(items: Sequence, n_chunks: int) -> list[list]:
@@ -70,22 +80,22 @@ def map_chunks(fn: Callable, obj: Any, items: Sequence, workers: int | None = 1,
             progress(len(items), len(items))
         return [result]
     chunks = split(items, workers * chunks_per_worker)
-    shared = {"fn": fn, "obj": obj, "kwargs": kwargs}
+    shared, token = {"fn": fn, "obj": obj, "kwargs": kwargs}, next(_TOKENS)
     ctx = mp.get_context(_start_method())
     if ctx.get_start_method() == "fork":
-        _SHARED.update(shared)                   # inherited by the forked workers, never pickled
+        _SHARED[token] = shared                  # inherited by the forked workers, never pickled
         init, initargs = None, ()
     else:
-        init, initargs = _init, (shared,)
+        init, initargs = _init, (token, shared)
     results, done = [], 0
     try:
         with ProcessPoolExecutor(max_workers=min(workers, len(chunks)), mp_context=ctx,
                                  initializer=init, initargs=initargs) as pool:
-            for chunk, result in zip(chunks, pool.map(_call, chunks)):
+            for chunk, result in zip(chunks, pool.map(_call, [(token, c) for c in chunks])):
                 results.append(result)
                 done += len(chunk)
                 if progress:
                     progress(done, len(items))
     finally:
-        _SHARED.clear()
+        _SHARED.pop(token, None)
     return results

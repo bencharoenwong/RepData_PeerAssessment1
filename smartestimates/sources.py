@@ -21,14 +21,21 @@ _UNIVERSE = re.compile(r"\{universe:(\w+)(?:\.(\w+))?\}")
 _ID = re.compile(r"[A-Za-z0-9_.:-]+")
 
 
+def universe_ids(universe) -> list[str]:
+    """A universe given as a list of ids, checked: not a single string, not empty."""
+    if isinstance(universe, (str, bytes)) or not isinstance(universe, (list, tuple, set, frozenset, pd.Series)):
+        raise ValueError(f"universe must be a list of ids or {{'sql': ...}}, not {type(universe).__name__}")
+    return [str(u) for u in universe]
+
+
 def universe_clause(universe) -> str | None:
     """SQL for the securities to load: a list of ids (checked: letters, digits, _ . : -) or
-    {"sql": "SELECT ESTPERMID FROM ..."} (your own subquery). None = every security."""
+    {"sql": "SELECT ESTPERMID FROM {schema}.MY_UNIVERSE"} (your own subquery). None = every security."""
     if universe is None:
         return None
     if isinstance(universe, Mapping):
         return str(universe["sql"])
-    ids = [str(u) for u in universe]
+    ids = universe_ids(universe)
     bad = [u for u in ids if not _ID.fullmatch(u)]
     if bad or not ids:
         raise ValueError(f"universe ids must be letters, digits, _ . : - (got {bad[:3] or 'none'})")
@@ -55,8 +62,8 @@ def read_table(path: str | Path, text_columns=(), **kwargs) -> pd.DataFrame:
                   if is_csv else pd.read_excel(path, nrows=0, **{k: v for k, v in kwargs.items() if k == "sheet_name"}))
         wanted = {str(c).upper() for c in text_columns}
         kwargs = {**kwargs, "dtype": {c: str for c in header.columns if str(c).upper() in wanted}}
-    if is_csv:
-        return pd.read_csv(path, low_memory=False, **kwargs)
+    if is_csv:      # round_trip: the default float parser can be one unit off in the last place
+        return pd.read_csv(path, low_memory=False, **{"float_precision": "round_trip", **kwargs})
     if p.endswith(".parquet"):
         return pd.read_parquet(path, **kwargs)
     if is_excel:
@@ -83,11 +90,11 @@ def render(sql: str, params: Mapping[str, Any], paramstyle: str, schema: str | N
     """Turn ``{{name}}`` placeholders into the driver's bind style; ``{schema}`` is substituted,
     and ``{universe:X}`` becomes ``X.ESTPERMID IN (<universe>)`` (``{universe:X.TICKER}``:
     another id column), or TRUE without a universe."""
-    if schema is not None:
+    sql = _UNIVERSE.sub(lambda m: f"{m.group(1)}.{m.group(2) or 'ESTPERMID'} IN ({universe})" if universe else "TRUE", sql)
+    if schema is not None:                    # after the universe, which may be a subquery naming {schema}
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$.]*", schema):
             raise ValueError(f"invalid schema name: {schema!r}")
         sql = sql.replace("{schema}", schema)
-    sql = _UNIVERSE.sub(lambda m: f"{m.group(1)}.{m.group(2) or 'ESTPERMID'} IN ({universe})" if universe else "TRUE", sql)
     names = _PLACEHOLDER.findall(sql)
     missing = sorted(set(names) - set(params))
     if missing:
@@ -149,9 +156,14 @@ class SQLSource:
 
         def run(name, conn):
             try:
-                return _fetch(conn, *jobs[name])
+                frame = _fetch(conn, *jobs[name])
             except Exception as exc:
                 raise RuntimeError(f"query {name!r} failed: {exc}") from exc
+            upper = pd.Index([str(c).upper() for c in frame.columns])
+            if upper.has_duplicates:
+                raise RuntimeError(f"query {name!r} returns duplicate column names "
+                                   f"{sorted(set(upper[upper.duplicated()]))}: give them distinct aliases")
+            return frame
 
         if not owned:
             return {name: run(name, self.connect) for name in jobs}
@@ -203,6 +215,9 @@ def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMa
     "securities"] when there is no broker detail); ``universe`` restricts the securities;
     ``workers`` queries run at once, each on its own connection.
     """
+    if universe is not None and not isinstance(universe, Mapping) and len(universe_ids(universe)) > 16_000:
+        raise ValueError("Snowflake takes at most 16,384 values in an IN list: put the ids in a table and give "
+                         "{'sql': 'SELECT ESTPERMID FROM {schema}.MY_UNIVERSE'} instead")
     q = {**QA_V2_QUERIES, **dict(queries or {})}
     if tables is not None:
         unknown = set(tables) - set(q)

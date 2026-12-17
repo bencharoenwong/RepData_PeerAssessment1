@@ -163,6 +163,7 @@ def asof_rows(frame: pd.DataFrame, keys: list[str], start_col: str, dates, until
     if frame.empty or not len(grid_dates):
         return frame.iloc[:0].assign(as_of=pd.Series(dtype="datetime64[ns]"))
     f = frame.assign(_until=until if until is not None else grid_dates[-1])
+    f[start_col] = f[start_col].astype("datetime64[ns]")      # merge_asof needs the grid's unit
     span = f.groupby(keys, sort=False, dropna=False).agg(first=(start_col, "min"), last=("_until", "max")).reset_index()
     lo = grid_dates.searchsorted(span["first"].to_numpy(), side="left")
     hi = grid_dates.searchsorted(span["last"].to_numpy(), side="right")
@@ -256,7 +257,20 @@ def as_id(values: pd.Series) -> pd.Series:
     return pd.Series(_by_unique(s, _clean_ids), index=values.index, dtype=object)
 
 
+def _float(value) -> float:
+    try:
+        return float(value)           # text, Decimal, int: the nearest double, exactly
+    except (TypeError, ValueError):
+        return np.nan
+
+
 def _as_float(values: pd.Series) -> pd.Series:
+    """Numbers as float64. Text is parsed with Python's float, which returns the nearest
+    double; pandas' text parser can be one unit off in the last place, so the same number
+    read from a database (as a Decimal) and from a file would differ."""
+    if values.dtype == object or isinstance(values.dtype, pd.StringDtype):
+        floats = _by_unique(values, lambda u: np.array([_float(v) for v in u], dtype=object))
+        return pd.Series(floats, index=values.index).astype("float64")
     return pd.to_numeric(values, errors="coerce").astype("float64")
 
 
@@ -301,7 +315,12 @@ VERSION_ORDER = {
     "consensus": ("as_of", "valid_to"),
     "stops": ("stop_start",),
     "exclusions": ("exclude_start",),
+    "prices": ("date",),              # a same-day correction printed later wins
 }
+# Tables that keep the order they were supplied in. Securities carry no date: when one has
+# several industries, the last row supplied wins, so a file or query listing them in date
+# order keeps the latest. The default queries return one row per security.
+KEEP_INPUT_ORDER = {"securities"}
 
 
 def _timestamps(values: pd.Series) -> pd.Series:
@@ -315,7 +334,7 @@ def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
     Rows come out in one total order: versions by full timestamp, then every canonical
     column. Databases return rows in no particular order, so "the later of two same-time
     records" must never depend on it: the same data in any row order gives the same table,
-    and therefore the same results.
+    and therefore the same results (securities excepted: see ``KEEP_INPUT_ORDER``).
     """
     if df is None:
         return None
@@ -336,7 +355,7 @@ def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
             out[col] = np.nan
         else:
             out[col] = pd.Series(default, index=df.index, dtype=object)
-    if len(out) > 1:
+    if len(out) > 1 and table not in KEEP_INPUT_ORDER:
         version = [c for c in VERSION_ORDER.get(table, ()) if c in df.columns]
         stamps = pd.DataFrame({f"_v{i}": _timestamps(df[c]) for i, c in enumerate(version)}, index=df.index)
         if version == ["available_date", "estimate_date"]:        # a record is seen when made, at the earliest

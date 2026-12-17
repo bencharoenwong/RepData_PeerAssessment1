@@ -253,17 +253,19 @@ replacement queries too. Placeholders:
 - bind parameters `{{start}}`, `{{end}}`, `{{measure}}`.
 
 A replacement query must still return the raw columns the mapping expects. Keep the
-`{universe:X}` placeholder in it, or a `universe` in the run file will not filter that table.
+`{universe:X}` placeholder in it. Without it, a list universe is applied only after the whole
+table has loaded, and a SQL universe stops the run.
 
 **A subset of securities.** `"universe": ["4295905573", ...]` in the source (letters, digits,
-`_ . : -` only), or `{"sql": "SELECT ESTPERMID FROM ..."}` for a database. Lists also work
-for file and snapshot sources.
+`_ . : -` only). Lists also work for file and snapshot sources. For a database, the universe
+can also be `{"sql": "SELECT ESTPERMID FROM {schema}.MY_UNIVERSE"}`; use that form above about
+16,000 ids, Snowflake's limit for a list.
 
 **Snapshots.** `python -m smartestimates pull run.json --out snap/` saves the raw results of
 the run file's queries. It writes one file per table (Parquet if pyarrow is installed, else
 gzipped CSV), `snapshot.json` and `snap/run.json`. Columns are saved as the database returned
 them, with their types, before any mapping. A run from the snapshot can therefore change the
-mapping, for example `strict_pit`, without pulling again.
+mapping without pulling again: add `"strict_pit": true` or a `mapping` to the snapshot source.
 
 **Tables loaded.** By default each mode loads only what it uses:
 

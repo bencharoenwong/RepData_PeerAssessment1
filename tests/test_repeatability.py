@@ -68,3 +68,45 @@ def test_spawned_workers_give_the_same_result(dirty_bundle, monkeypatch):
     engine = SmartEstimateEngine(data)
     dates = pd.date_range("2016-09-02", periods=4, freq="4W-FRI")
     pd.testing.assert_frame_equal(engine.run(dates).summary, engine.run(dates, workers=2).summary, check_exact=True)
+
+
+def test_workers_are_not_forked_while_other_threads_run(monkeypatch):
+    """Forking a multi-threaded process can deadlock a child; such processes start workers fresh."""
+    import sys
+    import threading
+
+    from smartestimates import parallel
+
+    monkeypatch.delenv("SMARTESTIMATES_START_METHOD", raising=False)
+    stop = threading.Event()
+    t = threading.Thread(target=stop.wait)
+    t.start()
+    try:
+        assert parallel._start_method() == ("forkserver" if sys.platform.startswith("linux") else "spawn")
+    finally:
+        stop.set()
+        t.join()
+    if sys.platform.startswith("linux") and threading.active_count() == 1:
+        assert parallel._start_method() == "fork"
+
+
+def test_concurrent_parallel_maps_keep_their_own_work():
+    """Two threads running map_chunks at once each get their own results (no shared global state)."""
+    import operator
+    import threading
+
+    from smartestimates.parallel import map_chunks
+
+    out = {}
+
+    def job(tag):
+        out[tag] = map_chunks(operator.add, [tag], list(range(8)), workers=2)
+
+    threads = [threading.Thread(target=job, args=(tag,)) for tag in ("A", "B")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=300)
+    assert not any(t.is_alive() for t in threads)
+    for tag in ("A", "B"):
+        assert all(r[0] == tag for r in out[tag]) and sum((r[1:] for r in out[tag]), []) == list(range(8))

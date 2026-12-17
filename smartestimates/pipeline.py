@@ -108,18 +108,24 @@ def read_typed(path: Path, dtypes: dict[str, str]) -> pd.DataFrame:
     same types and dates with their time zone. Only "" means missing. Objects that were not
     text in memory (database decimals, dates) come back as their text, which the mapping
     parses as it parses any file."""
+    from .schema import _as_float
+
     if path.suffix == ".parquet":
         return pd.read_parquet(path)
-    typed, dates = {}, {}
-    nullable = [c for c, t in dtypes.items() if t[:1].isupper() or t == "boolean"]   # Int64, Float64, boolean
+    typed, dates, nullable_floats = {}, {}, []
     for col, t in dtypes.items():
-        if t in _TEXT_DTYPES or t.startswith("string") or col in nullable:
+        if t in _TEXT_DTYPES or t.startswith("string"):
             typed[col] = str
         elif t.startswith("datetime64"):
             dates[col] = t
-        elif t == "bool" or t.startswith(("int", "uint", "float")):
+        elif t.startswith("Float"):             # the C parser's nullable floats are not exact: parse the text
+            typed[col] = str
+            nullable_floats.append(col)
+        elif t in ("bool", "boolean") or t.startswith(("int", "uint", "float", "Int", "UInt")):
             typed[col] = t
-    df = pd.read_csv(path, dtype=typed, keep_default_na=False, na_values=[""], low_memory=False)
+    # round_trip: the default float parser can be one unit off in the last place
+    df = pd.read_csv(path, dtype=typed, keep_default_na=False, na_values=[""], low_memory=False,
+                     float_precision="round_trip")
     for col, t in dates.items():
         tz = t.split(",", 1)[1].strip(" ]") if "," in t else None
         try:
@@ -127,10 +133,8 @@ def read_typed(path: Path, dtypes: dict[str, str]) -> pd.DataFrame:
         except (OverflowError, pd.errors.OutOfBoundsDatetime):     # pandas 2 reading 9999-12-31 written by pandas 3
             parsed = pd.to_datetime(df[col], utc=tz is not None, format="ISO8601", errors="coerce")
         df[col] = (parsed.dt.tz_convert(tz) if tz else parsed).astype(t)
-    for col in nullable:                                # parsed from text: no detour through float
-        t = dtypes[col]
-        df[col] = (df[col].map({"True": True, "False": False}) if t == "boolean"
-                   else pd.to_numeric(df[col], dtype_backend="numpy_nullable")).astype(t)
+    for col in nullable_floats:
+        df[col] = _as_float(df[col]).astype(dtypes[col])
     return df
 
 
@@ -152,10 +156,22 @@ def tables_for(mode: str, available) -> list[str]:
     return [t for t in wanted if t in available]
 
 
-def _default_mapping(source: dict):
-    if source.get("type", "files") == "snowflake":
-        return {"base": "qa_v2", "options": {"strict_pit": source.get("strict_pit", False)}}
-    return "canonical" if source.get("type") == "sqlite" else "wrds"
+def mapping_spec(source: dict, default=None):
+    """The mapping a source uses: ``mapping`` (a name or a dict), by default qa_v2 for
+    Snowflake, canonical for SQLite and wrds for files (or ``default``, e.g. what a snapshot
+    recorded). ``strict_pit`` and ``mapping_options`` set the base mapping's options and win
+    over options inside ``mapping``."""
+    kind = source.get("type", "files")
+    fallback = {"snowflake": "qa_v2", "sqlite": "canonical"}.get(kind, "wrds")
+    spec = source.get("mapping", default if default is not None else fallback)
+    options = dict(source.get("mapping_options") or {})
+    if "strict_pit" in source:
+        options["strict_pit"] = source["strict_pit"]
+    if not options:
+        return spec
+    if isinstance(spec, str):
+        return {"base": spec, "options": options}
+    return {**spec, "options": {**spec.get("options", {}), **options}}
 
 
 def sql_source(spec: dict, mode: str = "detail"):
@@ -165,7 +181,7 @@ def sql_source(spec: dict, mode: str = "detail"):
 
     kind = spec.get("type", "snowflake")
     queries = _queries(spec.get("queries"))
-    mapping = source_map_from_spec(spec.get("mapping", _default_mapping(spec)))
+    mapping = source_map_from_spec(mapping_spec(spec))
     if kind == "snowflake":
         src = snowflake_source(queries=queries, mapping=mapping, table_schema=spec.get("table_schema", "DBO"),
                                measure=spec.get("measure", 9),
@@ -185,8 +201,9 @@ def sql_source(spec: dict, mode: str = "detail"):
 def restrict(bundle, universe):
     """Keep only the securities in ``universe`` (a list of ids), in every table of a bundle."""
     from .schema import as_id
+    from .sources import universe_ids
 
-    ids = set(as_id(pd.Series([str(u) for u in universe], dtype=object)).dropna())
+    ids = set(as_id(pd.Series(universe_ids(universe), dtype=object)).dropna())
     for name in ("estimates", "actuals", "securities", "stops", "exclusions", "prices", "consensus"):
         frame = getattr(bundle, name)
         if frame is not None and "security_id" in frame:
@@ -195,47 +212,57 @@ def restrict(bundle, universe):
 
 
 def load_source(spec: dict, mode: str = "detail"):
-    """A run file's source as a canonical DataBundle, and what was read (for the manifest)."""
+    """A run file's source as a canonical DataBundle, and what was read (for the manifest).
+
+    A snapshot loads every table it holds (exactly what the database run that it replaces
+    loaded) unless ``tables`` says otherwise."""
     from .mappings import source_map_from_spec
     from .sources import FileSource
 
     kind = spec.get("type", "files")
     universe = spec.get("universe")
-    if kind in ("files", "snapshot") and isinstance(universe, dict):
+    sql_universe = isinstance(universe, dict)
+    if kind in ("files", "snapshot") and sql_universe:
         raise ValueError("a SQL universe only works with database sources; give a list of ids")
     if kind == "files":
-        mapping_spec = spec.get("mapping", "wrds")
-        if isinstance(mapping_spec, str) and spec.get("mapping_options"):
-            mapping_spec = {"base": mapping_spec, "options": spec["mapping_options"]}
+        mapping = mapping_spec(spec)
         paths = dict(spec["paths"])
-        bundle = FileSource(paths, source_map_from_spec(mapping_spec)).load()
-        info = {"type": "files", "mapping": mapping_spec,
+        bundle = FileSource(paths, source_map_from_spec(mapping)).load()
+        info = {"type": "files", "mapping": mapping,
                 "files": {t: {"path": str(p), "sha256": file_sha256(p)} for t, p in paths.items()}}
     elif kind == "snapshot":
         root = Path(spec["path"])
-        snap = json.loads((root / SNAPSHOT_FILE).read_text(encoding="utf-8"))
-        mapping_spec = spec.get("mapping", snap["mapping"])
-        tables = spec.get("tables") or tables_for(mode, snap["tables"])
+        raw_json = (root / SNAPSHOT_FILE).read_bytes()
+        snap = json.loads(raw_json)
+        mapping = mapping_spec(spec, default=snap["mapping"])
         frames = {}
-        for t in tables:
+        for t in spec.get("tables") or list(snap["tables"]):
             entry, path = snap["tables"][t], root / snap["tables"][t]["file"]
             if spec.get("verify", True) and file_sha256(path) != entry["sha256"]:
                 raise ValueError(f"{path} changed after it was pulled (sha256 {file_sha256(path)}, "
                                  f"snapshot.json says {entry['sha256']}): pull again, or set \"verify\": false")
             frames[t] = read_typed(path, entry["dtypes"])
-        bundle = source_map_from_spec(mapping_spec).apply(frames)
-        info = {"type": "snapshot", "path": str(root), "pulled_utc": snap.get("pulled_utc"), "mapping": mapping_spec,
-                "tables": {t: {k: snap["tables"][t][k] for k in ("rows", "sha256")} for t in tables}}
+            if len(frames[t]) != entry["rows"]:
+                raise ValueError(f"{path} reads as {len(frames[t]):,} rows; snapshot.json says {entry['rows']:,}")
+        bundle = source_map_from_spec(mapping).apply(frames)
+        info = {"type": "snapshot", "path": str(root), "snapshot_json_sha256": hashlib.sha256(raw_json).hexdigest()[:16],
+                "pulled_utc": snap.get("pulled_utc"), "mapping": mapping,
+                "tables": {t: {k: snap["tables"][t][k] for k in ("rows", "sha256")} for t in frames}}
     else:
         src, params = sql_source(spec, mode)
+        if sql_universe:
+            unfiltered = [t for t, q in src.queries.items() if "{universe:" not in q]
+            if unfiltered:
+                raise ValueError(f"queries {unfiltered} have no {{universe:X}} placeholder, so a SQL universe "
+                                 "cannot filter them: add one, or give the universe as a list of ids")
         bundle = src.load(**params)
         info = {"type": kind, "params": {k: str(v) for k, v in params.items()},
                 "query_sha256": {t: hashlib.sha256(sql.encode()).hexdigest()[:16]
                                  for t, (sql, _) in src.rendered(**params).items()}}
-        universe = None                                  # already applied in the SQL
     if universe is not None:
-        bundle = restrict(bundle, universe)
-        info["universe"] = len(universe)
+        if not sql_universe:            # also filters any query without a {universe:X} placeholder
+            bundle = restrict(bundle, universe)
+        info["universe"] = "sql" if sql_universe else len(universe)
     return bundle, info
 
 
@@ -259,11 +286,36 @@ def pull_spec(spec: dict, out_dir: str | Path, fmt: str = "auto") -> dict:
                         "query": jobs[name][0], "binds": json.loads(json.dumps(jobs[name][1], default=str))}
     snap = {"pulled_utc": _now(), "seconds": round(time.time() - started, 1), "environment": environment(),
             "mode": mode, "source": {k: v for k, v in source.items() if k != "queries"},
-            "mapping": source.get("mapping", _default_mapping(source)), "tables": tables}
+            "mapping": mapping_spec(source), "tables": tables}
     (out / SNAPSHOT_FILE).write_text(json.dumps(snap, indent=2, default=str), encoding="utf-8")
-    rerun = {**spec, "source": {"type": "snapshot", "path": str(out)}}
+    # "." = the folder run.json is in (see load_run_file): the snapshot folder can be moved
+    # or archived with its results and still runs.
+    rerun = {k: v for k, v in spec.items() if k != "source"}
+    rerun["source"] = {"type": "snapshot", "path": "."}
+    if "universe" in source and not isinstance(source["universe"], dict):
+        rerun["source"]["universe"] = source["universe"]
     (out / "run.json").write_text(json.dumps(rerun, indent=2, default=str), encoding="utf-8")
     return snap
+
+
+def load_run_file(path: str | Path) -> dict:
+    """A run file (JSON or YAML) as a dict. A snapshot source's relative ``path`` is taken
+    from the run file's folder (else from the current folder), so ``run snap/run.json``
+    works from anywhere."""
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    if path.suffix in (".yaml", ".yml"):
+        import yaml
+
+        spec = yaml.safe_load(text)
+    else:
+        spec = json.loads(text)
+    src = spec.get("source", {})
+    if src.get("type") == "snapshot" and not Path(src["path"]).is_absolute():
+        beside = path.parent / src["path"]
+        if (beside / SNAPSHOT_FILE).exists() or not (Path(src["path"]) / SNAPSHOT_FILE).exists():
+            spec["source"] = {**src, "path": str(beside)}
+    return spec
 
 
 # --- run ------------------------------------------------------------------------------------
@@ -288,12 +340,17 @@ class RunResult:
 
 
 def run_dates(spec: dict) -> pd.DatetimeIndex:
+    from .schema import as_of_day
+
     if "as_of" in spec:
         dates = [spec["as_of"]]
     else:
         d = spec["dates"]
-        dates = pd.date_range(d["start"], d["end"], freq=d.get("freq", "W-FRI"))
-    return pd.DatetimeIndex(sorted({pd.Timestamp(x).normalize() for x in dates}))
+        dates = pd.date_range(as_of_day(d["start"]), as_of_day(d["end"]), freq=d.get("freq", "W-FRI"))
+    out = pd.DatetimeIndex(sorted({as_of_day(x) for x in dates}))
+    if not len(out):
+        raise ValueError(f"no as-of dates in {spec.get('dates')}: check start, end and freq")
+    return out
 
 
 def run_spec(spec: dict, progress: Callable[[int, int], None] | None = None) -> RunResult:

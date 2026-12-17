@@ -56,11 +56,11 @@ def reference_as_of(ref: pd.DataFrame, dates, keys=TARGET, effective_col: str = 
 
     Same-day versions resolve to the day's last one (see ``latest_versions``).
     """
-    keys = list(keys)
+    keys, dates = list(keys), list(dates)
     ref = latest_versions(ref, keys, effective_col, expire_col)
     if "period_end" in ref.columns:
         ref["period_end"] = to_day(ref["period_end"])
-    last_date = max(as_of_day(d) for d in dates) if len(dates) else None
+    last_date = max(as_of_day(d) for d in dates) if dates else None
     until = ref[expire_col].fillna(last_date) if last_date is not None else None
     m = asof_rows(ref, keys, effective_col, dates, until=until)
     valid = m[effective_col].notna() & (m[expire_col].isna() | (m[expire_col] > m["as_of"]))

@@ -99,7 +99,7 @@ def _modal(df: pd.DataFrame, keys: list[str], col: str) -> pd.DataFrame:
 
 
 def _clean_prices(prices: pd.DataFrame | None, q: _QualityLog) -> pd.DataFrame | None:
-    """Positive, finite closes; one per security and day (the last supplied)."""
+    """Positive, finite closes; one per security and day (the latest printed: see schema.VERSION_ORDER)."""
     if prices is None or not len(prices):
         return None
     q.log("prices", "input", len(prices))

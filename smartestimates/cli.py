@@ -52,12 +52,9 @@ RUN_FILE_EXAMPLE = {
 
 
 def _load(path: str) -> dict:
-    text = Path(path).read_text(encoding="utf-8")
-    if path.endswith((".yaml", ".yml")):
-        import yaml
+    from .pipeline import load_run_file
 
-        return yaml.safe_load(text)
-    return json.loads(text)
+    return load_run_file(path)
 
 
 def cmd_run(args) -> int:

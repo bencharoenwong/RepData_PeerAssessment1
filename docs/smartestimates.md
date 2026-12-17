@@ -19,7 +19,7 @@ skill-weighted "smart" estimate and a set of trading signals.
 
 ```bash
 pip install -e ".[dev]"                 # or: pip install -r requirements.txt
-python -m pytest                        # about two minutes
+python -m pytest                        # about three minutes
 python -m smartestimates discover --probes        # what the Snowflake database holds (read-only)
 python -m smartestimates simulate --out sim/      # synthetic data with WRDS column names
 python -m smartestimates run run.json             # estimates and signals from files or Snowflake
@@ -99,25 +99,30 @@ database is read in one step and everything else runs from what it returned:
 1. **`pull`** runs the run file's queries (several at once, each on its own connection; the
    source's `workers`, default 4) and saves one file per table to the snapshot folder. It also writes:
    - `snapshot.json`: the exact SQL and bind values, column types, row counts and a hash of each file;
-   - `run.json`: the same run file with its source pointing at the snapshot.
-2. **`run`** reads the snapshot (`"source": {"type": "snapshot", "path": "snap"}`). It checks every
-   file against its hash first: a file edited after the pull is refused. It writes
+   - `run.json`: the same run file with its source pointing at the snapshot. The path is `"."`: a snapshot path is read from the run file's folder, so the folder can be moved or archived and `run <folder>/run.json` still works from anywhere.
+2. **`run`** reads the snapshot (`"source": {"type": "snapshot", "path": "snap"}`). It loads every table the snapshot holds, which is exactly what the database run loaded. It checks every
+   file against its hash and row count first: a file edited after the pull is refused. It writes
    `manifest.json` next to the outputs, with:
    - the package version, git commit and whether the code had uncommitted changes; Python, pandas and numpy versions;
    - the run file and the full configuration (`config_id`);
-   - the source: snapshot, files with their hashes, or the hashes of the SQL that ran;
+   - the source: the snapshot (with a hash of `snapshot.json`), files with their hashes, or the hashes of the SQL that ran;
    - a fingerprint (content hash) and row count of every input table after preparation, and of every output table;
    - the quality log and the seconds each step took.
 
 The same inputs, configuration and code give the same output, row for row:
 
-- **Row order.** Rows are sorted by their content as they are loaded, so the order a database returns them in does not matter, ties included.
+- **Row order.** Rows are sorted by their content as they are loaded, so the order a database returns them in does not matter, ties included. Versions of a record are ordered by their full timestamps first: a price corrected later the same day wins. The exception is securities, which carry no date. When one has several industries, the last row supplied wins, so list a classification history in date order. The default query returns one row per security.
 - **Workers.** A run with any number of workers equals the serial run exactly.
 - **Tests.** `tests/test_repeatability.py` and `tests/test_pipeline.py` check both. They also check that a run from a snapshot equals a run straight from the database.
 
 Snapshots are Parquet when pyarrow is installed, else gzipped CSV. The column types are kept
-either way: codes keep their leading zeros, and a ticker "NA" stays a ticker. File sources keep
-key columns (ids, industry, currency) as text for the same reason.
+either way:
+
+- codes keep their leading zeros, and a ticker "NA" stays a ticker;
+- numbers come back as exactly the same doubles. Both CSV readers here use the round-trip float parser; pandas' default parser is one unit off in the last place for about half of all values;
+- database decimals saved as text are converted with Python's float, as the decimals themselves are.
+
+File sources keep key columns (ids, industry, currency) as text and parse numbers exactly for the same reasons.
 
 **A subset of securities.** `"universe"` in the source limits a run to some securities. Uses:
 
@@ -125,9 +130,13 @@ key columns (ids, industry, currency) as text for the same reason.
 - split a global run by region;
 - run several studies from one global snapshot.
 
-It takes a list of ids, which works for every source. For a database, it can also take a
-subquery, `{"universe": {"sql": "SELECT ESTPERMID FROM ..."}}`. The ids are checked: letters,
-digits, `_ . : -` only.
+It takes a list of ids, which works for every source. The ids are checked: letters, digits,
+`_ . : -` only. A database filters them in each query's `{universe:X}` placeholder, and the
+loaded tables are filtered again, which catches a query of your own without the placeholder.
+For a database it can also take a subquery,
+`{"universe": {"sql": "SELECT ESTPERMID FROM {schema}.MY_UNIVERSE"}}`. Every query then needs
+the placeholder, or the run stops. Use the subquery for more than about 16,000 ids, Snowflake's
+limit for a list.
 
 ### Scaling and parallelism
 
@@ -139,8 +148,10 @@ digits, `_ . : -` only.
 | engine (`run(dates)`) | `workers` processes, in contiguous blocks of dates | dates × targets |
 | signals and their tests | one process | panel rows; seconds |
 
-On Linux, workers fork and share the prepared data without copying it. On macOS and Windows
-they start fresh, and each gets a copy (`SMARTESTIMATES_START_METHOD` overrides the choice).
+On Linux, workers fork and share the prepared data without copying it. They do so only when
+the process runs no other threads: forking next to a database driver's or a notebook kernel's
+threads can hang a worker. Otherwise, and always on macOS and Windows, workers start fresh and
+each gets a copy (`SMARTESTIMATES_START_METHOD` overrides the choice).
 Measured times are in [Validation](#validation).
 
 **For a global history too large for memory,** split it by region with `universe` and run the
