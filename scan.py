@@ -109,7 +109,11 @@ def scan_company(cik, start, end, verbose=True, forms=("10-K", "10-Q")):
         named = {b for x in findings if x["category"] == "geographic_attribution_basis" for b in x["bases"]}
         core = named & CORE_BASES
         stated = sorted(core or (named & {"customer_location"}))
-        basis_shift = bool(prev_bases is not None and stated and prev_bases and set(stated) != set(prev_bases))
+        # A shift needs a specific basis (billing, ship-to, headquarters, seller entity) on
+        # both sides: generic "location of customers" vs "domicile of customers" is a
+        # wording change, not a method change (SAP 2015, Infosys 2020 20-Fs).
+        basis_shift = bool(prev_bases and stated and set(stated) <= CORE_BASES
+                           and set(prev_bases) <= CORE_BASES and set(stated) != set(prev_bases))
         if stated:
             prior_stated, prev_bases = prev_bases, stated
         else:

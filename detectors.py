@@ -96,7 +96,16 @@ PATTERNS = [
 # in accounting principle(a)".
 _GENERIC = _rx(r"\b(annually or when|when triggered|as applicable|to evaluate (if|whether)|whether a change"
                r"|is recognized in the (quarter|period) in which|not impacted by the|in the event (of|that)"
-               r"|if (a|any) (change|reorganization))\b")
+               r"|if (a|any) (change|reorganization))\b"
+               # conditional policy text: "If the actual amounts ... differ ..., the differences
+               # will be recorded ... as a change in accounting estimate" (TSMC 20-F)
+               r"|\bif (the )?actual\b.{0,160}\bchange in (accounting )?estimate"
+               r"|\bwill be (recorded|accounted for|treated|recognized)\b.{0,60}\bas a change in (accounting )?estimate")
+
+# Negated statements: "did not result in restatement of previously issued financial
+# statements" (Infosys 20-F) is the opposite of an error correction.
+_NEGATED = _rx(r"\b(did|does|do|will|would) not (result in|require|lead to)\b.{0,30}\b(restat|revis)"
+               r"|\bno (restatement|revision)\b|\bnot (been )?restated\b")
 
 
 # Later references to a change already disclosed ("Excluding the impact of the change in
@@ -106,8 +115,11 @@ _BACK_REFERENCE = _rx(r"\b(excluding|offset in part by|driven by|due to|as well 
                       r"(accounting\s+)?(estimate|principle)")
 
 
+_CAVEAT = re.compile(r"\b(?:do|does) not reflect\b|\beven (?:if|though)\b|\brather than\b|\binstead of\b", re.I)
+
+
 def _is_generic(s):
-    return (bool(_GENERIC.search(s)) or bool(_BACK_REFERENCE.search(s))
+    return (bool(_GENERIC.search(s)) or bool(_BACK_REFERENCE.search(s)) or bool(_NEGATED.search(s))
             or (len(s) < 80 and not s.rstrip().endswith(".")))
 
 
@@ -118,7 +130,11 @@ def classify_sentences(text):
     for i, s in enumerate(sents):
         # geographic attribution: a statement of the basis, and whether it signals a change
         if GEO_CONTEXT.search(s) and GEO_VERB.search(s):
-            bases = [b for b, rx in GEO_BASIS.items() if rx.search(s)]
+            # Bases named after a caveat ("... do not reflect the geographies where the
+            # actual delivery ...", "even if ... attributable to end customers") are not
+            # the basis being stated.
+            head = _CAVEAT.split(s, 1)[0]
+            bases = [b for b, rx in GEO_BASIS.items() if rx.search(head)]
             if bases and re.search(r"\b(revenue|sales|net sales)\b", s, re.I):
                 # The change is often explained in the next sentence(s); only count a neighbour
                 # if it is itself about geography / revenue attribution (DURECT false positive:

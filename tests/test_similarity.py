@@ -116,3 +116,19 @@ def test_panel_steps_skip_missing():
     rows = [{"filed": "2020-01-01", "x": v} for v in range(10)] + [{"filed": "2021-01-01", "x": float("nan")}]
     panel.quintiles(rows, "x")
     assert "x_q" not in rows[-1]
+
+
+def test_negated_and_conditional_are_not_changes():
+    import detectors
+    neg = "The outcome of the investigation did not result in restatement of previously issued financial statements and this was disclosed in a press release."
+    cond = "If the actual amounts subsequently paid differ from the above estimated amounts, the differences will be recorded in the year fully paid as a change in accounting estimate."
+    for t in (neg, cond):
+        assert all(x["boilerplate"] for x in detectors.classify_sentences(t))
+
+
+def test_basis_after_caveat_ignored():
+    import detectors
+    t = ("The geographical disclosures on revenue are based on the location of customers and do not reflect "
+         "the geographies where the actual delivery of services takes place.")
+    x = [f for f in detectors.classify_sentences(t) if f["category"].startswith("geographic")]
+    assert x and "ship_to_location" not in x[0]["bases"]
