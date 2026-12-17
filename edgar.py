@@ -365,7 +365,7 @@ _ITEM_HEADINGS = {
     "risk_factors": rf"^\s*item{_SEP}1a{_SEP}risk\s+factors",
     "mdna":         rf"^\s*item{_SEP}[27]{_SEP}management[’']?s\s+discussion\s+and\s+analysis",
 }
-_ANY_ITEM = re.compile(rf"^\s*item{_SEP}\d{{1,2}}[a-c]?\b{_SEP}[A-Z]", re.M | re.I)
+_ANY_ITEM = re.compile(rf"^\s*item{_SEP}(\d{{1,2}}[a-k]?)\b{_SEP}[A-Z]", re.M | re.I)
 
 # Fallback for 10-Ks laid out as a "Form 10-K cross-reference index" (e.g. Intel, GE):
 # a short line that is just the section title. Repeated running page headers with
@@ -398,7 +398,7 @@ _REFERENCE_FORMAT = re.compile(
 
 @dataclass
 class Section:
-    status: str      # ok | missing | too_short
+    status: str      # ok | missing | too_short | unsupported_layout
     text: str = ""
     method: str = ""  # item_heading | title_fallback
 
@@ -412,19 +412,28 @@ class Section:
 # "Risk Factors" heading inside Item 3; the MD&A equivalent is Item 5 "Operating and
 # Financial Review(s) and Prospects" (TSMC writes "Reviews").
 _ITEM_HEADINGS_20F = {
-    "risk_factors": rf"^\s*(item{_SEP}3{_SEP}d{_SEP}|d{_SEP})?risk\s+factors\s*\.?\s*$",
+    # "Item 3.D Risk Factors", "3.D RISK FACTORS", "D. Risk factors" or a bare "Risk Factors"
+    "risk_factors": rf"^\s*((item{_SEP})?3{_SEP}d|d)?{_SEP}risk\s+factors\s*\.?\s*$",
     "mdna":         rf"^\s*item{_SEP}5{_SEP}operating\s+and\s+financial\s+reviews?\s+and\s+prospects",
 }
+# Titles also cover UK-style annual reports filed as the 20-F (Unilever, Shell, Diageo,
+# BP...): the MD&A equivalent is the Strategic Report, the risk section "Principal
+# risks". Some filers (HDFC) title Item 5 US-style ("Management's Discussion...").
 _TITLE_20F = {
-    "risk_factors": r"risk factors( \(continued\))?[\.:]?",
-    "mdna": r"operating and financial reviews? and prospects[\.:]?",
+    "risk_factors": r"(risk factors( and risk management)?|(our )?principal risks( and uncertainties)?)( \(continued\))?[\.:]?",
+    "mdna": r"(operating and financial reviews? and prospects|strategic report"
+            r"|management[’']?s discussion and analysis( of financial condition and results of operations)?)[\.:]?",
 }
 _TITLE_INLINE_UPPER_20F = {"risk_factors": r"RISK FACTORS\.\s", "mdna": r"OPERATING AND FINANCIAL REVIEWS? AND PROSPECTS\.\s"}
-_MAJOR_TITLES_20F = re.compile(
-    r"^\s*(risk factors|key information|information on the company|operating and financial reviews?"
-    r"|directors,? senior management|major shareholders|financial information|the offer and listing"
-    r"|additional information|quantitative and qualitative disclosures|controls and procedures"
-    r"|unresolved staff comments|cybersecurity|exhibits|signatures|consolidated financial statements)\b.{0,60}$", re.I)
+_MAJOR_20F = (r"risk factors|key information|information on the company|operating and financial reviews?"
+              r"|directors,? senior management|major shareholders|financial information|the offer and listing"
+              r"|additional information|quantitative and qualitative disclosures|controls and procedures"
+              r"|unresolved staff comments|cybersecurity|exhibits|signatures|consolidated financial statements"
+              r"|management[’']?s discussion|strategic report|governance( report)?|corporate governance"
+              r"|directors[’']? (report|remuneration report)|financial statements|shareholder information")
+_MAJOR_TITLES_20F = re.compile(rf"^\s*({_MAJOR_20F})\b.{{0,60}}$", re.I)
+# The same titles as a whole line only (for ending a section found by a bare title).
+_MAJOR_EXACT_20F = re.compile(rf"^\s*({_MAJOR_20F})[\s\.:]*$", re.I)
 
 _SPECS = {
     "us":  (_ITEM_HEADINGS, _TITLE, _TITLE_INLINE_UPPER, _MAJOR_TITLES),
@@ -436,12 +445,53 @@ def _spec(form):
     return _SPECS["20f" if form and form.upper().startswith("20-F") else "us"]
 
 
-def _item_split(text, pat):
-    starts = [m.start() for m in _ANY_ITEM.finditer(text)] + [len(text)]
+def _is_caps_heading(line):
+    line = line.strip()
+    letters = [c for c in line if c.isalpha()]
+    return (4 <= len(line) <= 90 and len(letters) >= 6 and line.upper() == line
+            and not any(c.isdigit() for c in line) and len(line.split()) >= 1 and not line.startswith("\u27e6"))
+
+
+def _item_split(text, pat, major=None):
+    """From each heading match to the next Item heading with a DIFFERENT item number.
+    Running page headers repeat the section's own item ("ITEM 5. Operating and
+    Financial Review..." on every page), so they must not end the section. For
+    sections located by a bare title, a different major title also ends it."""
+    items = [(m.start(), m.group(1).lower()) for m in _ANY_ITEM.finditer(text)]
+    line_counts = {}                    # repeated lines are running page headers
+    if major is not None:
+        for line in text.split("\n"):
+            line = line.strip().lower()
+            if 0 < len(line) <= 90:
+                line_counts[line] = line_counts.get(line, 0) + 1
     best = ""
     for m in re.finditer(pat, text, re.M | re.I):
-        nxt = next((s for s in starts if s > m.end()), len(text))
-        if nxt - m.start() > len(best) and nxt - m.start() < 0.5 * len(text):
+        own = _ANY_ITEM.match(text, m.start())
+        own_no = own.group(1).lower() if own else None
+        if own_no is None:                                  # bare title: own item = the one we are in
+            prev = [no for pos, no in items if pos < m.start()]
+            own_no = prev[-1] if prev else None
+        nxt = next((pos for pos, no in items if pos > m.end() and no != own_no), len(text))
+        if major is not None and own is None:
+            # A bare-title section also ends at (a) a different major title occupying
+            # the whole line (not a subheading such as "Corporate Governance and
+            # Compliance Risks" or a running header "Strategic Report | ... continued"),
+            # or (b) when it started at an ALL-CAPS heading, the next ALL-CAPS heading
+            # (HDFC: "RISK FACTORS" -> "CERTAIN INFORMATION ABOUT OUR AMERICAN DEPOSITARY
+            # SHARES"). Lines that repeat more than twice are running page headers
+            # (Shell: "Strategic Report" on every page) and never end a section.
+            caps_start = _is_caps_heading(m.group(0))
+            body = text[m.end():nxt]
+            for mm in re.finditer(r"^.*$", body, re.M):
+                line = mm.group(0).strip()
+                if not line or re.match(pat, mm.group(0), re.I):
+                    continue
+                if line_counts.get(line.lower(), 0) > 2:
+                    continue
+                if _MAJOR_EXACT_20F.match(line) or (caps_start and _is_caps_heading(line)):
+                    nxt = m.end() + mm.start()
+                    break
+        if len(best) < nxt - m.start() < 0.5 * len(text):
             best = text[m.start():nxt]
     return best
 
@@ -468,14 +518,26 @@ def split_sections(text, form="10-K", min_chars=1500):
     cross-references), keep the candidate that yields the longest span (under half the
     document). `form` selects the heading map: US 10-K/10-Q or Form 20-F."""
     items, titles, inline, major = _spec(form)
+    # 20-Fs filed as an integrated annual report (Shell, Diageo, HSBC, BHP; ASML from
+    # 2018...) have no Item structure in the body: sections are mapped by a
+    # cross-reference index, and title rules can neither start nor end them reliably.
+    # There, a section is only accepted if it starts at an ALL-CAPS heading (and so is
+    # bounded by the next one, as for HDFC); otherwise it is reported as
+    # "unsupported_layout" rather than returned as a wrong span.
+    integrated = False
+    if items is _ITEM_HEADINGS_20F:
+        cut = int(0.05 * len(text))
+        integrated = len({m.group(1).lower() for m in _ANY_ITEM.finditer(text) if m.start() > cut}) < 5
     out = {}
     for name, pat in items.items():
-        span, method = _item_split(text, pat), "item_heading"
+        span, method = _item_split(text, pat, major if items is _ITEM_HEADINGS_20F else None), "item_heading"
         if len(span) < min_chars:
             alt = _title_split(text, titles[name], inline[name], major)
             if len(alt) > len(span):
                 span, method = alt, "title_fallback"
-        if not span:
+        if integrated and span and not _is_caps_heading(span.split("\n", 1)[0]):
+            out[name] = Section("unsupported_layout")
+        elif not span:
             out[name] = Section("missing")
         elif len(span) < min_chars:
             out[name] = Section("too_short", span, method)
