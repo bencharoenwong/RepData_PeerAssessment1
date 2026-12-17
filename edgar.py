@@ -26,6 +26,7 @@ import requests
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 CACHE_DIR = Path(__file__).with_name("cache")
+TABLE_START, TABLE_END = "\u27e6T\u27e7", "\u27e6/T\u27e7"
 _MIN_INTERVAL = 0.15          # ~6-7 requests/second, under SEC's 10/s limit
 _last_request = [0.0]
 
@@ -165,6 +166,13 @@ def document_text(filing):
     for s in soup.find_all(string=True):
         if "\n" in s:
             s.replace_with(s.replace("\r", " ").replace("\n", " "))
+    # Mark outermost tables so similarity code can drop numeric tables as a whole
+    # (Lazy Prices removes tables whose numeric content exceeds 15%). The marker
+    # lines are too short to be sentences or section headings, so other code ignores them.
+    for t in soup.find_all("table"):
+        if t.find_parent("table") is None:
+            t.insert_before("\n" + TABLE_START + "\n")
+            t.insert_after("\n" + TABLE_END + "\n")
     # Line breaks only at block boundaries, so styled spans inside a heading
     # ("ITEM 1A. RIS" + "K FACTORS") stay on one line. Table cells become tab-separated.
     for t in soup.find_all(["p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table"]):

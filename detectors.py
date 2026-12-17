@@ -9,12 +9,8 @@ Change detectors.
                                     paragraphs that were added / removed / modified.
 
 Grounding (see LITERATURE.md):
-- Comparison design and similarity measures follow Cohen, Malloy & Nguyen (2020),
-  "Lazy Prices": 10-K vs prior 10-K, 10-Q vs same quarter a year earlier; cosine and
-  Jaccard on word vectors; numeric tables removed (>15% numeric characters).
-- Added/removed risk factors follow Lyle, Riedl & Siano (2023): fuzzy matching of
-  individual risk factors at an 85% threshold. We match paragraphs rather than
-  heading-delimited risk factors, because formatting is lost in text conversion.
+- Section similarity: see similarity.py, which documents each choice against
+  Lazy Prices, Brown & Tucker (2011) and Lyle, Riedl & Siano (2023).
 - Change-language categories follow ASC 250 (principle / estimate changes,
   preferability), Choudhary, Merkley & Schipper (2021) on immaterial error
   corrections ("revisions"), and ASC 280-10-50-41 on the basis for attributing
@@ -143,107 +139,12 @@ def classify_sentences(text):
 
 
 # ------------------------------------------------------- section comparison
-_YEAR = re.compile(r"\b(19|20)\d{2}\b")
-_NUM = re.compile(r"[$€£]?\d[\d,]*(\.\d+)?%?")
-_WORD = re.compile(r"[a-z][a-z'\-]+")
-_STOP = set("the a an and or of to in for on by with as at from that this is are was were be been be it its our we "
-            "us which these those such any may could would will can not".split())
+# Similarity measures live in similarity.py, implemented as in the source papers.
+from similarity import compare_texts, match_paragraphs  # noqa: E402
 
 
-def _clean_lines(text):
-    """Drop table-like lines (>15% numeric characters, per Lazy Prices) and mask numbers/years."""
-    out = []
-    for line in text.split("\n"):
-        line = line.strip()
-        if not line:
-            continue
-        alnum = sum(c.isalnum() for c in line) or 1
-        if sum(c.isdigit() for c in line) / alnum > 0.15:
-            continue
-        line = _YEAR.sub(" YEAR ", line)
-        line = _NUM.sub(" NUM ", line)
-        out.append(line)
+def compare_sections(old_text, new_text, company=""):
+    """Lazy Prices measures plus the paragraph-level added/removed diagnostic."""
+    out = compare_texts(old_text, new_text, company=company)
+    out.update(match_paragraphs(old_text, new_text))
     return out
-
-
-def _tokens(s, drop=frozenset()):
-    out = []
-    for w in _WORD.findall(s.lower().replace("’", "'")):
-        w = w[:-2] if w.endswith("'s") else w
-        if w not in _STOP and w not in drop:
-            out.append(w)
-    return out
-
-
-_CORP_SUFFIX = {"inc", "corp", "corporation", "co", "company", "ltd", "plc", "llc", "holdings", "holding",
-                "group", "nv", "sa", "ag", "the", "de"}
-
-
-def entity_tokens(company):
-    """Tokens of the filer's own name, plus their concatenation, so a self-rename
-    ("JPMorgan Chase" -> "JPMorganChase") is not counted as changed text."""
-    words = [w for w in re.findall(r"[a-z]+", company.lower().split("(")[0]) if w not in _CORP_SUFFIX]
-    return frozenset(words + ["".join(words)] + ["".join(words[i:i + 2]) for i in range(len(words) - 1)])
-
-
-def _cosine(a, b):
-    ca, cb = Counter(a), Counter(b)
-    dot = sum(ca[w] * cb[w] for w in ca if w in cb)
-    na = math.sqrt(sum(v * v for v in ca.values()))
-    nb = math.sqrt(sum(v * v for v in cb.values()))
-    return dot / (na * nb) if na and nb else 0.0
-
-
-def _jaccard(a, b):
-    sa, sb = set(a), set(b)
-    return len(sa & sb) / len(sa | sb) if sa | sb else 1.0
-
-
-def _paragraphs(text, drop=frozenset(), min_words=12):
-    paras = []
-    for line in _clean_lines(text):
-        toks = _tokens(line, drop)
-        if len(toks) >= min_words:
-            paras.append((line, toks))
-    return paras
-
-
-def compare_sections(old_text, new_text, company="", match_threshold=0.85, modified_floor=0.5):
-    """Lazy-Prices similarity plus paragraph-level added/removed/modified lists.
-    `company` (the filer name) is used to ignore the filer's own name tokens."""
-    drop = entity_tokens(company) if company else frozenset()
-    old_p, new_p = _paragraphs(old_text, drop), _paragraphs(new_text, drop)
-    old_all = [t for _, toks in old_p for t in toks]
-    new_all = [t for _, toks in new_p for t in toks]
-
-    old_sets = [set(t) for _, t in old_p]
-    used_old = set()
-    added, modified = [], []
-    for line, toks in new_p:
-        ts = set(toks)
-        best, best_j = 0.0, None
-        for j, (oline, otoks) in enumerate(old_p):
-            # cheap prefilter before the expensive ratio
-            if len(ts & old_sets[j]) / (len(ts | old_sets[j]) or 1) < 0.3:
-                continue
-            r = SequenceMatcher(None, toks, otoks, autojunk=False).ratio()
-            if r > best:
-                best, best_j = r, j
-                if r >= 0.99:
-                    break
-        if best >= match_threshold:
-            used_old.add(best_j)
-        elif best >= modified_floor:
-            used_old.add(best_j)
-            modified.append({"new": line, "old": old_p[best_j][0], "similarity": round(best, 3)})
-        else:
-            added.append(line)
-    removed = [line for j, (line, _) in enumerate(old_p) if j not in used_old]
-
-    return {
-        "cosine": round(_cosine(old_all, new_all), 4),
-        "jaccard": round(_jaccard(old_all, new_all), 4),
-        "old_words": len(old_all), "new_words": len(new_all),
-        "paragraphs_old": len(old_p), "paragraphs_new": len(new_p),
-        "added": added, "removed": removed, "modified": modified,
-    }

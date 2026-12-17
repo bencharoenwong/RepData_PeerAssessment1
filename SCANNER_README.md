@@ -45,7 +45,7 @@ python3 scan.py company 1045810 320193 --start 2024-01-01 --end 2025-12-31 --out
 
 **Geographic basis tracking.** The stated basis (billing, ship-to, headquarters, seller entity) is recorded for each filing. `geo_basis_shift` flags a change from the previous filing, even if the filing never says "previously".
 
-**Section comparison.** Risk factors and MD&A are compared with the comparable prior filing: 10-K vs prior 10-K, and 10-Q vs the same quarter a year earlier. Output includes cosine and Jaccard similarity, plus the added, removed and modified paragraphs.
+**Section comparison.** Risk factors and MD&A are compared with the comparable prior filing: 10-K vs prior 10-K, and 10-Q vs the same quarter a year earlier. The whole document is compared too (the Lazy Prices headline unit). Output includes the four Lazy Prices measures (cosine, Jaccard, minimum edit, simple), an optional Brown & Tucker length-adjusted score, and the added and removed paragraphs. See `similarity.py` and LITERATURE.md for how each follows the papers.
 
 **Explicit statuses.** Statuses are `ok`, `too_short`, `missing` and `download_or_parse_error`. A parse failure is never reported as "no change". Many 10-Qs just say "no material changes" in Item 1A, which shows up as `too_short`; Filzen (2015) treats that as the baseline.
 

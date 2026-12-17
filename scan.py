@@ -28,6 +28,8 @@ from datetime import date, timedelta
 
 import detectors
 import edgar
+import panel
+import similarity
 
 SECTIONS = ("risk_factors", "mdna")
 CORE_BASES = {"billing_location", "ship_to_location", "customer_headquarters", "seller_location"}
@@ -54,7 +56,11 @@ def comparable_prior(filing, history):
 
 def _summarise_cmp(c, keep=15):
     return {k: (v[:keep] if isinstance(v, list) else v) for k, v in c.items()} | {
-        "n_added": len(c["added"]), "n_removed": len(c["removed"]), "n_modified": len(c["modified"])}
+        "n_added": len(c["added"]), "n_removed": len(c["removed"])}
+
+
+MEASURES = ("cosine", "jaccard", "minedit", "simple_c", "sim_simple", "bt_score", "words_new",
+            "n_added", "n_removed")
 
 
 def scan_company(cik, start, end, verbose=True):
@@ -90,7 +96,7 @@ def scan_company(cik, start, end, verbose=True):
         for x in findings:
             if x["boilerplate"]:
                 continue
-            toks = set(detectors._tokens(detectors._NUM.sub(" ", x["sentence"])))
+            toks = set(similarity.tokens(x["sentence"]))
             x["new"] = not any(len(toks & p) / (len(toks | p) or 1) >= 0.7 for p in seen)
             pending.append(toks)
         # Stated basis = bases named in basis statements (not in sentences describing the
@@ -120,6 +126,10 @@ def scan_company(cik, start, end, verbose=True):
 
         prior = comparable_prior(f, filings)
         row["compared_to"] = prior.filed if prior else None
+        if prior is not None:
+            ptext, _ = load(prior)
+            if ptext is not None:            # whole-document comparison (LP headline unit)
+                row["comparison"]["document"] = similarity.compare_texts(ptext, text, company=f.company)
         for name in SECTIONS:
             s = sec[name]
             row["sections"][name] = {"status": s.status, "chars": len(s.text), "method": s.method}
@@ -146,31 +156,52 @@ def scan_company(cik, start, end, verbose=True):
     return results
 
 
+def apply_panel_steps(results):
+    """Cross-sectional steps (panel.py) per comparison unit, over all filings passed in."""
+    for unit in ("document",) + SECTIONS:
+        rows = [r["comparison"][unit] | {"filed": r["filed"]} for r in results
+                if r.get("status") == "ok" and "cosine" in r.get("comparison", {}).get(unit, {})]
+        panel.simple_similarity(rows)
+        panel.length_adjusted(rows)
+        for r_out, r in zip([r for r in results if r.get("status") == "ok"
+                             and "cosine" in r.get("comparison", {}).get(unit, {})], rows):
+            r_out["comparison"][unit]["sim_simple"] = r["sim_simple"]
+            if "bt_score" in r:
+                r_out["comparison"][unit]["bt_score"] = r["bt_score"]
+
+
 def write_outputs(results, out):
+    apply_panel_steps(results)
     with open(out + ".json", "w") as fh:
-        json.dump(results, fh, indent=1)
-    cats = ["geographic_attribution_change", "geographic_presentation_recast", "segment_change", "accounting_principle_change",
-            "estimate_change", "error_correction"]
+        json.dump(results, fh, indent=1, default=str)
+    cats = ["geographic_attribution_change", "geographic_presentation_recast", "segment_change",
+            "accounting_principle_change", "estimate_change", "error_correction"]
+    units = ("document",) + SECTIONS
+    head = ["cik", "company", "form", "filed", "period", "status", "compared_to", *cats,
+            "geo_basis", "geo_basis_prior", "geo_basis_shift"]
+    for u in units:
+        if u != "document":
+            head.append(f"{u}_status")
+        head += [f"{u}_{m}" for m in MEASURES if not (u == "document" and m.startswith("n_"))]
+    head.append("url")
     with open(out + ".csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["cik", "company", "form", "filed", "period", "status", "compared_to", *cats,
-                    "geo_basis", "geo_basis_prior", "geo_basis_shift",
-                    "rf_status", "rf_cosine", "rf_added", "rf_removed", "rf_modified",
-                    "mdna_status", "mdna_cosine", "mdna_added", "mdna_removed", "url"])
+        w.writerow(head)
         for r in results:
             if r["status"] != "ok":
-                w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], r["status"]] +
-                           [""] * (len(cats) + 13) + [r["url"]])
+                w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], r["status"]]
+                           + [""] * (len(head) - 7) + [r["url"]])
                 continue
             n = {c: sum(1 for x in r["findings"] if x["category"] == c and x.get("new")) for c in cats}
-            rf, md = r["comparison"].get("risk_factors", {}), r["comparison"].get("mdna", {})
-            w.writerow([r["cik"], r["company"], r["form"], r["filed"], r["period"], "ok", r["compared_to"],
-                        *[n[c] for c in cats], "|".join(r["geo_basis"]),
-                        "|".join(r["geo_basis_prior"] or []), r["geo_basis_shift"],
-                        r["sections"]["risk_factors"]["status"], rf.get("cosine", ""), rf.get("n_added", ""),
-                        rf.get("n_removed", ""), rf.get("n_modified", ""),
-                        r["sections"]["mdna"]["status"], md.get("cosine", ""), md.get("n_added", ""),
-                        md.get("n_removed", ""), r["url"]])
+            row = [r["cik"], r["company"], r["form"], r["filed"], r["period"], "ok", r["compared_to"],
+                   *[n[c] for c in cats], "|".join(r["geo_basis"]), "|".join(r["geo_basis_prior"] or []),
+                   r["geo_basis_shift"]]
+            for u in units:
+                c = r["comparison"].get(u, {})
+                if u != "document":
+                    row.append(r["sections"][u]["status"])
+                row += [c.get(m, "") for m in MEASURES if not (u == "document" and m.startswith("n_"))]
+            w.writerow(row + [r["url"]])
     print(f"\nwrote {out}.json and {out}.csv ({len(results)} filings)")
 
 

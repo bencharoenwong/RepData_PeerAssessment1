@@ -34,16 +34,28 @@ How the detector's design maps to published research. Compiled with web-search-a
 
 ## How this maps to the code
 
-| Design choice | Source |
-|---|---|
-| 10-K vs prior 10-K, 10-Q vs same quarter a year earlier (`scan.comparable_prior`) | Lazy Prices |
-| Cosine and Jaccard; numeric lines (>15% digits) dropped; numbers and years masked (`detectors.compare_sections`) | Lazy Prices; Loughran & McDonald |
-| Paragraph fuzzy match at 0.85 → added/removed/modified | Lyle, Riedl & Siano (we match paragraphs, not heading-delimited factors) |
-| Short 10-Q risk-factor section recorded as such, not as an error | Filzen (2015) |
-| `mandatory_adoption` tagged as boilerplate | Dyer, Lang & Stice-Lawrence (regime shifts) |
-| `error_correction` category (immaterial error, revision, out-of-period) | Choudhary, Merkley & Schipper |
-| `accounting_principle_change` keyed on "preferable/preferability" | ASC 250 |
-| Geographic basis statement and basis shift across filings | ASC 280-10-50-41; Berger & Hann |
+Method details were checked against the papers' own method sections: the Lazy Prices accepted manuscript (Mar 2019, Harvard DASH), the published Brown & Tucker article, and the Lyle, Riedl & Siano March 2021 working paper. Each choice is also tagged in `similarity.py` and `panel.py`.
+
+| What | Paper says | Code (`similarity.py`, `panel.py`, `scan.py`) |
+|---|---|---|
+| Pairs | 10-K vs prior 10-K; 10-Q vs same quarter a year earlier [LP p.14, 16] | Same (`scan.comparable_prior`) |
+| Unit | Whole document is the main result; item-level as an extension [LP p.22] | Both: `document`, `risk_factors`, `mdna` |
+| Cosine | Raw term-frequency vectors, not tf-idf [LP p.12] | Same |
+| Jaccard | Sets of unique words [LP p.13] | Same |
+| MinEdit | Word-level minimum edit distance; no normalisation given [LP p.13] | Levenshtein on words, `1 - dist / max(len)` **(our normalisation)** |
+| Simple | `c = (adds + deletes + changes) / (size1 + size2)`, `(c_max - c)/c_max`; c_max undefined [LP p.14] | `simple_c` per filing; `sim_simple` uses the panel maximum **(our choice)** |
+| Tables | Drop tables with >15% numeric characters [LP p.11]; "numeric" undefined | Whole table blocks with digits / (letters+digits) > 15% **(our definition)**. Prose with numbers is kept |
+| Tokens | Words; stop words kept in the baseline [LP p.28]; stemming and numbers not mentioned | Lowercased alphabetic words, stop words kept, no stemming; numbers are not tokens **(our choice)** |
+| Length | No adjustment in LP; length is a control | Raw measures. Brown & Tucker adjustment available: OLS of 1 - cosine on length to the 5th power, residual = `bt_score` [BT App. B] |
+| BT weighting | tf-idf with Porter stemming [BT §3] | **Not implemented**; BT's length adjustment is applied to the LP cosine |
+| Signal | Winsorise 1/99; quintiles from the prior period's cross-section (paper says month in one place, year in another) [LP p.15–16] | `panel.winsorize`, `panel.quintiles(period=...)`. Only meaningful on a broad cross-section |
+| Added/removed risk factors | Header-delimited risk factors; average of 3 fuzzy ratios > 85 [LRS fn 17] | Average of rapidfuzz `token_sort_ratio`, `token_set_ratio`, `ratio` > 85 **(library is our choice)**, applied to paragraphs, not header-delimited factors |
+| Own-name changes | Not addressed | Extra `cosine_excl_name` / `jaccard_excl_name` variant (JPMorgan "JPMorganChase" rename) |
+
+Fixed in this revision (deviations found in the audit):
+- Numeric prose was dropped by a line-level 15% rule. The rule now applies to tables only.
+- Section scores used only paragraphs of 12+ words. They now use the full text.
+- Stop words were removed. They are now kept, as in the LP baseline.
 
 ## Recommended next steps from the literature (not yet implemented)
 
