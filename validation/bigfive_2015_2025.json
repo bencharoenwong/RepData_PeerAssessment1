@@ -24,12 +24,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 38014,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59511,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -92,6 +94,7 @@
     "n_new": 119,
     "n_added": 66,
     "n_removed": 133,
+    "format_change": "",
     "sim_simple": 0.4612709453050901,
     "bt_score": -0.0022097332384849178
    },
@@ -142,6 +145,7 @@
     "n_new": 113,
     "n_added": 45,
     "n_removed": 72,
+    "format_change": "",
     "sim_simple": 0.3371537726838586,
     "bt_score": -0.004890510533671332
    }
@@ -172,12 +176,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 2347,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 29451,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -228,6 +234,7 @@
     "n_new": 4,
     "n_added": 3,
     "n_removed": 185,
+    "format_change": "full->reference",
     "sim_simple": 0.0,
     "bt_score": 0.040238683234035955
    },
@@ -278,6 +285,7 @@
     "n_new": 72,
     "n_added": 38,
     "n_removed": 51,
+    "format_change": "",
     "sim_simple": 0.28963705826170016,
     "bt_score": -0.0016202434928345444
    }
@@ -308,12 +316,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 4422,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 40676,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -368,6 +378,7 @@
     "n_new": 8,
     "n_added": 7,
     "n_removed": 185,
+    "format_change": "full->reference",
     "sim_simple": 0.03593634734956267,
     "bt_score": 0.035688998480123385
    },
@@ -418,6 +429,7 @@
     "n_new": 84,
     "n_added": 51,
     "n_removed": 54,
+    "format_change": "",
     "sim_simple": 0.19245463228271253,
     "bt_score": 0.004434621818565599
    }
@@ -448,12 +460,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 4453,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 43213,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -509,6 +523,7 @@
     "n_new": 8,
     "n_added": 8,
     "n_removed": 185,
+    "format_change": "full->reference",
     "sim_simple": 0.036252502898092516,
     "bt_score": 0.037609003009005354
    },
@@ -559,6 +574,7 @@
     "n_new": 85,
     "n_added": 53,
     "n_removed": 59,
+    "format_change": "",
     "sim_simple": 0.15544412607449853,
     "bt_score": 0.004875450958503067
    }
@@ -589,12 +605,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 41167,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 61232,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -649,6 +667,7 @@
     "n_new": 129,
     "n_added": 17,
     "n_removed": 7,
+    "format_change": "",
     "sim_simple": 0.8388660554326062,
     "bt_score": -0.004586308237246054
    },
@@ -699,6 +718,7 @@
     "n_new": 114,
     "n_added": 42,
     "n_removed": 43,
+    "format_change": "",
     "sim_simple": 0.5542024832855779,
     "bt_score": -0.0029478610120718396
    }
@@ -729,12 +749,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 963,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 31355,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -800,6 +822,7 @@
     "n_new": 73,
     "n_added": 41,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.35171919770773635,
     "bt_score": 0.0016232213632469735
    }
@@ -831,12 +854,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 3756,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 38272,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -882,6 +907,7 @@
     "n_new": 9,
     "n_added": 7,
     "n_removed": 6,
+    "format_change": "",
     "sim_simple": 0.5984824533670565,
     "bt_score": -0.0010442405152945866
    },
@@ -932,6 +958,7 @@
     "n_new": 77,
     "n_added": 44,
     "n_removed": 51,
+    "format_change": "",
     "sim_simple": 0.3431232091690544,
     "bt_score": 0.0014630031013062126
    }
@@ -963,12 +990,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 3361,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 42059,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1013,6 +1042,7 @@
     "n_new": 8,
     "n_added": 6,
     "n_removed": 6,
+    "format_change": "",
     "sim_simple": 0.5855200758773317,
     "bt_score": 0.0209863141935816
    },
@@ -1063,6 +1093,7 @@
     "n_new": 80,
     "n_added": 46,
     "n_removed": 51,
+    "format_change": "",
     "sim_simple": 0.31208213944603624,
     "bt_score": 0.0007396228310718213
    }
@@ -1094,12 +1125,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 41928,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 53759,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1159,6 +1192,7 @@
     "n_new": 125,
     "n_added": 12,
     "n_removed": 16,
+    "format_change": "",
     "sim_simple": 0.8702708399199073,
     "bt_score": -0.004838457129059642
    },
@@ -1209,6 +1243,7 @@
     "n_new": 95,
     "n_added": 36,
     "n_removed": 59,
+    "format_change": "",
     "sim_simple": 0.4680038204393505,
     "bt_score": -0.004626855422265187
    }
@@ -1240,12 +1275,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 922,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 26630,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1311,6 +1348,7 @@
     "n_new": 59,
     "n_added": 28,
     "n_removed": 42,
+    "format_change": "",
     "sim_simple": 0.3562559694364852,
     "bt_score": -0.0036556861243434696
    }
@@ -1342,12 +1380,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 918,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32789,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1413,6 +1453,7 @@
     "n_new": 64,
     "n_added": 36,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.319723018147087,
     "bt_score": -0.003024568897620079
    }
@@ -1444,12 +1485,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 918,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 33888,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1515,6 +1558,7 @@
     "n_new": 66,
     "n_added": 38,
     "n_removed": 52,
+    "format_change": "",
     "sim_simple": 0.22827125119388733,
     "bt_score": 0.004429162668924177
    }
@@ -1546,12 +1590,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 41691,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 49364,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1614,6 +1660,7 @@
     "n_new": 106,
     "n_added": 39,
     "n_removed": 58,
+    "format_change": "",
     "sim_simple": 0.7097692064495732,
     "bt_score": 0.004978470603181547
    },
@@ -1664,6 +1711,7 @@
     "n_new": 102,
     "n_added": 51,
     "n_removed": 47,
+    "format_change": "",
     "sim_simple": 0.32330468003820445,
     "bt_score": -0.0012093303465889327
    }
@@ -1695,12 +1743,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 911,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 23560,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1766,6 +1816,7 @@
     "n_new": 63,
     "n_added": 32,
     "n_removed": 29,
+    "format_change": "",
     "sim_simple": 0.40066857688634194,
     "bt_score": -0.003622252486038025
    }
@@ -1797,12 +1848,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 915,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 27510,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1868,6 +1921,7 @@
     "n_new": 66,
     "n_added": 35,
     "n_removed": 33,
+    "format_change": "",
     "sim_simple": 0.3822827125119389,
     "bt_score": -0.002730983099566941
    }
@@ -1899,12 +1953,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 916,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 30542,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -1970,6 +2026,7 @@
     "n_new": 69,
     "n_added": 39,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.3510028653295129,
     "bt_score": 0.00046387309794089157
    }
@@ -2001,12 +2058,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 43561,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 48577,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2060,6 +2119,7 @@
     "n_new": 105,
     "n_added": 10,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.963220571187691,
     "bt_score": -0.004795419126139808
    },
@@ -2110,6 +2170,7 @@
     "n_new": 101,
     "n_added": 44,
     "n_removed": 52,
+    "format_change": "",
     "sim_simple": 0.43147086914995225,
     "bt_score": -0.005418299204785516
    }
@@ -2141,12 +2202,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 3898,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 24586,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2212,6 +2275,7 @@
     "n_new": 64,
     "n_added": 37,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.4660936007640879,
     "bt_score": -0.0032025938767107805
    }
@@ -2243,12 +2307,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 1083,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 30226,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2314,6 +2380,7 @@
     "n_new": 73,
     "n_added": 37,
     "n_removed": 31,
+    "format_change": "",
     "sim_simple": 0.44484240687679083,
     "bt_score": 0.0017432881619358631
    }
@@ -2345,12 +2412,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 6999,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 31788,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2416,6 +2485,7 @@
     "n_new": 75,
     "n_added": 41,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.38156638013371535,
     "bt_score": 0.001734754725572515
    }
@@ -2449,12 +2519,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 47493,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 35037,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2507,6 +2579,7 @@
     "n_new": 121,
     "n_added": 21,
     "n_removed": 5,
+    "format_change": "",
     "sim_simple": 0.8812308989356096,
     "bt_score": -0.0023595556962065336
    },
@@ -2557,6 +2630,7 @@
     "n_new": 88,
     "n_added": 39,
     "n_removed": 56,
+    "format_change": "",
     "sim_simple": 0.15329512893982802,
     "bt_score": -0.002034944795183338
    }
@@ -2588,12 +2662,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 17815,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 23601,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2640,6 +2716,7 @@
     "n_new": 44,
     "n_added": 26,
     "n_removed": 0,
+    "format_change": "",
     "sim_simple": 0.3165770892612499,
     "bt_score": 0.035465282630098585
    },
@@ -2690,6 +2767,7 @@
     "n_new": 70,
     "n_added": 40,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.3567335243553009,
     "bt_score": 0.0006303245162552294
    }
@@ -2721,12 +2799,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 8751,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32319,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2792,6 +2872,7 @@
     "n_new": 80,
     "n_added": 54,
     "n_removed": 48,
+    "format_change": "",
     "sim_simple": 0.22468958930276986,
     "bt_score": 0.008950549124241482
    }
@@ -2823,12 +2904,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 14197,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 35334,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -2886,6 +2969,7 @@
     "n_new": 32,
     "n_added": 30,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.40773527242069757,
     "bt_score": -0.012084074864717367
    },
@@ -2936,6 +3020,7 @@
     "n_new": 77,
     "n_added": 51,
     "n_removed": 50,
+    "format_change": "",
     "sim_simple": 0.18099331423113652,
     "bt_score": 0.011735849685570362
    }
@@ -2968,12 +3053,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68447,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 42120,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3036,6 +3123,7 @@
     "n_new": 145,
     "n_added": 50,
     "n_removed": 26,
+    "format_change": "",
     "sim_simple": 0.6319949415112235,
     "bt_score": 0.0017770558628488952
    },
@@ -3086,6 +3174,7 @@
     "n_new": 96,
     "n_added": 51,
     "n_removed": 46,
+    "format_change": "",
     "sim_simple": 0.2583572110792742,
     "bt_score": 0.004243984411487732
    }
@@ -3117,12 +3206,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 10236,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 29477,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3185,6 +3276,7 @@
     "n_new": 30,
     "n_added": 26,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.5094319738644746,
     "bt_score": -0.046522337141120015
    },
@@ -3235,6 +3327,7 @@
     "n_new": 70,
     "n_added": 43,
     "n_removed": 43,
+    "format_change": "",
     "sim_simple": 0.23829990448901622,
     "bt_score": 0.012003768439345417
    }
@@ -3266,12 +3359,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 18067,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32141,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3324,6 +3419,7 @@
     "n_new": 45,
     "n_added": 39,
     "n_removed": 5,
+    "format_change": "",
     "sim_simple": 0.509958899778691,
     "bt_score": 0.005899759365807708
    },
@@ -3374,6 +3470,7 @@
     "n_new": 68,
     "n_added": 40,
     "n_removed": 53,
+    "format_change": "",
     "sim_simple": 0.24021012416427895,
     "bt_score": 0.001590801095439352
    }
@@ -3405,12 +3502,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 34144,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 36147,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3470,6 +3569,7 @@
     "n_new": 84,
     "n_added": 64,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.35809885130150704,
     "bt_score": 0.034827324359996824
    },
@@ -3520,6 +3620,7 @@
     "n_new": 74,
     "n_added": 44,
     "n_removed": 47,
+    "format_change": "",
     "sim_simple": 0.2351957975167145,
     "bt_score": 0.004843793795231583
    }
@@ -3551,12 +3652,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 71968,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 41539,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3619,6 +3722,7 @@
     "n_new": 148,
     "n_added": 97,
     "n_removed": 94,
+    "format_change": "",
     "sim_simple": 0.5623353356518074,
     "bt_score": 0.0025354503149454515
    },
@@ -3669,6 +3773,7 @@
     "n_new": 91,
     "n_added": 44,
     "n_removed": 53,
+    "format_change": "",
     "sim_simple": 0.30539637058261704,
     "bt_score": 0.002050804691739967
    }
@@ -3700,12 +3805,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 28235,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 33339,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3768,6 +3875,7 @@
     "n_new": 50,
     "n_added": 47,
     "n_removed": 27,
+    "format_change": "",
     "sim_simple": 0.3258509853514595,
     "bt_score": 0.03952843565442028
    },
@@ -3818,6 +3926,7 @@
     "n_new": 67,
     "n_added": 37,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.25811843361986636,
     "bt_score": 0.002982658141686677
    }
@@ -3849,12 +3958,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 51571,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 41890,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -3917,6 +4028,7 @@
     "n_new": 101,
     "n_added": 87,
     "n_removed": 31,
+    "format_change": "",
     "sim_simple": 0.30719780798819685,
     "bt_score": 0.03290183048859415
    },
@@ -3967,6 +4079,7 @@
     "n_new": 79,
     "n_added": 53,
     "n_removed": 42,
+    "format_change": "",
     "sim_simple": 0.10792741165234006,
     "bt_score": 0.02602911579241224
    }
@@ -3998,12 +4111,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 36971,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 37716,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4066,6 +4181,7 @@
     "n_new": 56,
     "n_added": 45,
     "n_removed": 73,
+    "format_change": "",
     "sim_simple": 0.5118558330698704,
     "bt_score": 0.012596201168093691
    },
@@ -4116,6 +4232,7 @@
     "n_new": 75,
     "n_added": 52,
     "n_removed": 52,
+    "format_change": "",
     "sim_simple": 0.2041547277936963,
     "bt_score": 0.005454426545930709
    }
@@ -4155,12 +4272,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 87638,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 38671,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4223,6 +4342,7 @@
     "n_new": 181,
     "n_added": 87,
     "n_removed": 64,
+    "format_change": "",
     "sim_simple": 0.6215618084097376,
     "bt_score": -0.008331361869989708
    },
@@ -4273,6 +4393,7 @@
     "n_new": 94,
     "n_added": 48,
     "n_removed": 47,
+    "format_change": "",
     "sim_simple": 0.35983763132760266,
     "bt_score": -0.00013370842144233216
    }
@@ -4317,12 +4438,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 54581,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 28129,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4385,6 +4508,7 @@
     "n_new": 90,
     "n_added": 81,
     "n_removed": 41,
+    "format_change": "",
     "sim_simple": 0.43787543471387924,
     "bt_score": 0.02627005887205945
    },
@@ -4435,6 +4559,7 @@
     "n_new": 68,
     "n_added": 40,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.2120343839541547,
     "bt_score": 0.012008301864788556
    }
@@ -4485,12 +4610,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 49413,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32884,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4553,6 +4680,7 @@
     "n_new": 95,
     "n_added": 62,
     "n_removed": 68,
+    "format_change": "",
     "sim_simple": 0.566866898514069,
     "bt_score": 0.015593113038023994
    },
@@ -4603,6 +4731,7 @@
     "n_new": 71,
     "n_added": 44,
     "n_removed": 54,
+    "format_change": "",
     "sim_simple": 0.03295128939828075,
     "bt_score": 0.026970719660116507
    }
@@ -4641,12 +4770,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 49848,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 38540,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4709,6 +4840,7 @@
     "n_new": 72,
     "n_added": 63,
     "n_removed": 47,
+    "format_change": "",
     "sim_simple": 0.5527452840130678,
     "bt_score": 0.009171379505574473
    },
@@ -4759,6 +4891,7 @@
     "n_new": 82,
     "n_added": 58,
     "n_removed": 51,
+    "format_change": "",
     "sim_simple": 0.15353390639923598,
     "bt_score": 0.006220034402436457
    }
@@ -4790,12 +4923,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 106850,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 40431,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -4858,6 +4993,7 @@
     "n_new": 192,
     "n_added": 51,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.8012435451575508,
     "bt_score": -0.016027283917285348
    },
@@ -4908,6 +5044,7 @@
     "n_new": 92,
     "n_added": 56,
     "n_removed": 58,
+    "format_change": "",
     "sim_simple": 0.17382999044890168,
     "bt_score": 0.001707571055006173
    }
@@ -4938,12 +5075,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 38585,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32653,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5006,6 +5145,7 @@
     "n_new": 46,
     "n_added": 20,
     "n_removed": 64,
+    "format_change": "",
     "sim_simple": 0.6045947939719676,
     "bt_score": 0.008945861114209218
    },
@@ -5056,6 +5196,7 @@
     "n_new": 79,
     "n_added": 51,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.21060171919770773,
     "bt_score": 0.0054543755570184635
    }
@@ -5086,12 +5227,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 38000,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 38623,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5154,6 +5297,7 @@
     "n_new": 44,
     "n_added": 20,
     "n_removed": 71,
+    "format_change": "",
     "sim_simple": 0.6551796817367478,
     "bt_score": 0.0035833556727302082
    },
@@ -5204,6 +5348,7 @@
     "n_new": 86,
     "n_added": 61,
     "n_removed": 46,
+    "format_change": "",
     "sim_simple": 0.1957975167144222,
     "bt_score": 0.006844054242908669
    }
@@ -5234,12 +5379,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 35842,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 35438,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5302,6 +5449,7 @@
     "n_new": 44,
     "n_added": 17,
     "n_removed": 45,
+    "format_change": "",
     "sim_simple": 0.694909895668669,
     "bt_score": -0.0023416996159931636
    },
@@ -5352,6 +5500,7 @@
     "n_new": 77,
     "n_added": 47,
     "n_removed": 53,
+    "format_change": "",
     "sim_simple": 0.2786532951289399,
     "bt_score": 0.003629096363915174
    }
@@ -5383,12 +5532,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 110841,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 37993,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5451,6 +5602,7 @@
     "n_new": 203,
     "n_added": 55,
     "n_removed": 53,
+    "format_change": "",
     "sim_simple": 0.871219306565497,
     "bt_score": -0.016828941623036844
    },
@@ -5501,6 +5653,7 @@
     "n_new": 86,
     "n_added": 37,
     "n_removed": 43,
+    "format_change": "",
     "sim_simple": 0.4145176695319962,
     "bt_score": -0.0026083161365883737
    }
@@ -5532,12 +5685,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 36034,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 30910,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5600,6 +5755,7 @@
     "n_new": 60,
     "n_added": 36,
     "n_removed": 22,
+    "format_change": "",
     "sim_simple": 0.6819475181789441,
     "bt_score": -0.004055147164459209
    },
@@ -5650,6 +5806,7 @@
     "n_new": 71,
     "n_added": 37,
     "n_removed": 45,
+    "format_change": "",
     "sim_simple": 0.23686723973256926,
     "bt_score": 0.0005599919790945391
    }
@@ -5681,12 +5838,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 30826,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32850,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5749,6 +5908,7 @@
     "n_new": 51,
     "n_added": 37,
     "n_removed": 30,
+    "format_change": "",
     "sim_simple": 0.6467488671092844,
     "bt_score": -0.0008798624001656492
    },
@@ -5799,6 +5959,7 @@
     "n_new": 75,
     "n_added": 37,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.22421203438395412,
     "bt_score": 0.0020718805854205193
    }
@@ -5854,12 +6015,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 46754,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 33065,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -5922,6 +6085,7 @@
     "n_new": 83,
     "n_added": 55,
     "n_removed": 16,
+    "format_change": "",
     "sim_simple": 0.7044999473074086,
     "bt_score": 0.004643860588835773
    },
@@ -5972,6 +6136,7 @@
     "n_new": 74,
     "n_added": 34,
     "n_removed": 38,
+    "format_change": "",
     "sim_simple": 0.27817574021012414,
     "bt_score": 0.0016552936536784833
    }
@@ -6003,12 +6168,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53233,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 56138,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6044,6 +6211,7 @@
     "n_new": 88,
     "n_added": 2,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.9763937190431026,
     "bt_score": -0.0013235044471323655
    },
@@ -6094,6 +6262,7 @@
     "n_new": 80,
     "n_added": 26,
     "n_removed": 31,
+    "format_change": "",
     "sim_simple": 0.6697707736389684,
     "bt_score": -0.0063932748410969464
    }
@@ -6124,12 +6293,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53424,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 59084,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6165,6 +6336,7 @@
     "n_new": 88,
     "n_added": 2,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.9780798819685952,
     "bt_score": -0.0011918950137928398
    },
@@ -6215,6 +6387,7 @@
     "n_new": 81,
     "n_added": 22,
     "n_removed": 28,
+    "format_change": "",
     "sim_simple": 0.6088825214899714,
     "bt_score": -0.005219865141316907
    }
@@ -6245,12 +6418,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53593,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 59599,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6281,6 +6456,7 @@
     "n_new": 88,
     "n_added": 0,
     "n_removed": 0,
+    "format_change": "",
     "sim_simple": 0.9855622299504689,
     "bt_score": -0.0013701440406969434
    },
@@ -6331,6 +6507,7 @@
     "n_new": 81,
     "n_added": 22,
     "n_removed": 31,
+    "format_change": "",
     "sim_simple": 0.6418338108882522,
     "bt_score": -0.005558781615460102
    }
@@ -6361,12 +6538,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53754,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59123,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6397,6 +6576,7 @@
     "n_new": 88,
     "n_added": 0,
     "n_removed": 0,
+    "format_change": "",
     "sim_simple": 0.976920644957319,
     "bt_score": -0.0013613820072191749
    },
@@ -6447,6 +6627,7 @@
     "n_new": 94,
     "n_added": 24,
     "n_removed": 29,
+    "format_change": "",
     "sim_simple": 0.5351002865329513,
     "bt_score": -0.005435550254567342
    }
@@ -6478,12 +6659,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53704,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 38600,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6514,6 +6697,7 @@
     "n_new": 88,
     "n_added": 0,
     "n_removed": 0,
+    "format_change": "",
     "sim_simple": 0.9852460744019391,
     "bt_score": -0.0013621677832491063
    },
@@ -6564,6 +6748,7 @@
     "n_new": 68,
     "n_added": 26,
     "n_removed": 38,
+    "format_change": "",
     "sim_simple": 0.20439350525310412,
     "bt_score": -0.003981042571624219
    }
@@ -6595,12 +6780,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53841,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 44622,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6635,6 +6822,7 @@
     "n_new": 88,
     "n_added": 1,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.9739698598377068,
     "bt_score": -0.0013453765243302352
    },
@@ -6685,6 +6873,7 @@
     "n_new": 73,
     "n_added": 22,
     "n_removed": 31,
+    "format_change": "",
     "sim_simple": 0.24785100286532952,
     "bt_score": -0.002714512294755868
    }
@@ -6717,12 +6906,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53707,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 44896,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6757,6 +6948,7 @@
     "n_new": 88,
     "n_added": 1,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.975866793128886,
     "bt_score": -0.0013446379045912896
    },
@@ -6807,6 +6999,7 @@
     "n_new": 74,
     "n_added": 28,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.23471824259789875,
     "bt_score": -0.002635418331426699
    }
@@ -6839,12 +7032,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 52398,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59572,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -6881,6 +7076,7 @@
     "n_new": 88,
     "n_added": 2,
     "n_removed": 2,
+    "format_change": "",
     "sim_simple": 0.9585836231425862,
     "bt_score": -0.0011513936719375686
    },
@@ -6931,6 +7127,7 @@
     "n_new": 100,
     "n_added": 31,
     "n_removed": 26,
+    "format_change": "",
     "sim_simple": 0.5785577841451768,
     "bt_score": -0.0034054870153890256
    }
@@ -6963,12 +7160,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 52272,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 42627,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7007,6 +7206,7 @@
     "n_new": 88,
     "n_added": 3,
     "n_removed": 3,
+    "format_change": "",
     "sim_simple": 0.9616397934450417,
     "bt_score": -0.0011722905398134657
    },
@@ -7057,6 +7257,7 @@
     "n_new": 77,
     "n_added": 30,
     "n_removed": 23,
+    "format_change": "",
     "sim_simple": 0.5618433619866284,
     "bt_score": -0.005937736195649147
    }
@@ -7089,12 +7290,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 52361,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 47228,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7131,6 +7334,7 @@
     "n_new": 88,
     "n_added": 2,
     "n_removed": 2,
+    "format_change": "",
     "sim_simple": 0.9770260301401622,
     "bt_score": -0.0011501851731822068
    },
@@ -7181,6 +7385,7 @@
     "n_new": 77,
     "n_added": 27,
     "n_removed": 24,
+    "format_change": "",
     "sim_simple": 0.6029130850047756,
     "bt_score": -0.006374857640477795
    }
@@ -7213,12 +7418,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 52182,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 48287,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7266,6 +7473,7 @@
     "n_new": 87,
     "n_added": 7,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9537359047317947,
     "bt_score": -0.0004735405408649179
    },
@@ -7316,6 +7524,7 @@
     "n_new": 78,
     "n_added": 30,
     "n_removed": 27,
+    "format_change": "",
     "sim_simple": 0.5947946513849093,
     "bt_score": -0.0051201861130897135
    }
@@ -7355,12 +7564,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53180,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 61258,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7418,6 +7629,7 @@
     "n_new": 91,
     "n_added": 14,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.936558119928338,
     "bt_score": -0.0007398308589764957
    },
@@ -7468,6 +7680,7 @@
     "n_new": 102,
     "n_added": 23,
     "n_removed": 23,
+    "format_change": "",
     "sim_simple": 0.7020057306590258,
     "bt_score": -0.0068596763284762
    }
@@ -7500,12 +7713,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53484,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 46281,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7563,6 +7778,7 @@
     "n_new": 91,
     "n_added": 14,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.9353988829170619,
     "bt_score": -0.00029362902550895574
    },
@@ -7613,6 +7829,7 @@
     "n_new": 85,
     "n_added": 32,
     "n_removed": 25,
+    "format_change": "",
     "sim_simple": 0.5957497612225405,
     "bt_score": -0.004022641464155067
    }
@@ -7646,12 +7863,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 53742,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 50624,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7711,6 +7930,7 @@
     "n_new": 91,
     "n_added": 15,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.9340288755400991,
     "bt_score": -0.0002582604099762068
    },
@@ -7761,6 +7981,7 @@
     "n_new": 86,
     "n_added": 30,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.5372492836676218,
     "bt_score": -0.003110946329070493
    }
@@ -7794,12 +8015,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 55561,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 52370,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -7860,6 +8083,7 @@
     "n_new": 96,
     "n_added": 21,
     "n_removed": 13,
+    "format_change": "",
     "sim_simple": 0.8928232690483718,
     "bt_score": 0.00017453622520260904
    },
@@ -7910,6 +8134,7 @@
     "n_new": 87,
     "n_added": 30,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.5121776504297995,
     "bt_score": -0.0037968024338258834
    }
@@ -7950,12 +8175,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 55370,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 57992,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8018,6 +8245,7 @@
     "n_new": 103,
     "n_added": 30,
     "n_removed": 18,
+    "format_change": "",
     "sim_simple": 0.8637369585836232,
     "bt_score": 0.0005574787840122736
    },
@@ -8068,6 +8296,7 @@
     "n_new": 108,
     "n_added": 29,
     "n_removed": 29,
+    "format_change": "",
     "sim_simple": 0.5718720152817575,
     "bt_score": -0.006120609567134918
    }
@@ -8101,12 +8330,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 55741,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 37051,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8169,6 +8400,7 @@
     "n_new": 103,
     "n_added": 30,
     "n_removed": 18,
+    "format_change": "",
     "sim_simple": 0.8648961955948994,
     "bt_score": 0.0005756676051797962
    },
@@ -8219,6 +8451,7 @@
     "n_new": 66,
     "n_added": 30,
     "n_removed": 50,
+    "format_change": "",
     "sim_simple": 0.3603151862464183,
     "bt_score": 0.0024178803195740017
    }
@@ -8252,12 +8485,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 56031,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 38698,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8320,6 +8555,7 @@
     "n_new": 103,
     "n_added": 29,
     "n_removed": 17,
+    "format_change": "",
     "sim_simple": 0.8671092844346086,
     "bt_score": 0.0006844436231347758
    },
@@ -8370,6 +8606,7 @@
     "n_new": 73,
     "n_added": 39,
     "n_removed": 53,
+    "format_change": "",
     "sim_simple": 0.26265520534861503,
     "bt_score": 0.0010694899769990267
    }
@@ -8403,12 +8640,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 56060,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 37617,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8467,6 +8706,7 @@
     "n_new": 103,
     "n_added": 18,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.9290757719464643,
     "bt_score": -0.00041507938466232635
    },
@@ -8517,6 +8757,7 @@
     "n_new": 65,
     "n_added": 28,
     "n_removed": 54,
+    "format_change": "",
     "sim_simple": 0.22755491881566378,
     "bt_score": 0.002615725697668601
    }
@@ -8550,12 +8791,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 54894,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 34244,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8605,6 +8848,7 @@
     "n_new": 101,
     "n_added": 7,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.9364527347454947,
     "bt_score": 3.394695272930948e-05
    },
@@ -8655,6 +8899,7 @@
     "n_new": 71,
     "n_added": 31,
     "n_removed": 70,
+    "format_change": "",
     "sim_simple": 0.11962750716332372,
     "bt_score": -0.0009278763280794952
    }
@@ -8687,12 +8932,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 3337,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 25136,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8745,6 +8992,7 @@
     "n_new": 6,
     "n_added": 5,
     "n_removed": 102,
+    "format_change": "",
     "sim_simple": 0.019496258826009024,
     "bt_score": 0.04497696013279068
    },
@@ -8793,6 +9041,7 @@
     "n_new": 55,
     "n_added": 13,
     "n_removed": 26,
+    "format_change": "",
     "sim_simple": 0.31518624641833815,
     "bt_score": -0.001501166864263279
    }
@@ -8826,12 +9075,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 4311,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32534,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -8885,6 +9136,7 @@
     "n_new": 6,
     "n_added": 6,
     "n_removed": 103,
+    "format_change": "",
     "sim_simple": 0.06481188744862472,
     "bt_score": -0.023412435666093273
    },
@@ -8935,6 +9187,7 @@
     "n_new": 62,
     "n_added": 25,
     "n_removed": 37,
+    "format_change": "",
     "sim_simple": 0.27650429799426934,
     "bt_score": -0.0024304871755746974
    }
@@ -8967,12 +9220,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 1114,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 32023,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9038,6 +9293,7 @@
     "n_new": 63,
     "n_added": 24,
     "n_removed": 30,
+    "format_change": "",
     "sim_simple": 0.2867717287488061,
     "bt_score": -0.0018411495268271776
    }
@@ -9071,12 +9327,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 60877,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 32086,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9131,6 +9389,7 @@
     "n_new": 105,
     "n_added": 13,
     "n_removed": 9,
+    "format_change": "",
     "sim_simple": 0.9249657498155759,
     "bt_score": -0.0005751710428982407
    },
@@ -9180,6 +9439,7 @@
     "n_new": 69,
     "n_added": 14,
     "n_removed": 20,
+    "format_change": "",
     "sim_simple": 0.6138968481375358,
     "bt_score": -0.007924495345883548
    }
@@ -9213,12 +9473,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 804,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 26212,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9284,6 +9546,7 @@
     "n_new": 63,
     "n_added": 21,
     "n_removed": 17,
+    "format_change": "",
     "sim_simple": 0.5747373447946513,
     "bt_score": -0.007635402102812831
    }
@@ -9317,12 +9580,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 768,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 28915,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9388,6 +9653,7 @@
     "n_new": 67,
     "n_added": 28,
     "n_removed": 24,
+    "format_change": "",
     "sim_simple": 0.5709169054441261,
     "bt_score": -0.008395120806986402
    }
@@ -9421,12 +9687,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 768,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 30378,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9492,6 +9760,7 @@
     "n_new": 67,
     "n_added": 23,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.6559216809933143,
     "bt_score": -0.010716581814981726
    }
@@ -9524,12 +9793,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 66620,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 18840,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9589,6 +9860,7 @@
     "n_new": 110,
     "n_added": 17,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.6445357782695752,
     "bt_score": 0.0004873780222382504
    },
@@ -9639,6 +9911,7 @@
     "n_new": 48,
     "n_added": 21,
     "n_removed": 42,
+    "format_change": "",
     "sim_simple": 0.08022922636103157,
     "bt_score": 0.00196621308966791
    }
@@ -9667,12 +9940,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 692,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 18176,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9735,6 +10010,7 @@
     "n_new": 46,
     "n_added": 12,
     "n_removed": 29,
+    "format_change": "",
     "sim_simple": 0.3641356255969437,
     "bt_score": 0.000127048939912347
    }
@@ -9763,12 +10039,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 692,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 21940,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9834,6 +10112,7 @@
     "n_new": 51,
     "n_added": 19,
     "n_removed": 35,
+    "format_change": "",
     "sim_simple": 0.26862464183381085,
     "bt_score": 0.0029521265701893673
    }
@@ -9862,12 +10141,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 656,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 21083,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -9932,6 +10213,7 @@
     "n_new": 46,
     "n_added": 14,
     "n_removed": 38,
+    "format_change": "",
     "sim_simple": 0.2502387774594078,
     "bt_score": 0.006590968987253995
    }
@@ -9964,12 +10246,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 70779,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 17659,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10013,6 +10297,7 @@
     "n_new": 113,
     "n_added": 7,
     "n_removed": 4,
+    "format_change": "",
     "sim_simple": 0.9206449573190009,
     "bt_score": -0.0034348961308888672
    },
@@ -10061,6 +10346,7 @@
     "n_new": 57,
     "n_added": 21,
     "n_removed": 13,
+    "format_change": "",
     "sim_simple": 0.6141356255969436,
     "bt_score": -0.006615316931826435
    }
@@ -10089,12 +10375,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 590,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 17678,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10160,6 +10448,7 @@
     "n_new": 47,
     "n_added": 15,
     "n_removed": 15,
+    "format_change": "",
     "sim_simple": 0.4140401146131805,
     "bt_score": -0.0051198177621520555
    }
@@ -10188,12 +10477,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 590,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 17831,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10259,6 +10550,7 @@
     "n_new": 44,
     "n_added": 19,
     "n_removed": 27,
+    "format_change": "",
     "sim_simple": 0.36150907354345746,
     "bt_score": -0.0026531912136470645
    }
@@ -10287,12 +10579,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 626,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 17962,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10358,6 +10652,7 @@
     "n_new": 45,
     "n_added": 22,
     "n_removed": 23,
+    "format_change": "",
     "sim_simple": 0.40950334288443174,
     "bt_score": -0.006245598068370238
    }
@@ -10389,12 +10684,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 67873,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 15577,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10437,6 +10734,7 @@
     "n_new": 107,
     "n_added": 2,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9355042680999052,
     "bt_score": -0.0027677967437399467
    },
@@ -10487,6 +10785,7 @@
     "n_new": 51,
     "n_added": 22,
     "n_removed": 28,
+    "format_change": "",
     "sim_simple": 0.43361986628462273,
     "bt_score": 0.0011632211685344736
    }
@@ -10515,12 +10814,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 4435,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 15405,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10586,6 +10887,7 @@
     "n_new": 43,
     "n_added": 17,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.39756446991404004,
     "bt_score": -0.00010017205627215267
    }
@@ -10612,12 +10914,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 4635,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 16967,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10683,6 +10987,7 @@
     "n_new": 41,
     "n_added": 16,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.43696275071633234,
     "bt_score": -0.005315829194865118
    }
@@ -10709,12 +11014,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 936,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 17539,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10780,6 +11087,7 @@
     "n_new": 43,
     "n_added": 19,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.4068767908309455,
     "bt_score": -0.003273811343028385
    }
@@ -10811,12 +11119,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68758,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 15426,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10864,6 +11174,7 @@
     "n_new": 110,
     "n_added": 9,
     "n_removed": 6,
+    "format_change": "",
     "sim_simple": 0.9378227421224575,
     "bt_score": -0.0029600469542564066
    },
@@ -10914,6 +11225,7 @@
     "n_new": 48,
     "n_added": 18,
     "n_removed": 21,
+    "format_change": "",
     "sim_simple": 0.4271728748806113,
     "bt_score": 0.005088079548910222
    }
@@ -10940,12 +11252,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 9109,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 16027,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -10987,6 +11301,7 @@
     "n_new": 12,
     "n_added": 7,
     "n_removed": 2,
+    "format_change": "",
     "sim_simple": 0.6190325640214985,
     "bt_score": -0.055302286734877235
    },
@@ -11032,6 +11347,7 @@
     "n_new": 42,
     "n_added": 11,
     "n_removed": 14,
+    "format_change": "",
     "sim_simple": 0.5556351480420249,
     "bt_score": -0.0038831233973570696
    }
@@ -11058,12 +11374,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 12253,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 21089,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11114,6 +11432,7 @@
     "n_new": 13,
     "n_added": 12,
     "n_removed": 6,
+    "format_change": "",
     "sim_simple": 0.3532511328907155,
     "bt_score": 0.019838968671279017
    },
@@ -11157,6 +11476,7 @@
     "n_new": 44,
     "n_added": 11,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.498567335243553,
     "bt_score": -0.0023133414153149283
    }
@@ -11183,12 +11503,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 1000,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 19881,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11252,6 +11574,7 @@
     "n_new": 43,
     "n_added": 13,
     "n_removed": 17,
+    "format_change": "",
     "sim_simple": 0.5064469914040115,
     "bt_score": 0.005511734137006893
    }
@@ -11284,12 +11607,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68043,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 18097,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11352,6 +11677,7 @@
     "n_new": 101,
     "n_added": 20,
     "n_removed": 29,
+    "format_change": "",
     "sim_simple": 0.8084097375908947,
     "bt_score": -0.00035026132906938734
    },
@@ -11396,6 +11722,7 @@
     "n_new": 50,
     "n_added": 12,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.4768385864374403,
     "bt_score": -0.0008355081686055033
    }
@@ -11422,12 +11749,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 43048,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 78995,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11490,6 +11819,7 @@
     "n_new": 68,
     "n_added": 35,
     "n_removed": 30,
+    "format_change": "",
     "sim_simple": 0.7256823690589104,
     "bt_score": -0.001695021792504239
    },
@@ -11540,6 +11870,7 @@
     "n_new": 170,
     "n_added": 77,
     "n_removed": 110,
+    "format_change": "",
     "sim_simple": 0.3703438395415473,
     "bt_score": 0.003990138076224564
    }
@@ -11566,12 +11897,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 43547,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 76739,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11634,6 +11967,7 @@
     "n_new": 68,
     "n_added": 32,
     "n_removed": 27,
+    "format_change": "",
     "sim_simple": 0.7328485614922542,
     "bt_score": -0.0015846175373497246
    },
@@ -11684,6 +12018,7 @@
     "n_new": 168,
     "n_added": 87,
     "n_removed": 115,
+    "format_change": "",
     "sim_simple": 0.3156638013371537,
     "bt_score": 0.004530054232239546
    }
@@ -11711,12 +12046,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 42721,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 75336,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11776,6 +12113,7 @@
     "n_new": 68,
     "n_added": 18,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.9268626831067551,
     "bt_score": -0.00519740553090209
    },
@@ -11826,6 +12164,7 @@
     "n_new": 153,
     "n_added": 62,
     "n_removed": 81,
+    "format_change": "",
     "sim_simple": 0.3760744985673353,
     "bt_score": 0.0011474801145186387
    }
@@ -11852,12 +12191,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 42624,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 52748,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -11907,6 +12248,7 @@
     "n_new": 68,
     "n_added": 9,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9371904310253979,
     "bt_score": -0.00549873410453549
    },
@@ -11957,6 +12299,7 @@
     "n_new": 110,
     "n_added": 67,
     "n_removed": 74,
+    "format_change": "",
     "sim_simple": 0.3321394460362942,
     "bt_score": 0.006231457320473612
    }
@@ -11984,12 +12327,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 44279,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 67404,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12041,6 +12386,7 @@
     "n_new": 69,
     "n_added": 10,
     "n_removed": 9,
+    "format_change": "",
     "sim_simple": 0.9255980609126356,
     "bt_score": -0.0038275511325995253
    },
@@ -12091,6 +12437,7 @@
     "n_new": 152,
     "n_added": 91,
     "n_removed": 124,
+    "format_change": "",
     "sim_simple": 0.2915472779369627,
     "bt_score": 0.012040732192629505
    }
@@ -12118,12 +12465,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 44726,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 68272,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12174,6 +12523,7 @@
     "n_new": 70,
     "n_added": 10,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9162187796395826,
     "bt_score": -0.003235789271391197
    },
@@ -12224,6 +12574,7 @@
     "n_new": 158,
     "n_added": 95,
     "n_removed": 120,
+    "format_change": "",
     "sim_simple": 0.3579274116523401,
     "bt_score": 0.007623184154560304
    }
@@ -12251,12 +12602,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 45654,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 77031,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12307,6 +12660,7 @@
     "n_new": 70,
     "n_added": 10,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9382442828538308,
     "bt_score": -0.0033546416369812787
    },
@@ -12357,6 +12711,7 @@
     "n_new": 156,
     "n_added": 83,
     "n_removed": 81,
+    "format_change": "",
     "sim_simple": 0.4481852913085005,
     "bt_score": 0.004220669003526993
    }
@@ -12384,12 +12739,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 45732,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 50423,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12445,6 +12802,7 @@
     "n_new": 71,
     "n_added": 13,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.9342396459057857,
     "bt_score": -0.0032179930086669584
    },
@@ -12495,6 +12853,7 @@
     "n_new": 103,
     "n_added": 54,
     "n_removed": 62,
+    "format_change": "",
     "sim_simple": 0.5408309455587392,
     "bt_score": -0.002489934146763812
    }
@@ -12522,12 +12881,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 47140,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 63295,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12587,6 +12948,7 @@
     "n_new": 73,
     "n_added": 16,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.9351881125513752,
     "bt_score": -0.0020210919432076964
    },
@@ -12637,6 +12999,7 @@
     "n_new": 146,
     "n_added": 75,
     "n_removed": 96,
+    "format_change": "",
     "sim_simple": 0.4653772683858644,
     "bt_score": 0.0032356428995751526
    }
@@ -12664,12 +13027,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 47178,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 60984,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12724,6 +13089,7 @@
     "n_new": 72,
     "n_added": 12,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.9384550532195173,
     "bt_score": -0.0020075285089008518
    },
@@ -12774,6 +13140,7 @@
     "n_new": 153,
     "n_added": 88,
     "n_removed": 106,
+    "format_change": "",
     "sim_simple": 0.46513849092645654,
     "bt_score": 0.0030689368461792738
    }
@@ -12801,12 +13168,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 48054,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 71601,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12860,6 +13229,7 @@
     "n_new": 71,
     "n_added": 11,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.9416166087048161,
     "bt_score": -0.0016226061180712303
    },
@@ -12910,6 +13280,7 @@
     "n_new": 153,
     "n_added": 54,
     "n_removed": 63,
+    "format_change": "",
     "sim_simple": 0.4961795606494747,
     "bt_score": -0.002907514963963468
    }
@@ -12936,12 +13307,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 49890,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 45912,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -12999,6 +13372,7 @@
     "n_new": 76,
     "n_added": 15,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.9159026240910528,
     "bt_score": -8.784913640952959e-05
    },
@@ -13049,6 +13423,7 @@
     "n_new": 113,
     "n_added": 58,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.5250716332378224,
     "bt_score": -0.0006538744879680744
    }
@@ -13076,12 +13451,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 51438,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59923,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13140,6 +13517,7 @@
     "n_new": 77,
     "n_added": 15,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.921382653598904,
     "bt_score": -0.00013028983230663985
    },
@@ -13190,6 +13568,7 @@
     "n_new": 160,
     "n_added": 93,
     "n_removed": 94,
+    "format_change": "",
     "sim_simple": 0.3689111747851003,
     "bt_score": 0.009033765178513389
    }
@@ -13217,12 +13596,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 52166,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 58863,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13276,6 +13657,7 @@
     "n_new": 75,
     "n_added": 12,
     "n_removed": 9,
+    "format_change": "",
     "sim_simple": 0.913794920434187,
     "bt_score": 0.00034021160881710934
    },
@@ -13326,6 +13708,7 @@
     "n_new": 148,
     "n_added": 81,
     "n_removed": 100,
+    "format_change": "",
     "sim_simple": 0.35315186246418345,
     "bt_score": 0.013223801530224042
    }
@@ -13360,12 +13743,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 58066,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 66809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13424,6 +13809,7 @@
     "n_new": 81,
     "n_added": 21,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.8267467594056276,
     "bt_score": 0.004044708480422463
    },
@@ -13474,6 +13860,7 @@
     "n_new": 158,
     "n_added": 67,
     "n_removed": 71,
+    "format_change": "",
     "sim_simple": 0.3330945558739255,
     "bt_score": 0.004560108844982719
    }
@@ -13501,12 +13888,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 57918,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 43964,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13569,6 +13958,7 @@
     "n_new": 79,
     "n_added": 18,
     "n_removed": 15,
+    "format_change": "",
     "sim_simple": 0.8465591737801664,
     "bt_score": 0.0021532794903368173
    },
@@ -13619,6 +14009,7 @@
     "n_new": 99,
     "n_added": 38,
     "n_removed": 60,
+    "format_change": "",
     "sim_simple": 0.5250716332378224,
     "bt_score": 0.00022930079746017427
    }
@@ -13646,12 +14037,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 58062,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 53891,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13713,6 +14106,7 @@
     "n_new": 78,
     "n_added": 15,
     "n_removed": 14,
+    "format_change": "",
     "sim_simple": 0.858256929075772,
     "bt_score": 0.0014454897924023316
    },
@@ -13763,6 +14157,7 @@
     "n_new": 133,
     "n_added": 49,
     "n_removed": 95,
+    "format_change": "",
     "sim_simple": 0.5623209169054442,
     "bt_score": 0.0012275274987331494
    }
@@ -13790,12 +14185,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 58290,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 54780,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13851,6 +14248,7 @@
     "n_new": 78,
     "n_added": 13,
     "n_removed": 10,
+    "format_change": "",
     "sim_simple": 0.8662662029718622,
     "bt_score": 0.0009326141019873392
    },
@@ -13901,6 +14299,7 @@
     "n_new": 136,
     "n_added": 48,
     "n_removed": 76,
+    "format_change": "",
     "sim_simple": 0.6081661891117479,
     "bt_score": -0.0043494309469411276
    }
@@ -13928,12 +14327,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 59698,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 63647,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -13974,6 +14375,7 @@
     "n_new": 79,
     "n_added": 3,
     "n_removed": 5,
+    "format_change": "",
     "sim_simple": 0.7420170723996206,
     "bt_score": -0.0006908909040939989
    },
@@ -14024,6 +14426,7 @@
     "n_new": 151,
     "n_added": 35,
     "n_removed": 52,
+    "format_change": "",
     "sim_simple": 0.6072110792741164,
     "bt_score": -0.00415692452728041
    }
@@ -14050,12 +14453,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 59801,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 41110,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14094,6 +14499,7 @@
     "n_new": 79,
     "n_added": 3,
     "n_removed": 3,
+    "format_change": "",
     "sim_simple": 0.7424386131309937,
     "bt_score": -0.0008010388698702622
    },
@@ -14144,6 +14550,7 @@
     "n_new": 98,
     "n_added": 24,
     "n_removed": 32,
+    "format_change": "",
     "sim_simple": 0.7191977077363897,
     "bt_score": -0.007328073728256583
    }
@@ -14170,12 +14577,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 60416,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 51164,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14214,6 +14623,7 @@
     "n_new": 80,
     "n_added": 4,
     "n_removed": 2,
+    "format_change": "",
     "sim_simple": 0.7452840130677626,
     "bt_score": -0.0007811584615673253
    },
@@ -14264,6 +14674,7 @@
     "n_new": 137,
     "n_added": 42,
     "n_removed": 59,
+    "format_change": "",
     "sim_simple": 0.6867239732569245,
     "bt_score": -0.0063369139283181945
    }
@@ -14290,12 +14701,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 64384,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59058,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14344,6 +14757,7 @@
     "n_new": 90,
     "n_added": 14,
     "n_removed": 2,
+    "format_change": "",
     "sim_simple": 0.7285277689956793,
     "bt_score": -0.000810060697955757
    },
@@ -14394,6 +14808,7 @@
     "n_new": 160,
     "n_added": 53,
     "n_removed": 58,
+    "format_change": "",
     "sim_simple": 0.5396370582617,
     "bt_score": -0.002407278252788544
    }
@@ -14429,12 +14844,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 64168,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 66411,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14480,6 +14897,7 @@
     "n_new": 90,
     "n_added": 12,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.9436189271788387,
     "bt_score": -0.0012510897577334788
    },
@@ -14530,6 +14948,7 @@
     "n_new": 168,
     "n_added": 50,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.545367717287488,
     "bt_score": 0.001067736545986903
    }
@@ -14570,12 +14989,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 64462,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 48822,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14621,6 +15042,7 @@
     "n_new": 90,
     "n_added": 12,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.9423543049847192,
     "bt_score": -0.0012034349619407638
    },
@@ -14671,6 +15093,7 @@
     "n_new": 121,
     "n_added": 49,
     "n_removed": 36,
+    "format_change": "",
     "sim_simple": 0.6045845272206303,
     "bt_score": -0.0025502388291580025
    }
@@ -14711,12 +15134,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 65853,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 58629,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14765,6 +15190,7 @@
     "n_new": 94,
     "n_added": 15,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.8278006112340605,
     "bt_score": -0.0015656867462578473
    },
@@ -14815,6 +15241,7 @@
     "n_new": 158,
     "n_added": 68,
     "n_removed": 70,
+    "format_change": "",
     "sim_simple": 0.526981852913085,
     "bt_score": 0.0024338720540856076
    }
@@ -14855,12 +15282,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68435,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 63850,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -14900,6 +15329,7 @@
     "n_new": 95,
     "n_added": 6,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.8452945515860469,
     "bt_score": -0.0027429152926621084
    },
@@ -14950,6 +15380,7 @@
     "n_new": 165,
     "n_added": 53,
     "n_removed": 71,
+    "format_change": "",
     "sim_simple": 0.6119866284622731,
     "bt_score": -0.0025909814803001027
    }
@@ -14991,12 +15422,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68803,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 56424,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15036,6 +15469,7 @@
     "n_new": 95,
     "n_added": 6,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.8402360628095689,
     "bt_score": -0.0028415269353486306
    },
@@ -15086,6 +15520,7 @@
     "n_new": 138,
     "n_added": 31,
     "n_removed": 65,
+    "format_change": "",
     "sim_simple": 0.5451289398280802,
     "bt_score": 0.0023693527668370313
    }
@@ -15101,34 +15536,10 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021051992/msft-10q_20210930.htm",
   "status": "ok",
   "doc_chars": 195019,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 1 point, driven by improvements in Productivity and Business Processes and Intelligent Cloud.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 4 points, driven by improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points, driven by improvement across all cloud services.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points, driven by gross margin percentage improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": true
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 4
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -15137,12 +15548,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 69200,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 51910,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15182,6 +15595,7 @@
     "n_new": 95,
     "n_added": 6,
     "n_removed": 1,
+    "format_change": "",
     "sim_simple": 0.8383391295183897,
     "bt_score": -0.0029646473156150436
    },
@@ -15232,6 +15646,7 @@
     "n_new": 136,
     "n_added": 39,
     "n_removed": 33,
+    "format_change": "",
     "sim_simple": 0.7110792741165234,
     "bt_score": -0.00513862864867955
    }
@@ -15247,52 +15662,10 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022002324/msft-10q_20211231.htm",
   "status": "ok",
   "doc_chars": 208679,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 2 points driven by improvements in More Personal Computing and Productivity and Business Processes.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 3 points driven by improvement across our cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvements across each of our segments.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 3 points driven by improvement across our cloud services offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement across all cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly driven by improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 7
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -15301,12 +15674,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 69596,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 60519,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15348,6 +15723,7 @@
     "n_new": 95,
     "n_added": 5,
     "n_removed": 4,
+    "format_change": "",
     "sim_simple": 0.9481504900411002,
     "bt_score": -0.0031923441590505927
    },
@@ -15398,6 +15774,7 @@
     "n_new": 168,
     "n_added": 57,
     "n_removed": 69,
+    "format_change": "",
     "sim_simple": 0.6669054441260744,
     "bt_score": -0.0018494745833064225
    }
@@ -15413,40 +15790,10 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022015675/msft-10q_20220331.htm",
   "status": "ok",
   "doc_chars": 215389,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 1 point driven by improvements in Productivity and Business Processes and Intelligent Cloud.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 3 points driven by improvement across our cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvements across each of our segments.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement across all cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 5
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -15455,12 +15802,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 70294,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 63582,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15499,6 +15848,7 @@
     "n_new": 95,
     "n_added": 3,
     "n_removed": 3,
+    "format_change": "",
     "sim_simple": 0.9696490673411318,
     "bt_score": -0.003654352105223144
    },
@@ -15549,6 +15899,7 @@
     "n_new": 172,
     "n_added": 45,
     "n_removed": 62,
+    "format_change": "",
     "sim_simple": 0.7079751671442216,
     "bt_score": -0.002631483753916421
    }
@@ -15569,25 +15920,7 @@
     "category": "estimate_change",
     "boilerplate": false,
     "sentence": "Excluding the impact of the fiscal year 2021 change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 1 point driven by improvement in Productivity and Business Processes.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 3 points driven by improvement across our cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement across all cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage was relatively unchanged driven by improvement in Azure and other cloud services, offset in part by sales mix shift to Azure and other cloud services.",
-    "new": false
+    "new": true
    },
    {
     "category": "estimate_change",
@@ -15597,7 +15930,7 @@
    }
   ],
   "boilerplate_counts": {
-   "estimate_change": 1,
+   "estimate_change": 4,
    "conforming_reclassification": 1,
    "segment_change": 1
   },
@@ -15608,12 +15941,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 70385,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 55660,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15654,6 +15989,7 @@
     "n_new": 95,
     "n_added": 4,
     "n_removed": 4,
+    "format_change": "",
     "sim_simple": 0.9516282010749288,
     "bt_score": -0.003422390484254684
    },
@@ -15704,6 +16040,7 @@
     "n_new": 142,
     "n_added": 39,
     "n_removed": 39,
+    "format_change": "",
     "sim_simple": 0.6277459407831901,
     "bt_score": -0.0057552701880340985
    }
@@ -15731,65 +16068,11 @@
     "boilerplate": false,
     "sentence": "Based on the carrying amount of server and network equipment included in property and equipment, net as of June 30, 2022, the effect of this change in estimate for the three months ended September 30, 2022, was an increase in operating income of $1.1 billion and net income of $859 million, or $0.12 and $0.11 per basic and diluted share, respectively.",
     "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $1.8 billion or 13% driven by growth in Microsoft Cloud and Gaming, offset in part by a reduction in depreciation expense due to the change in accounting estimate for the useful lives of our server and network equipment.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $3.0 billion or 9% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by reductions in More Personal Computing and Intelligent Cloud.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased 1 point driven by sales mix shift to Azure and other cloud services and lower margins in Azure and other cloud services, primarily due to higher energy costs.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income increased $1.3 billion or 6% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $1.3 billion or 11% driven by growth in Office 365 Commercial and LinkedIn, as well as the change in accounting estimate.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased slightly driven by sales mix shift to cloud offerings.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $2.4 billion or 20% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by sales mix shift to Azure and other cloud services and lower margins in Azure and other cloud services, primarily due to higher energy costs.",
-    "new": true
    }
   ],
   "boilerplate_counts": {
    "segment_change": 1,
-   "estimate_change": 1
+   "estimate_change": 10
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -15798,12 +16081,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 71170,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 52450,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -15843,6 +16128,7 @@
     "n_new": 96,
     "n_added": 4,
     "n_removed": 3,
+    "format_change": "",
     "sim_simple": 0.9464643271156076,
     "bt_score": -0.0036323766905273606
    },
@@ -15893,6 +16179,7 @@
     "n_new": 130,
     "n_added": 32,
     "n_removed": 44,
+    "format_change": "",
     "sim_simple": 0.6893505253104107,
     "bt_score": -0.007485147651310958
    }
@@ -15920,83 +16207,11 @@
     "boilerplate": false,
     "sentence": "Based on the carrying amount of server and network equipment included in property and equipment, net as of June 30, 2022, the effect of this change in estimate for the three months ended December 31, 2022 was an increase in operating income of $945 million and net income of $768 million, or $0.10 per both basic and diluted share.",
     "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $528 million or 3% driven by growth in Microsoft Cloud, offset in part by a reduction in depreciation expense due to the change in accounting estimate for the useful lives of our server and network equipment.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $491 million or 1% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 2 points driven by reductions in More Personal Computing and Intelligent Cloud, offset in part by sales mix shift.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased 1 point driven by sales mix shift to Azure and other cloud services and higher energy costs.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income decreased $1.8 billion or 8% driven by a decline in More Personal Computing, offset in part by the change in accounting estimate.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $2.3 billion or 8% driven by growth in Microsoft Cloud, offset in part by the change in accounting estimate.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $3.5 billion or 5% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income decreased $568 million or 1% driven by a decline in More Personal Computing, offset in part by the change in accounting estimate and growth in Productivity and Business Processes and Intelligent Cloud.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased slightly driven by sales mix shift to cloud offerings.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $2.2 billion or 17% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by sales mix shift to Azure and other cloud services and higher energy costs.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $4.5 billion or 18% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": false
    }
   ],
   "boilerplate_counts": {
    "segment_change": 1,
-   "estimate_change": 1
+   "estimate_change": 13
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -16005,12 +16220,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 72042,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 66707,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -16055,6 +16272,7 @@
     "n_new": 99,
     "n_added": 8,
     "n_removed": 4,
+    "format_change": "",
     "sim_simple": 0.9434081568131522,
     "bt_score": -0.003944088999700331
    },
@@ -16105,6 +16323,7 @@
     "n_new": 174,
     "n_added": 63,
     "n_removed": 76,
+    "format_change": "",
     "sim_simple": 0.5833333333333334,
     "bt_score": 8.614234535104723e-05
    }
@@ -16132,113 +16351,11 @@
     "boilerplate": false,
     "sentence": "Based on the carrying amount of server and network equipment included in property and equipment, net as of June 30, 2022, the effect of this change in estimate for the three months ended March 31, 2023 was an increase in operating income of $885 million and net income of $720 million, or $0.10 per both basic and diluted share.",
     "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $513 million or 3% driven by growth in Microsoft Cloud, offset in part by a reduction in depreciation expense due to the change in accounting estimate for the useful lives of our server and network equipment.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $3.0 billion or 9% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased slightly driven by reductions in Intelligent Cloud, offset in part by sales mix shift.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased slightly driven by reductions in Azure and other cloud services.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income increased $2.0 billion or 10% driven by growth in Productivity and Business Processes and Intelligent Cloud and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $2.8 billion or 6% driven by growth in Microsoft Cloud, offset in part by the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $6.5 billion or 6% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 2 points driven by reductions in More Personal Computing and Intelligent Cloud, offset in part by sales mix shift.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased 1 point driven by sales mix shift to Azure and other cloud services and higher energy costs.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income increased $1.4 billion or 2% driven by growth in Productivity and Business Processes and Intelligent Cloud and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly driven by improvements in Office 365 Commercial, offset in part by sales mix shift to cloud offerings.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "\u2022Gross margin increased $2.0 billion or 15% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by sales mix shift to Azure and other cloud services and reductions in Azure and other cloud services.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "\u2022Gross margin increased $4.0 billion or 11% driven by growth in Office 365 Commercial and LinkedIn, as well as the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage was relatively unchanged driven by sales mix shift to cloud offerings, offset in part by improvements in Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "\u2022Gross margin increased $6.6 billion or 17% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by sales mix shift to Azure and other cloud services and higher energy costs.",
-    "new": false
    }
   ],
   "boilerplate_counts": {
    "segment_change": 1,
-   "estimate_change": 1
+   "estimate_change": 18
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -16247,12 +16364,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 72051,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 65078,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -16299,6 +16418,7 @@
     "n_new": 99,
     "n_added": 9,
     "n_removed": 5,
+    "format_change": "",
     "sim_simple": 0.9475181789440406,
     "bt_score": -0.004140280912905121
    },
@@ -16349,6 +16469,7 @@
     "n_new": 173,
     "n_added": 48,
     "n_removed": 75,
+    "format_change": "",
     "sim_simple": 0.5773638968481376,
     "bt_score": -0.0027993312368730667
    }
@@ -16376,64 +16497,10 @@
     "boilerplate": false,
     "sentence": "Based on the carrying amount of server and network equipment included in property and equipment, net as of June 30, 2022, the effect of this change in estimate for fiscal year 2023 was an increase in operating income of $3.7 billion and net income of $3.0 billion, or $0.40 per both basic and diluted share.",
     "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Cost of revenue increased $3.2 billion or 5% driven by growth in Microsoft Cloud, offset in part by the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Gross margin increased $10.4 billion or 8% driven by growth in Intelligent Cloud and Productivity and Business Processes and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 1 point driven by declines in Intelligent Cloud and More Personal Computing, offset in part by sales mix shift between our segments.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage decreased slightly driven by a decline in Azure and other cloud services and sales mix shift to Azure and other cloud services, offset in part by improvement in Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Operating income increased $5.1 billion or 6% driven by growth in Productivity and Business Processes and Intelligent Cloud and the change in accounting estimate, offset in part by a decline in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "\u2022Gross margin increased $5.8 billion or 12% driven by growth in Office 365 Commercial and LinkedIn, as well as the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly driven by improvement in Office 365 Commercial, offset in part by sales mix shift to cloud offerings.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "\u2022Gross margin increased $8.9 billion or 17% driven by growth in Azure and other cloud services and the change in accounting estimate.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage decreased 3 points driven by sales mix shift to Azure and other cloud services and a decline in Azure and other cloud services.",
-    "new": false
    }
   ],
   "boilerplate_counts": {
-   "estimate_change": 1,
+   "estimate_change": 10,
    "conforming_reclassification": 1,
    "segment_change": 1
   },
@@ -16444,12 +16511,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68436,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 56068,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -16509,6 +16578,7 @@
     "n_new": 85,
     "n_added": 12,
     "n_removed": 22,
+    "format_change": "",
     "sim_simple": 0.8749077879650121,
     "bt_score": -0.0016032422710355043
    },
@@ -16559,6 +16629,7 @@
     "n_new": 134,
     "n_added": 34,
     "n_removed": 44,
+    "format_change": "",
     "sim_simple": 0.6423113658070678,
     "bt_score": -0.005904780359949438
    }
@@ -16574,35 +16645,11 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023054855/msft-20230930.htm",
   "status": "ok",
   "doc_chars": 184652,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the prior year change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 3 points driven by improvements across each of our segments.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 2 points driven by improvement in Azure and other cloud services and Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Office 365 Commercial.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement in Azure and other cloud services.",
-    "new": false
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
    "conforming_reclassification": 1,
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 4
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -16611,12 +16658,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68948,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 44828,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -16675,6 +16724,7 @@
     "n_new": 85,
     "n_added": 11,
     "n_removed": 22,
+    "format_change": "",
     "sim_simple": 0.8772262619875645,
     "bt_score": -0.0017830793706565878
    },
@@ -16725,6 +16775,7 @@
     "n_new": 115,
     "n_added": 28,
     "n_removed": 50,
+    "format_change": "",
     "sim_simple": 0.6621298949379179,
     "bt_score": -0.004659631338264875
    }
@@ -16740,47 +16791,11 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024008814/msft-20231231.htm",
   "status": "ok",
   "doc_chars": 212132,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the prior year change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 2 points driven by improvement in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 1 point driven by improvements in Azure and Office 365 Commercial, offset in part by the impact of scaling our AI infrastructure.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 2 points driven by improvements in Azure and Office 365 Commercial, offset in part by the impact of scaling our AI infrastructure.",
-    "new": true
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Azure, offset in part by the impact of scaling our AI infrastructure.",
-    "new": true
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
    "conforming_reclassification": 1,
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 6
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -16789,12 +16804,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 71046,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 59643,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -16855,6 +16872,7 @@
     "n_new": 87,
     "n_added": 13,
     "n_removed": 25,
+    "format_change": "",
     "sim_simple": 0.8613130993782273,
     "bt_score": -0.002275289433775392
    },
@@ -16905,6 +16923,7 @@
     "n_new": 162,
     "n_added": 58,
     "n_removed": 87,
+    "format_change": "",
     "sim_simple": 0.5742597898758358,
     "bt_score": 0.00529817092922817
    }
@@ -16920,53 +16939,11 @@
   "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/msft-20240331.htm",
   "status": "ok",
   "doc_chars": 212120,
-  "findings": [
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the prior year change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 1 point driven by improvement in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased slightly driven by improvements in Azure and Office 365 Commercial, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 2 points driven by improvement in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased 1 point driven by improvements in Azure and Office 365 Commercial, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly driven by improvement in Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly primarily driven by improvement in Azure, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased 1 point driven by improvement in Azure, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
-   }
-  ],
+  "findings": [],
   "boilerplate_counts": {
    "conforming_reclassification": 1,
-   "segment_change": 1
+   "segment_change": 1,
+   "estimate_change": 7
   },
   "geo_basis": [],
   "geo_basis_prior": null,
@@ -16975,12 +16952,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 72465,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 58072,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17042,6 +17021,7 @@
     "n_new": 86,
     "n_added": 14,
     "n_removed": 27,
+    "format_change": "",
     "sim_simple": 0.8497207292654653,
     "bt_score": -0.00254012419700588
    },
@@ -17092,6 +17072,7 @@
     "n_new": 153,
     "n_added": 55,
     "n_removed": 88,
+    "format_change": "",
     "sim_simple": 0.565425023877746,
     "bt_score": 0.005121615832605108
    }
@@ -17113,34 +17094,10 @@
     "boilerplate": false,
     "sentence": "This change in accounting estimate was effective beginning fiscal year 2023.",
     "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate for the useful lives of our server and network equipment, gross margin percentage increased 2 points driven by improvement in More Personal Computing.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, Microsoft Cloud gross margin percentage increased slightly driven by improvements in Azure and Office 365 Commercial, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly driven by improvement in Office 365 Commercial.",
-    "new": false
-   },
-   {
-    "category": "estimate_change",
-    "boilerplate": false,
-    "sentence": "Excluding the impact of the change in accounting estimate, gross margin percentage increased slightly primarily driven by improvement in Azure, inclusive of scaling our AI infrastructure, offset in part by sales mix shift to Azure.",
-    "new": false
    }
   ],
   "boilerplate_counts": {
-   "estimate_change": 1,
+   "estimate_change": 5,
    "conforming_reclassification": 1,
    "segment_change": 1
   },
@@ -17151,12 +17108,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 73635,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 52052,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17219,6 +17178,7 @@
     "n_new": 86,
     "n_added": 17,
     "n_removed": 16,
+    "format_change": "",
     "sim_simple": 0.8567815365159658,
     "bt_score": -0.0015781637309475668
    },
@@ -17269,6 +17229,7 @@
     "n_new": 126,
     "n_added": 35,
     "n_removed": 43,
+    "format_change": "",
     "sim_simple": 0.6965138490926457,
     "bt_score": -0.00440453703797849
    }
@@ -17302,12 +17263,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 73783,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 45776,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17370,6 +17333,7 @@
     "n_new": 86,
     "n_added": 16,
     "n_removed": 15,
+    "format_change": "",
     "sim_simple": 0.8593107809042048,
     "bt_score": -0.001665542119224402
    },
@@ -17420,6 +17384,7 @@
     "n_new": 112,
     "n_added": 39,
     "n_removed": 47,
+    "format_change": "",
     "sim_simple": 0.7349570200573067,
     "bt_score": -0.0051482495201175225
    }
@@ -17453,12 +17418,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 73958,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 52691,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17521,6 +17488,7 @@
     "n_new": 87,
     "n_added": 15,
     "n_removed": 15,
+    "format_change": "",
     "sim_simple": 0.8768047212561914,
     "bt_score": -0.0019148777170355982
    },
@@ -17571,6 +17539,7 @@
     "n_new": 144,
     "n_added": 54,
     "n_removed": 86,
+    "format_change": "",
     "sim_simple": 0.6122254059216811,
     "bt_score": 0.0005698869585081118
    }
@@ -17604,12 +17573,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 74393,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 53147,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17667,6 +17638,7 @@
     "n_new": 87,
     "n_added": 13,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.8858678469807145,
     "bt_score": -0.0023107241787435288
    },
@@ -17717,6 +17689,7 @@
     "n_new": 145,
     "n_added": 51,
     "n_removed": 76,
+    "format_change": "",
     "sim_simple": 0.6260744985673352,
     "bt_score": -0.0021278656751314504
    }
@@ -17750,12 +17723,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 68783,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 48133,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17809,6 +17784,7 @@
     "n_new": 85,
     "n_added": 10,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.8628938771208768,
     "bt_score": -0.0009596228274500315
    },
@@ -17859,6 +17835,7 @@
     "n_new": 120,
     "n_added": 36,
     "n_removed": 42,
+    "format_change": "",
     "sim_simple": 0.6712034383954155,
     "bt_score": -0.004956803192625521
    }
@@ -17885,12 +17862,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 69263,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 46744,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -17944,6 +17923,7 @@
     "n_new": 85,
     "n_added": 10,
     "n_removed": 11,
+    "format_change": "",
     "sim_simple": 0.8616292549267573,
     "bt_score": -0.0012224091177830297
    },
@@ -17994,6 +17974,7 @@
     "n_new": 114,
     "n_added": 32,
     "n_removed": 35,
+    "format_change": "",
     "sim_simple": 0.6814708691499523,
     "bt_score": -0.002840755940892151
    }
@@ -18025,12 +18006,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 59798,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 341584,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18093,6 +18076,7 @@
     "n_new": 98,
     "n_added": 40,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.8206344188007166,
     "bt_score": 0.0007566169291930549
    },
@@ -18143,6 +18127,7 @@
     "n_new": 670,
     "n_added": 278,
     "n_removed": 419,
+    "format_change": "",
     "sim_simple": 0.28199617956064943,
     "bt_score": 0.0015583717125800603
    }
@@ -18175,12 +18160,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 243,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 811,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18231,12 +18218,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 243,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 812,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18287,12 +18276,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 243,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 812,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18343,12 +18334,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 67493,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 319799,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18411,6 +18404,7 @@
     "n_new": 102,
     "n_added": 48,
     "n_removed": 44,
+    "format_change": "",
     "sim_simple": 0.8273790705026872,
     "bt_score": -0.00246150567636509
    },
@@ -18461,6 +18455,7 @@
     "n_new": 644,
     "n_added": 232,
     "n_removed": 273,
+    "format_change": "",
     "sim_simple": 0.4665711556829036,
     "bt_score": 0.0009712457034928013
    }
@@ -18493,12 +18488,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 323775,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 812,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18549,12 +18546,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 356863,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18605,12 +18604,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 358240,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18661,12 +18662,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 80371,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 372965,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18729,6 +18732,7 @@
     "n_new": 114,
     "n_added": 58,
     "n_removed": 46,
+    "format_change": "",
     "sim_simple": 0.7975550637580355,
     "bt_score": -0.008086533051998728
    },
@@ -18779,6 +18783,7 @@
     "n_new": 824,
     "n_added": 431,
     "n_removed": 273,
+    "format_change": "",
     "sim_simple": 0.20487106017191975,
     "bt_score": 0.0016552043391503124
    }
@@ -18811,12 +18816,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 313165,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 781,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18879,6 +18886,7 @@
     "n_new": 699,
     "n_added": 143,
     "n_removed": 154,
+    "format_change": "",
     "sim_simple": 0.8482453367056592,
     "bt_score": 0.0009139085578945272
    },
@@ -18914,12 +18922,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 342786,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 782,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -18982,6 +18992,7 @@
     "n_new": 689,
     "n_added": 119,
     "n_removed": 166,
+    "format_change": "",
     "sim_simple": 0.8664769733375487,
     "bt_score": 0.0003728761460585206
    },
@@ -19017,12 +19028,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 343114,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 782,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19085,6 +19098,7 @@
     "n_new": 692,
     "n_added": 127,
     "n_removed": 177,
+    "format_change": "",
     "sim_simple": 0.8548846032247865,
     "bt_score": 0.0010370827014255513
    },
@@ -19120,12 +19134,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 98221,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 355368,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19188,6 +19204,7 @@
     "n_new": 376,
     "n_added": 366,
     "n_removed": 104,
+    "format_change": "",
     "sim_simple": 0.5406259879860891,
     "bt_score": 0.12478012362377047
    },
@@ -19238,6 +19255,7 @@
     "n_new": 890,
     "n_added": 368,
     "n_removed": 325,
+    "format_change": "",
     "sim_simple": 0.29966571155682903,
     "bt_score": -0.0013128279604438242
    }
@@ -19269,12 +19287,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 325916,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 836,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19337,6 +19357,7 @@
     "n_new": 742,
     "n_added": 165,
     "n_removed": 139,
+    "format_change": "",
     "sim_simple": 0.8465591737801664,
     "bt_score": -0.0020802259582061167
    },
@@ -19371,12 +19392,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 348921,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 836,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19439,6 +19462,7 @@
     "n_new": 726,
     "n_added": 173,
     "n_removed": 162,
+    "format_change": "",
     "sim_simple": 0.8383391295183897,
     "bt_score": -7.814667982641854e-05
    },
@@ -19473,12 +19497,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 353911,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 836,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19541,6 +19567,7 @@
     "n_new": 735,
     "n_added": 180,
     "n_removed": 163,
+    "format_change": "",
     "sim_simple": 0.8343344925703446,
     "bt_score": -0.0010159007514182194
    },
@@ -19589,12 +19616,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 118600,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 368118,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19657,6 +19686,7 @@
     "n_new": 424,
     "n_added": 152,
     "n_removed": 106,
+    "format_change": "",
     "sim_simple": 0.7569817683633681,
     "bt_score": -0.01566050822236835
    },
@@ -19707,6 +19737,7 @@
     "n_new": 944,
     "n_added": 337,
     "n_removed": 314,
+    "format_change": "",
     "sim_simple": 0.5219675262655206,
     "bt_score": -0.0015620334515393242
    }
@@ -19738,12 +19769,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 312384,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 836,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19806,6 +19839,7 @@
     "n_new": 706,
     "n_added": 121,
     "n_removed": 177,
+    "format_change": "",
     "sim_simple": 0.8396037517125092,
     "bt_score": 0.0039800845023932885
    },
@@ -19840,12 +19874,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 346303,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 837,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -19908,6 +19944,7 @@
     "n_new": 714,
     "n_added": 122,
     "n_removed": 163,
+    "format_change": "",
     "sim_simple": 0.8511961218252714,
     "bt_score": 0.0009963206896621557
    },
@@ -19942,12 +19979,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 353490,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 837,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20010,6 +20049,7 @@
     "n_new": 726,
     "n_added": 140,
     "n_removed": 181,
+    "format_change": "",
     "sim_simple": 0.8250605964801349,
     "bt_score": 0.0001570353054749507
    },
@@ -20051,12 +20091,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 116832,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 324156,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20119,6 +20161,7 @@
     "n_new": 434,
     "n_added": 99,
     "n_removed": 89,
+    "format_change": "",
     "sim_simple": 0.8286436926968068,
     "bt_score": -0.01739617086947158
    },
@@ -20169,6 +20212,7 @@
     "n_new": 844,
     "n_added": 305,
     "n_removed": 424,
+    "format_change": "",
     "sim_simple": 0.44197707736389685,
     "bt_score": 0.0008149552195426818
    }
@@ -20201,12 +20245,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 362047,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 877,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20269,6 +20315,7 @@
     "n_new": 839,
     "n_added": 321,
     "n_removed": 206,
+    "format_change": "",
     "sim_simple": 0.7296870060069554,
     "bt_score": -0.009136762498132667
    },
@@ -20304,12 +20351,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 400961,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 877,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20372,6 +20421,7 @@
     "n_new": 874,
     "n_added": 349,
     "n_removed": 219,
+    "format_change": "",
     "sim_simple": 0.7213615765623352,
     "bt_score": -0.002248700158832939
    },
@@ -20414,12 +20464,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 396046,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 897,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20482,6 +20534,7 @@
     "n_new": 922,
     "n_added": 358,
     "n_removed": 204,
+    "format_change": "",
     "sim_simple": 0.7334808725893139,
     "bt_score": 0.006774617873537059
    },
@@ -20524,12 +20577,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 130155,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 385121,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20592,6 +20647,7 @@
     "n_new": 498,
     "n_added": 145,
     "n_removed": 81,
+    "format_change": "",
     "sim_simple": 0.7935504268099906,
     "bt_score": -0.015771692024509537
    },
@@ -20642,6 +20698,7 @@
     "n_new": 1060,
     "n_added": 542,
     "n_removed": 345,
+    "format_change": "",
     "sim_simple": 0.4071155682903534,
     "bt_score": 0.00030699972586806235
    }
@@ -20681,12 +20738,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 307403,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 896,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20749,6 +20808,7 @@
     "n_new": 761,
     "n_added": 145,
     "n_removed": 251,
+    "format_change": "",
     "sim_simple": 0.7961850563810728,
     "bt_score": 0.002365964378295504
    },
@@ -20791,12 +20851,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 336278,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 897,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20859,6 +20921,7 @@
     "n_new": 789,
     "n_added": 140,
     "n_removed": 279,
+    "format_change": "",
     "sim_simple": 0.7931288860786173,
     "bt_score": 0.0005795367349513691
    },
@@ -20901,12 +20964,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 341277,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 897,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -20969,6 +21034,7 @@
     "n_new": 800,
     "n_added": 124,
     "n_removed": 302,
+    "format_change": "",
     "sim_simple": 0.7894404046791021,
     "bt_score": -0.00043504029214347373
    },
@@ -21004,12 +21070,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 127710,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 343950,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21072,6 +21140,7 @@
     "n_new": 518,
     "n_added": 117,
     "n_removed": 98,
+    "format_change": "",
     "sim_simple": 0.890715565391506,
     "bt_score": -0.01699181619052123
    },
@@ -21122,6 +21191,7 @@
     "n_new": 973,
     "n_added": 332,
     "n_removed": 447,
+    "format_change": "",
     "sim_simple": 0.48161413562559696,
     "bt_score": 0.0020471214580481817
    }
@@ -21153,12 +21223,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 815,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21208,12 +21280,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 816,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21263,12 +21337,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 816,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21318,12 +21394,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 123726,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 345456,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21386,6 +21464,7 @@
     "n_new": 511,
     "n_added": 83,
     "n_removed": 91,
+    "format_change": "",
     "sim_simple": 0.901886394772895,
     "bt_score": -0.017091238711912038
    },
@@ -21436,6 +21515,7 @@
     "n_new": 994,
     "n_added": 309,
     "n_removed": 306,
+    "format_change": "",
     "sim_simple": 0.6444603629417384,
     "bt_score": -0.0009660636911303644
    }
@@ -21467,12 +21547,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 2635,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 782,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21522,12 +21604,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 2690,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 764,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21577,12 +21661,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 2690,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 764,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21657,12 +21743,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 131800,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 371461,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21725,6 +21813,7 @@
     "n_new": 521,
     "n_added": 90,
     "n_removed": 83,
+    "format_change": "",
     "sim_simple": 0.8847086099694382,
     "bt_score": -0.016723630529174166
    },
@@ -21775,6 +21864,7 @@
     "n_new": 1091,
     "n_added": 385,
     "n_removed": 305,
+    "format_change": "",
     "sim_simple": 0.6267908309455588,
     "bt_score": -0.0008698279233767814
    }
@@ -21819,12 +21909,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 764,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -21917,12 +22009,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 781,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22009,12 +22103,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 402,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 781,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22131,12 +22227,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 135991,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 349333,
-    "method": "title_fallback"
+    "method": "title_fallback",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22199,6 +22297,7 @@
     "n_new": 538,
     "n_added": 83,
     "n_removed": 67,
+    "format_change": "",
     "sim_simple": 0.9071556539150596,
     "bt_score": 0.08087794848404675
    },
@@ -22249,6 +22348,7 @@
     "n_new": 997,
     "n_added": 300,
     "n_removed": 415,
+    "format_change": "",
     "sim_simple": 0.6337153772683858,
     "bt_score": -0.0012272699187699798
    }
@@ -22279,12 +22379,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 401,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22346,12 +22448,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 401,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22413,12 +22517,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 401,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "too_short",
     "chars": 809,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22471,12 +22577,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 56286,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 188920,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22529,6 +22637,7 @@
     "n_new": 90,
     "n_added": 17,
     "n_removed": 5,
+    "format_change": "",
     "sim_simple": 0.936874275476868,
     "bt_score": -0.00022428204154941117
    },
@@ -22579,6 +22688,7 @@
     "n_new": 330,
     "n_added": 71,
     "n_removed": 97,
+    "format_change": "",
     "sim_simple": 0.6160458452722063,
     "bt_score": -0.0008613016665086435
    }
@@ -22613,12 +22723,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 90693,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22684,6 +22796,7 @@
     "n_new": 174,
     "n_added": 82,
     "n_removed": 72,
+    "format_change": "",
     "sim_simple": 0.5324737344794651,
     "bt_score": -0.0016257438699700888
    }
@@ -22718,12 +22831,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 111577,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22789,6 +22904,7 @@
     "n_new": 210,
     "n_added": 85,
     "n_removed": 104,
+    "format_change": "",
     "sim_simple": 0.4754059216809933,
     "bt_score": 0.00043797233396286606
    }
@@ -22823,12 +22939,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 120214,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -22894,6 +23012,7 @@
     "n_new": 229,
     "n_added": 91,
     "n_removed": 112,
+    "format_change": "",
     "sim_simple": 0.4290830945558739,
     "bt_score": 0.0009563028369432127
    }
@@ -22940,12 +23059,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 62708,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 187389,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23006,6 +23127,7 @@
     "n_new": 94,
     "n_added": 17,
     "n_removed": 13,
+    "format_change": "",
     "sim_simple": 0.9154810833596797,
     "bt_score": -0.0009478574350080121
    },
@@ -23056,6 +23178,7 @@
     "n_new": 330,
     "n_added": 76,
     "n_removed": 93,
+    "format_change": "",
     "sim_simple": 0.6055396370582616,
     "bt_score": -0.0008175550311021306
    }
@@ -23090,12 +23213,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 90807,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23161,6 +23286,7 @@
     "n_new": 160,
     "n_added": 49,
     "n_removed": 68,
+    "format_change": "",
     "sim_simple": 0.5759312320916905,
     "bt_score": -0.004213983362996891
    }
@@ -23194,12 +23320,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 119081,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23265,6 +23393,7 @@
     "n_new": 217,
     "n_added": 72,
     "n_removed": 91,
+    "format_change": "",
     "sim_simple": 0.5518147086914995,
     "bt_score": -0.0017006775382086134
    }
@@ -23298,12 +23427,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 122732,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23369,6 +23500,7 @@
     "n_new": 220,
     "n_added": 74,
     "n_removed": 108,
+    "format_change": "",
     "sim_simple": 0.4871060171919771,
     "bt_score": -0.0021490643971519476
    }
@@ -23415,12 +23547,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 64633,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 190462,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23467,6 +23601,7 @@
     "n_new": 92,
     "n_added": 6,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.9128464537885973,
     "bt_score": -0.0021224239009102787
    },
@@ -23517,6 +23652,7 @@
     "n_new": 337,
     "n_added": 75,
     "n_removed": 89,
+    "format_change": "",
     "sim_simple": 0.6112702960840497,
     "bt_score": -0.0011906762829397202
    }
@@ -23551,12 +23687,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 90330,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23622,6 +23760,7 @@
     "n_new": 159,
     "n_added": 52,
     "n_removed": 58,
+    "format_change": "",
     "sim_simple": 0.5916905444126074,
     "bt_score": -0.0016399820090897705
    }
@@ -23656,12 +23795,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 120473,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23727,6 +23868,7 @@
     "n_new": 232,
     "n_added": 94,
     "n_removed": 114,
+    "format_change": "",
     "sim_simple": 0.4381566380133715,
     "bt_score": 0.0025019553122597495
    }
@@ -23761,12 +23903,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 121499,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23832,6 +23976,7 @@
     "n_new": 238,
     "n_added": 88,
     "n_removed": 108,
+    "format_change": "",
     "sim_simple": 0.4469914040114613,
     "bt_score": -0.00012692396131713714
    }
@@ -23879,12 +24024,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 62261,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 190784,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -23941,6 +24088,7 @@
     "n_new": 100,
     "n_added": 17,
     "n_removed": 9,
+    "format_change": "",
     "sim_simple": 0.8226367372747392,
     "bt_score": -0.00015378630668025188
    },
@@ -23991,6 +24139,7 @@
     "n_new": 349,
     "n_added": 89,
     "n_removed": 96,
+    "format_change": "",
     "sim_simple": 0.5737822349570201,
     "bt_score": -0.00069043098390849
    }
@@ -24026,12 +24175,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 105709,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24097,6 +24248,7 @@
     "n_new": 260,
     "n_added": 172,
     "n_removed": 78,
+    "format_change": "",
     "sim_simple": 0.2748328557784145,
     "bt_score": 0.0035376320755531234
    }
@@ -24132,12 +24284,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 133763,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24203,6 +24357,7 @@
     "n_new": 240,
     "n_added": 110,
     "n_removed": 126,
+    "format_change": "",
     "sim_simple": 0.32999044890162366,
     "bt_score": 0.0027549173453052522
    }
@@ -24238,12 +24393,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 637,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 137378,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24309,6 +24466,7 @@
     "n_new": 241,
     "n_added": 107,
     "n_removed": 129,
+    "format_change": "",
     "sim_simple": 0.34360076408787016,
     "bt_score": 0.001984768378096393
    }
@@ -24344,12 +24502,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 69486,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 184977,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24412,6 +24572,7 @@
     "n_new": 107,
     "n_added": 27,
     "n_removed": 20,
+    "format_change": "",
     "sim_simple": 0.8781747286331542,
     "bt_score": -0.002218029662969405
    },
@@ -24462,6 +24623,7 @@
     "n_new": 341,
     "n_added": 100,
     "n_removed": 124,
+    "format_change": "",
     "sim_simple": 0.5396370582617,
     "bt_score": -0.0007041136596401621
    }
@@ -24496,12 +24658,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 640,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 94481,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24567,6 +24731,7 @@
     "n_new": 169,
     "n_added": 84,
     "n_removed": 179,
+    "format_change": "",
     "sim_simple": 0.48256924546322827,
     "bt_score": -0.003663751047039778
    }
@@ -24601,12 +24766,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 640,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 86826,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24672,6 +24839,7 @@
     "n_new": 191,
     "n_added": 90,
     "n_removed": 157,
+    "format_change": "",
     "sim_simple": 0.05945558739255022,
     "bt_score": 0.010399965928341337
    }
@@ -24706,12 +24874,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 640,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 93781,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24777,6 +24947,7 @@
     "n_new": 205,
     "n_added": 104,
     "n_removed": 163,
+    "format_change": "",
     "sim_simple": 0.07091690544412609,
     "bt_score": 0.00911727793195324
    }
@@ -24811,12 +24982,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 75315,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 161459,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -24879,6 +25052,7 @@
     "n_new": 109,
     "n_added": 19,
     "n_removed": 17,
+    "format_change": "",
     "sim_simple": 0.9250711349984192,
     "bt_score": -0.005259849096902263
    },
@@ -24929,6 +25103,7 @@
     "n_new": 308,
     "n_added": 77,
     "n_removed": 132,
+    "format_change": "",
     "sim_simple": 0.5097898758357211,
     "bt_score": 0.00014413688101366697
    }
@@ -24962,12 +25137,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 9878,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 63117,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25033,6 +25210,7 @@
     "n_new": 130,
     "n_added": 65,
     "n_removed": 106,
+    "format_change": "",
     "sim_simple": 0.0,
     "bt_score": 0.005881085104741238
    }
@@ -25072,12 +25250,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 11594,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 86585,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25143,6 +25323,7 @@
     "n_new": 194,
     "n_added": 101,
     "n_removed": 123,
+    "format_change": "",
     "sim_simple": 0.2196752626552054,
     "bt_score": 0.005462984358951307
    }
@@ -25182,12 +25363,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 12351,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 91008,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25253,6 +25436,7 @@
     "n_new": 178,
     "n_added": 94,
     "n_removed": 138,
+    "format_change": "",
     "sim_simple": 0.207497612225406,
     "bt_score": 0.004500102884236756
    }
@@ -25287,12 +25471,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 84717,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 141388,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25355,6 +25541,7 @@
     "n_new": 119,
     "n_added": 40,
     "n_removed": 30,
+    "format_change": "",
     "sim_simple": 0.5161766255664453,
     "bt_score": -0.0076706649295148754
    },
@@ -25405,6 +25592,7 @@
     "n_new": 255,
     "n_added": 83,
     "n_removed": 140,
+    "format_change": "",
     "sim_simple": 0.4797039159503343,
     "bt_score": 0.002663078218589178
    }
@@ -25439,12 +25627,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 10011,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 65320,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25490,6 +25680,7 @@
     "n_new": 19,
     "n_added": 5,
     "n_removed": 8,
+    "format_change": "",
     "sim_simple": 0.707556117609864,
     "bt_score": -0.08005152182409919
    },
@@ -25540,6 +25731,7 @@
     "n_new": 121,
     "n_added": 47,
     "n_removed": 58,
+    "format_change": "",
     "sim_simple": 0.441738299904489,
     "bt_score": -0.0008547724303654587
    }
@@ -25574,12 +25766,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 848,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 86656,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25645,6 +25839,7 @@
     "n_new": 168,
     "n_added": 82,
     "n_removed": 126,
+    "format_change": "",
     "sim_simple": 0.37320916905444124,
     "bt_score": 0.006306893408688935
    }
@@ -25672,12 +25867,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 10999,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 88492,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25721,6 +25918,7 @@
     "n_new": 21,
     "n_added": 4,
     "n_removed": 7,
+    "format_change": "",
     "sim_simple": 0.7108230582780062,
     "bt_score": -0.07758401022140278
    },
@@ -25771,6 +25969,7 @@
     "n_new": 168,
     "n_added": 77,
     "n_removed": 106,
+    "format_change": "",
     "sim_simple": 0.373686723973257,
     "bt_score": 0.003879420949450438
    }
@@ -25797,12 +25996,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 86313,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 127175,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25865,6 +26066,7 @@
     "n_new": 119,
     "n_added": 40,
     "n_removed": 40,
+    "format_change": "",
     "sim_simple": 0.7345347244177468,
     "bt_score": -0.009304632027170578
    },
@@ -25915,6 +26117,7 @@
     "n_new": 232,
     "n_added": 67,
     "n_removed": 95,
+    "format_change": "",
     "sim_simple": 0.6091212989493792,
     "bt_score": -0.0025731463402104077
    }
@@ -25942,12 +26145,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 3083,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 61263,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -25998,6 +26203,7 @@
     "n_new": 4,
     "n_added": 3,
     "n_removed": 18,
+    "format_change": "",
     "sim_simple": 0.31078090420486876,
     "bt_score": -0.009620348232640269
    },
@@ -26048,6 +26254,7 @@
     "n_new": 114,
     "n_added": 41,
     "n_removed": 49,
+    "format_change": "",
     "sim_simple": 0.5890639923591213,
     "bt_score": -0.003380258994718938
    }
@@ -26075,12 +26282,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 853,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 80909,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26146,6 +26355,7 @@
     "n_new": 165,
     "n_added": 47,
     "n_removed": 72,
+    "format_change": "",
     "sim_simple": 0.5924068767908309,
     "bt_score": -0.0015649891999859533
    }
@@ -26173,12 +26383,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 853,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 82281,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26244,6 +26456,7 @@
     "n_new": 167,
     "n_added": 58,
     "n_removed": 78,
+    "format_change": "",
     "sim_simple": 0.5300859598853869,
     "bt_score": -0.003413259783831302
    }
@@ -26270,12 +26483,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 86943,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 122945,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26338,6 +26553,7 @@
     "n_new": 107,
     "n_added": 16,
     "n_removed": 28,
+    "format_change": "",
     "sim_simple": 0.8804932026557065,
     "bt_score": -0.00985247037230512
    },
@@ -26388,6 +26604,7 @@
     "n_new": 225,
     "n_added": 52,
     "n_removed": 63,
+    "format_change": "",
     "sim_simple": 0.7645654250238778,
     "bt_score": -0.003730396989984319
    }
@@ -26414,12 +26631,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 644,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 60279,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26485,6 +26704,7 @@
     "n_new": 120,
     "n_added": 40,
     "n_removed": 38,
+    "format_change": "",
     "sim_simple": 0.6098376313276027,
     "bt_score": -0.003398620239827189
    }
@@ -26511,12 +26731,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 644,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 76487,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26582,6 +26804,7 @@
     "n_new": 165,
     "n_added": 49,
     "n_removed": 80,
+    "format_change": "",
     "sim_simple": 0.5642311365807068,
     "bt_score": -0.0004394303798315319
    }
@@ -26608,12 +26831,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 644,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 78219,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26679,6 +26904,7 @@
     "n_new": 162,
     "n_added": 39,
     "n_removed": 75,
+    "format_change": "",
     "sim_simple": 0.528414517669532,
     "bt_score": 0.0029256769967721374
    }
@@ -26705,12 +26931,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 89270,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 111861,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26773,6 +27001,7 @@
     "n_new": 108,
     "n_added": 19,
     "n_removed": 18,
+    "format_change": "",
     "sim_simple": 0.9240172831699863,
     "bt_score": -0.011133454863583636
    },
@@ -26823,6 +27052,7 @@
     "n_new": 218,
     "n_added": 64,
     "n_removed": 74,
+    "format_change": "",
     "sim_simple": 0.5931232091690545,
     "bt_score": -0.0028779980419449142
    }
@@ -26849,12 +27079,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 644,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 61561,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -26920,6 +27152,7 @@
     "n_new": 118,
     "n_added": 32,
     "n_removed": 39,
+    "format_change": "",
     "sim_simple": 0.6162846227316141,
     "bt_score": -0.0023019382653773936
    }
@@ -26946,12 +27179,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 641,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 80925,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27017,6 +27252,7 @@
     "n_new": 165,
     "n_added": 48,
     "n_removed": 73,
+    "format_change": "",
     "sim_simple": 0.6017191977077364,
     "bt_score": 0.003012789265006895
    }
@@ -27043,12 +27279,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 641,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 84318,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27114,6 +27352,7 @@
     "n_new": 167,
     "n_added": 49,
     "n_removed": 66,
+    "format_change": "",
     "sim_simple": 0.5947946513849093,
     "bt_score": -0.003377327682824131
    }
@@ -27138,12 +27377,14 @@
    "risk_factors": {
     "status": "ok",
     "chars": 90739,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    },
    "mdna": {
     "status": "ok",
     "chars": 114758,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27199,6 +27440,7 @@
     "n_new": 108,
     "n_added": 11,
     "n_removed": 12,
+    "format_change": "",
     "sim_simple": 0.95742438613131,
     "bt_score": -0.012123922764759949
    },
@@ -27249,6 +27491,7 @@
     "n_new": 217,
     "n_added": 33,
     "n_removed": 37,
+    "format_change": "",
     "sim_simple": 0.8147086914995224,
     "bt_score": -0.0046103841846999345
    }
@@ -27288,12 +27531,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 641,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 59783,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27359,6 +27604,7 @@
     "n_new": 115,
     "n_added": 24,
     "n_removed": 32,
+    "format_change": "",
     "sim_simple": 0.6678605539637058,
     "bt_score": -0.007735694841711079
    }
@@ -27385,12 +27631,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 641,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 77389,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27456,6 +27704,7 @@
     "n_new": 154,
     "n_added": 29,
     "n_removed": 66,
+    "format_change": "",
     "sim_simple": 0.6437440305635148,
     "bt_score": -0.005289108233205521
    }
@@ -27482,12 +27731,14 @@
    "risk_factors": {
     "status": "too_short",
     "chars": 641,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "reference"
    },
    "mdna": {
     "status": "ok",
     "chars": 82859,
-    "method": "item_heading"
+    "method": "item_heading",
+    "format": "full"
    }
   },
   "comparison": {
@@ -27553,6 +27804,7 @@
     "n_new": 168,
     "n_added": 44,
     "n_removed": 69,
+    "format_change": "",
     "sim_simple": 0.6318051575931232,
     "bt_score": -0.005293108970952024
    }
