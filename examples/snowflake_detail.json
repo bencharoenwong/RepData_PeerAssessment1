@@ -1,5 +1,5 @@
 {
-  "_comment": "Full engine from QA Direct broker detail: own SmartEstimate, industry/firm skill split and every signal. Load 2-3 years before the first as-of date so skills have history. Set use_isopen to true only if discover's isopen_on_old_periods probe shows ISOPEN is point-in-time.",
+  "_comment": "Full engine from QA Direct broker detail: own SmartEstimate, industry/firm skill split and every signal. Load 2-3 years before the first as-of date so skills have history. Set use_isopen to true only if discover's isopen_on_old_periods probe shows ISOPEN is point-in-time. Repeatable runs: `python -m smartestimates pull examples/snowflake_detail.json --out snap/` once, then `python -m smartestimates run snap/run.json`. For a first trial add \"universe\": [a few hundred ESTPERMIDs] to the source.",
   "source": {
     "type": "snowflake",
     "table_schema": "DBO",
@@ -26,5 +26,6 @@
   },
   "detail": false,
   "signals": true,
-  "output_dir": "signals_detail_out"
+  "output_dir": "signals_detail_out",
+  "workers": 4
 }

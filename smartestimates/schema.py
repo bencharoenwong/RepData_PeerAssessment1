@@ -150,6 +150,32 @@ def normalize_keys(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def asof_rows(frame: pd.DataFrame, keys: list[str], start_col: str, dates, until: pd.Series | None = None) -> pd.DataFrame:
+    """For every key and every date from the key's first ``start_col`` onward, the key's
+    latest row that started on or before the date (``frame`` columns plus ``as_of``).
+
+    ``until``: optional last date per key, aligned with ``frame``'s rows (the per-key
+    maximum is used); default the last date in ``dates``. Only (key, date) pairs inside each
+    key's span are built, so the work grows with the rows returned, not keys x dates.
+    Whether a row is still valid at the date is the caller's rule.
+    """
+    grid_dates = pd.DatetimeIndex(sorted({as_of_day(d) for d in dates}))
+    if frame.empty or not len(grid_dates):
+        return frame.iloc[:0].assign(as_of=pd.Series(dtype="datetime64[ns]"))
+    f = frame.assign(_until=until if until is not None else grid_dates[-1])
+    span = f.groupby(keys, sort=False, dropna=False).agg(first=(start_col, "min"), last=("_until", "max")).reset_index()
+    lo = grid_dates.searchsorted(span["first"].to_numpy(), side="left")
+    hi = grid_dates.searchsorted(span["last"].to_numpy(), side="right")
+    n = np.clip(hi - lo, 0, None)
+    rows = np.repeat(np.arange(len(n)), n)
+    pos = np.repeat(lo, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+    grid = object_ids(span.iloc[rows][keys].reset_index(drop=True))
+    grid["as_of"] = grid_dates[pos]
+    right = object_ids(f.drop(columns="_until").sort_values(start_col, kind="mergesort"))
+    return pd.merge_asof(grid.sort_values("as_of", kind="mergesort"), right, left_on="as_of", right_on=start_col,
+                         by=keys, direction="backward")
+
+
 def as_of_day(value) -> pd.Timestamp:
     """An as-of date at day resolution, naive (time zones converted to UTC), nanosecond unit."""
     t = pd.Timestamp(value)
@@ -186,8 +212,38 @@ def to_day(values) -> pd.Series:
     """Parse to datetime64[ns] at day resolution; unparseable values become NaT.
 
     Accepts strings, datetimes (time zones are converted to UTC) and YYYYMMDD integers.
+    Dates outside 1677-2262 become NaT: vendors write "no end" as 9999-12-31, which means
+    the same as an empty end date here.
     """
-    return _parse_dates(values).dt.normalize().astype("datetime64[ns]")
+    out = _parse_dates(values).dt.normalize()
+    if out.dtype != "datetime64[ns]":
+        out = out.where((out >= pd.Timestamp.min.ceil("D")) & (out <= pd.Timestamp.max.floor("D")))
+    return out.astype("datetime64[ns]")
+
+
+def _by_unique(values: pd.Series, fn) -> np.ndarray:
+    """Apply ``fn`` (array of distinct values -> object array) once per distinct value.
+
+    Ids repeat millions of times: working on the distinct values is fast, and every row
+    points to one shared result object, so a column costs 8 bytes per row instead of a
+    Python string each. Missing values map to NaN.
+    """
+    codes, uniques = pd.factorize(values, use_na_sentinel=True)
+    mapped = np.asarray(fn(np.asarray(uniques, dtype=object)), dtype=object)
+    out = np.full(len(codes), np.nan, dtype=object)
+    hit = codes >= 0
+    out[hit] = mapped[codes[hit]]
+    return out
+
+
+def intern_strings(values: pd.Series) -> pd.Series:
+    """The same strings, one shared object per distinct value (object dtype, NaN for missing)."""
+    return pd.Series(_by_unique(values, lambda u: u), index=values.index, dtype=object)
+
+
+def _clean_ids(uniques: np.ndarray) -> np.ndarray:
+    text = pd.Series(uniques, dtype=object).astype(str).str.strip().str.replace(r"^(-?\d+)\.0+$", r"\1", regex=True)
+    return text.where(text != "", np.nan).to_numpy(dtype=object)
 
 
 def as_id(values: pd.Series) -> pd.Series:
@@ -197,31 +253,48 @@ def as_id(values: pd.Series) -> pd.Series:
         finite = s.dropna()
         if len(finite) and bool((finite % 1 == 0).all()):
             s = s.astype("Int64")
-    out = s.astype(object)
-    mask = pd.isna(out).to_numpy()
-    text = out.astype(str).str.strip().str.replace(r"^(-?\d+)\.0+$", r"\1", regex=True)
-    out = text.astype(object)
-    out[mask | (text == "").to_numpy()] = np.nan          # missing is always np.nan, never pd.NA
-    return out
+    return pd.Series(_by_unique(s, _clean_ids), index=values.index, dtype=object)
 
 
 def _as_float(values: pd.Series) -> pd.Series:
     return pd.to_numeric(values, errors="coerce").astype("float64")
 
 
-def _as_bool(values: pd.Series) -> pd.Series:
+_TRUTHY = {"true", "t", "y", "yes"}
+
+
+def _flag(value) -> bool:
+    text = str(value).strip().lower()
+    if text in _TRUTHY:
+        return True
+    try:
+        number = float(text)          # 1, 1.0, "1.00", Decimal("1"), -1
+    except ValueError:
+        return False
+    return number == number and number != 0
+
+
+def truthy(values: pd.Series) -> pd.Series:
+    """Flags as bool: Y/T/yes/true or a non-zero number is true; missing and anything else is
+    false. Decided once per distinct value."""
     if pd.api.types.is_bool_dtype(values):
         return values.fillna(False).astype(bool)
-    text = values.astype(object).map(lambda v: str(v).strip().lower() if pd.notna(v) else "")
-    return text.isin({"1", "true", "t", "y", "yes", "1.0"})
+    codes, uniques = pd.factorize(values, use_na_sentinel=True)
+    mapped = np.array([_flag(v) for v in uniques], dtype=bool)
+    out = np.zeros(len(codes), dtype=bool)
+    hit = codes >= 0
+    out[hit] = mapped[codes[hit]]
+    return pd.Series(out, index=values.index)
+
+
+_as_bool = truthy
 
 
 _CASTS = {"id": as_id, "date": to_day, "float": _as_float, "bool": _as_bool}
 
 
-# Columns that order versions of a record, most significant first. Rows are sorted by
-# their full timestamps (time of day included) before dates are cut to days, so "the later
-# of two same-day versions" never depends on the order a query returned them.
+# Columns that order versions of a record, most significant first, compared as full
+# timestamps (time of day included) before dates are cut to days.
 VERSION_ORDER = {
     "estimates": ("available_date", "estimate_date"),
     "actuals": ("announce_date",),
@@ -236,18 +309,14 @@ def _timestamps(values: pd.Series) -> pd.Series:
     return _parse_dates(values)
 
 
-def _version_order(df: pd.DataFrame, table: str) -> pd.Index:
-    cols = [c for c in VERSION_ORDER.get(table, ()) if c in df.columns]
-    if not cols or not len(df):
-        return df.index
-    keys = pd.DataFrame({c: _timestamps(df[c]) for c in cols}, index=df.index)
-    if table == "estimates" and "estimate_date" in keys:
-        keys["available_date"] = keys.get("available_date", keys["estimate_date"]).fillna(keys["estimate_date"])
-    return keys.sort_values(cols, kind="mergesort", na_position="last").index
-
-
 def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
-    """Check required columns, add missing optional ones, cast types, drop extras."""
+    """Check required columns, add missing optional ones, cast types, drop extras.
+
+    Rows come out in one total order: versions by full timestamp, then every canonical
+    column. Databases return rows in no particular order, so "the later of two same-time
+    records" must never depend on it: the same data in any row order gives the same table,
+    and therefore the same results.
+    """
     if df is None:
         return None
     spec = SPECS[table]
@@ -255,7 +324,6 @@ def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
     if missing:
         raise SchemaError(f"{table} table is missing required columns {missing}")
     df = df.reset_index(drop=True)            # a repeated index label must not multiply rows
-    df = df.loc[_version_order(df, table)]
     out = pd.DataFrame(index=df.index)
     for col, (kind, _, default) in spec.items():
         if col in df.columns:
@@ -268,6 +336,14 @@ def conform(df: pd.DataFrame | None, table: str) -> pd.DataFrame | None:
             out[col] = np.nan
         else:
             out[col] = pd.Series(default, index=df.index, dtype=object)
+    if len(out) > 1:
+        version = [c for c in VERSION_ORDER.get(table, ()) if c in df.columns]
+        stamps = pd.DataFrame({f"_v{i}": _timestamps(df[c]) for i, c in enumerate(version)}, index=df.index)
+        if version == ["available_date", "estimate_date"]:        # a record is seen when made, at the earliest
+            stamps["_v0"] = stamps["_v0"].fillna(stamps["_v1"])
+        keys = pd.concat([stamps, out], axis=1)
+        order = keys.sort_values(list(stamps.columns) + list(spec), kind="mergesort", na_position="last").index
+        out = out.loc[order]
     return out.reset_index(drop=True)
 
 

@@ -249,9 +249,21 @@ replaces the default query of that name. `discover`, given the same run file, ch
 replacement queries too. Placeholders:
 
 - `{schema}`;
+- `{universe:X}`: the run file's securities filter, as `X.ESTPERMID IN (...)`. Use `{universe:X.COLUMN}` for another id column. It becomes `TRUE` when the run file has no `universe`;
 - bind parameters `{{start}}`, `{{end}}`, `{{measure}}`.
 
-A replacement query must still return the raw columns the mapping expects.
+A replacement query must still return the raw columns the mapping expects. Keep the
+`{universe:X}` placeholder in it, or a `universe` in the run file will not filter that table.
+
+**A subset of securities.** `"universe": ["4295905573", ...]` in the source (letters, digits,
+`_ . : -` only), or `{"sql": "SELECT ESTPERMID FROM ..."}` for a database. Lists also work
+for file and snapshot sources.
+
+**Snapshots.** `python -m smartestimates pull run.json --out snap/` saves the raw results of
+the run file's queries. It writes one file per table (Parquet if pyarrow is installed, else
+gzipped CSV), `snapshot.json` and `snap/run.json`. Columns are saved as the database returned
+them, with their types, before any mapping. A run from the snapshot can therefore change the
+mapping, for example `strict_pit`, without pulling again.
 
 **Tables loaded.** By default each mode loads only what it uses:
 

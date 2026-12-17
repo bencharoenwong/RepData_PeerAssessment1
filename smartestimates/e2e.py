@@ -26,8 +26,7 @@ from .config import EngineConfig
 from .engine import SmartEstimateEngine
 from .evaluate import attach_actuals, score, skill_recovery, surprise_hits
 from .prepare import prepare
-from .research import (add_forward_returns, add_forward_surprise, event_sample, neutralize, one_per_security,
-                       panel_regression, signal_report, thin_dates)
+from .research import DEFAULT_REGRESSIONS, signal_tests
 from .signals import build_signals, consensus_panel
 from .simulate import SimConfig, simulate
 from .snapshot import REASONS
@@ -54,35 +53,17 @@ ENGINE_SIGNALS = ["ps", "ps_accuracy", "ps_recency", "ps_skill", "ps_industry_sk
                   "ps_firm", "ps_clean", "rev_4w", "breadth", "cluster_30d", "sue", "peer_sue"]
 CONSENSUS_SIGNALS = ["rev_4w", "rev_13w", "ind_rev_4w", "firm_rev_4w", "breadth", "dispersion", "coverage_chg",
                      "sue", "peer_sue"]
-# Two joint regressions: does skill weighting add to recency, and which part of it (industry
-# or firm) carries the information, each next to the known consensus signals.
-FM_MODELS = {
-    "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
-    "skill_parts": ["ps_recency", "ps_industry_skill", "ps_firm_skill", "rev_4w", "sue", "peer_sue"],
-}
 
 
 def signal_study(panel: pd.DataFrame, data, signals, tag: dict) -> list[dict]:
-    """Signal tests on one panel: event-level ICs by report season (next surprise; event
-    return on the tradable sample), 21-day returns on non-overlapping dates, and a pooled
-    regression of what each signal adds. t-stats are clustered by security and season/date."""
-    sig = build_signals(panel, data)
-    one = add_forward_returns(one_per_security(add_forward_surprise(sig, data)), data, horizons=(21,))
-    one = neutralize(one, ["ret_21d"])
-    events = event_sample(one, max_days=30)
-    trades = event_sample(one, max_days=30, tradable=True)
+    """The standard signal tests (research.signal_tests) on one panel, as tagged result rows."""
+    tables = signal_tests(build_signals(panel, data), data, signals, horizons=(21,))
     out = []
-    rep = pd.concat([
-        signal_report(events, signals, targets=("fwd_surprise",), by="season"),
-        signal_report(trades, signals, targets=("event_ret",), by="season"),
-        signal_report(thin_dates(one, 28), signals, targets=("ret_21d_industry_neutral",)),
-    ])
-    out += [{**tag, "kind": "ic", **r} for r in rep.to_dict("records")]
-    for model, cols in FM_MODELS.items():
-        if all(c in sig.columns for c in cols):
-            reg = panel_regression(events, cols, "fwd_surprise", by="season")
-            out += [{**tag, "kind": "regression", "model": model, "target": "fwd_surprise", **r}
-                    for r in reg.to_dict("records")]
+    for name in ("events", "returns"):
+        if name in tables:
+            out += [{**tag, "kind": "ic", **r} for r in tables[name].to_dict("records")]
+    if "regressions" in tables:
+        out += [{**tag, "kind": "regression", "target": "fwd_surprise", **r} for r in tables["regressions"].to_dict("records")]
     return out
 
 
@@ -186,8 +167,9 @@ def run_study(scenarios=None, seeds=(1, 2, 3, 4, 5), variants=("default",), work
 
 
 def scale_test(n_industries: int = 30, firms_per_industry: int = 40, n_brokers: int = 700,
-               n_quarters: int = 24, n_dates: int = 8) -> dict:
-    """Timings on a larger universe (about 1,200 firms) to size real-data runs."""
+               n_quarters: int = 24, n_dates: int = 8, workers: int = 4) -> dict:
+    """Timings on a larger universe (about 1,200 firms) to size real-data runs, serial and with
+    ``workers`` processes (which must give the serial result exactly)."""
     cfg = SimConfig(seed=7, n_industries=n_industries, firms_per_industry=firms_per_industry,
                     n_brokers=n_brokers, n_quarters=n_quarters)
     t0 = time.time()
@@ -200,12 +182,21 @@ def scale_test(n_industries: int = 30, firms_per_industry: int = 40, n_brokers: 
     dates = pd.date_range(sim.end - pd.DateOffset(months=6), sim.end, freq="W-FRI")[:n_dates]
     res = engine.run(dates)
     t4 = time.time()
-    return {
+    out = {
         "firms": n_industries * firms_per_industry, "brokers": n_brokers, "quarters": n_quarters,
         "estimate_rows": len(data.estimates), "actuals": len(data.actuals),
         "seconds_simulate": t1 - t0, "seconds_prepare": t2 - t1, "seconds_skills": t3 - t2,
         "seconds_per_as_of_date": (t4 - t3) / len(dates), "targets_per_date": len(res.summary) / len(dates),
     }
+    if workers > 1:
+        t5 = time.time()
+        parallel = SmartEstimateEngine(data, workers=workers)
+        t6 = time.time()
+        res_p = parallel.run(dates)
+        t7 = time.time()
+        out.update(workers=workers, seconds_skills_parallel=t6 - t5, seconds_per_as_of_date_parallel=(t7 - t6) / len(dates),
+                   parallel_equals_serial=bool(res_p.summary.equals(res.summary)))
+    return out
 
 
 def summarize(rows: pd.DataFrame) -> pd.DataFrame:
@@ -237,7 +228,7 @@ def signal_tables(signals: pd.DataFrame) -> str:
     scen = [x for x in SCENARIOS if x in set(ic["scenario"])]
     titles = {"fwd_surprise": "next surprise vs consensus (one row per target, last as-of 1-30 days before the report; ICs by report season)",
               "event_ret": "return from the next close to the close one trading day after the report (last as-of where that trade was possible)",
-              "ret_21d_industry_neutral": "21-day return minus the industry mean (as-of dates 4 weeks apart)"}
+              "ret_21d_industry_neutral": "21-day return minus the industry mean (as-of dates at least 21 days apart)"}
     for source, label in (("engine", "from broker detail (engine output)"), ("consensus", "from the consensus history alone")):
         for target, title in titles.items():
             sub = ic.loc[(ic["source"] == source) & (ic["target"] == target)]
@@ -259,19 +250,21 @@ def signal_tables(signals: pd.DataFrame) -> str:
                     else:
                         cells.append("")
                 out.append(f"| {sig} | " + " | ".join(cells) + " |")
-    fm = signals.loc[(signals["kind"] == "regression") & (signals["source"] == "engine")]
-    for model, cols in FM_MODELS.items():
-        sub = fm.loc[fm["model"] == model] if "model" in fm.columns else fm.iloc[:0]
-        if sub.empty:
-            continue
-        g = sub.groupby(["signal", "scenario"]).agg(t=("t", "mean"))
-        out.append(f"\n### What each signal adds: t-stats from one pooled regression of the next surprise's rank on "
-                   f"{', '.join(cols)} (ranks within report season; clustered by security and season; mean across seeds)\n")
-        out.append("| signal | " + " | ".join(scen) + " |")
-        out.append("|---|" + "---|" * len(scen))
-        for sig in cols:
-            out.append(f"| {sig} | " + " | ".join(f"{g.loc[(sig, sc), 't']:+.1f}" if (sig, sc) in g.index else ""
-                                                    for sc in scen) + " |")
+    reg = signals.loc[signals["kind"] == "regression"]
+    for source in ("engine", "consensus"):
+        for model, cols in DEFAULT_REGRESSIONS.items():
+            sub = reg.loc[(reg["source"] == source) & (reg["model"] == model)] if "model" in reg.columns else reg.iloc[:0]
+            if sub.empty or (source == "engine" and model == "consensus"):
+                continue
+            g = sub.groupby(["signal", "scenario"]).agg(t=("t", "mean"))
+            out.append(f"\n### What each signal adds ({source}): t-stats from one pooled regression of the next "
+                       f"surprise's rank on {', '.join(cols)} (ranks within report season; clustered by security and "
+                       "season; mean across seeds)\n")
+            out.append("| signal | " + " | ".join(scen) + " |")
+            out.append("|---|" + "---|" * len(scen))
+            for sig in cols:
+                out.append(f"| {sig} | " + " | ".join(f"{g.loc[(sig, sc), 't']:+.1f}" if (sig, sc) in g.index else ""
+                                                        for sc in scen) + " |")
     return "\n".join(out)
 
 
@@ -373,6 +366,10 @@ def report_tables(rows: pd.DataFrame, diags: pd.DataFrame, scale: dict | None = 
         out.append(f"- scale test: {scale['firms']:,} firms, {scale['brokers']} brokers, {scale['estimate_rows']:,} estimate rows: "
                    f"prepare {scale['seconds_prepare']:.1f}s, skill records {scale['seconds_skills']:.1f}s, "
                    f"{scale['seconds_per_as_of_date']:.2f}s per as-of date ({scale['targets_per_date']:,.0f} targets)")
+        if "workers" in scale:
+            same = "identical to" if scale["parallel_equals_serial"] else "DIFFERENT FROM"
+            out.append(f"- with {scale['workers']} worker processes: skill records {scale['seconds_skills_parallel']:.1f}s, "
+                       f"{scale['seconds_per_as_of_date_parallel']:.2f}s per as-of date; results {same} the serial run")
     return "\n".join(out)
 
 

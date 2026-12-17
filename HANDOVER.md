@@ -1,6 +1,6 @@
 # Handover: SmartEstimates, industry vs firm-specific skill, and earnings-expectation signals
 
-Status as of 2026-12-07. Branch: `claude/refinitiv-smartestimates-docs-019sC59STMf37gpKNx92h8TP`, pull request [#1](https://github.com/bencharoenwong/RepData_PeerAssessment1/pull/1) into `master`.
+Status as of 2026-12-17. Branch: `claude/refinitiv-smartestimates-docs-019sC59STMf37gpKNx92h8TP`, pull request [#1](https://github.com/bencharoenwong/RepData_PeerAssessment1/pull/1) into `master`.
 
 **The goal is new trading signals from earnings expectations.** The package does three things:
 
@@ -20,7 +20,9 @@ on first connection, is in `docs/data_schema.md`. Measured results are in `docs/
   - **detail:** broker-level estimates; full engine and every signal.
   - **consensus:** vendor consensus history only, e.g. `TRESUMPER` or WRDS `statsum`; revisions, breadth, dispersion, surprise drift, industry spillovers.
 - **The schema is adaptable without code changes.** Run files can rename any column, remap coded columns, filter rows, replace whole queries or load a subset of tables. `discover` writes a consensus query that uses only the columns that exist.
-- **Tests.** 105 tests pass on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test and the adversarial regressions are the important ones; see the audit guide below.
+- **Repeatable runs.** `pull` reads the database once and saves the raw query results: the SQL, bind values, column types and file hashes go in `snapshot.json`. `run` works from that snapshot and writes `manifest.json`: code version and commit, configuration, a fingerprint of every input and output table, and timings. The same snapshot gives the same output, row for row, whatever order the database returned rows in and however many workers run.
+- **Scales across processes.** With `"workers"`, skill records and as-of dates run in parallel processes and give exactly the serial result. A `universe` restricts a run to some securities, for a quick trial or to split a global run by region. Database queries run several at once.
+- **Tests.** 118 tests: 117 pass and one is skipped (Parquet output, which needs pyarrow), on pandas 3.0.5 and on pandas 2.2.3. The point-in-time test, the adversarial regressions and the repeatability tests are the important ones; see the audit guide below.
 - **Reviews.** Two independent reviews were run this session, and every confirmed finding was fixed with a regression test:
   - a code review: 8 main findings plus smaller ones;
   - an adversarial "break-it" review: 15 confirmed findings. Fourteen were fixed; the fifteenth is a documented trade-off.
@@ -44,6 +46,11 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
    - `examples/snowflake_consensus.json`: no broker detail needed;
    - `examples/snowflake_detail.json`.
    - If `discover` wrote `discover_out/queries.json`, keep the `queries` line. Fix any column-name differences in `source.mapping` (`docs/data_schema.md` section 5).
+   - For a first trial, add `"universe": [...]` (a few hundred ESTPERMIDs) to the source, so a mistake costs minutes.
+   - Set `"workers"` to the number of cores.
+2b. **Pull once.** Run `python -m smartestimates pull <file> --out snap_YYYYMMDD/`, then `python -m smartestimates run snap_YYYYMMDD/run.json`.
+   - Every later run reads the snapshot, not the live database, so results can be repeated and compared.
+   - Keep the snapshot folder with the results it produced. `manifest.json` names it and its file hashes.
 3. **Reconcile one date before trusting anything.**
    - Compare `consensus_mean` with `TRESUMPER.DEFMEANEST` (`compare.reconcile`, `reference_as_of`). Most targets should agree within 0.5%; differences mean visibility, stop or unit issues.
    - Compare `detail.csv` inclusion with `TRESMARTDETPER` notes (`compare.compare_detail`).
@@ -75,7 +82,10 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
 | exclusion rules match their descriptions | `snapshot.py` | `tests/test_snapshot.py`: one test per rule, including the review's counterexamples |
 | decomposition identities | `combine.py`, `skill.py` | equal skills ⇒ decomposed = recency-weighted; `ps = ps_clean + ps_industry + ps_firm` |
 | every dropped row is counted | `prepare.py` → `quality.csv` | `tests/test_prepare.py` |
-| the study is reproducible | `e2e.py`, seeds 1–5 | `python3.13 -m smartestimates e2e --seeds 5 --workers 4` (≈ 30–40 min on 4 cores) |
+| the study is reproducible | `e2e.py`, seeds 1–5 | `python3.13 -m smartestimates e2e --seeds 5 --workers 4` (about 12 minutes on 4 cores) |
+| row order of the input does not matter | `schema.conform`: one total order (version timestamps, then every column) | `tests/test_repeatability.py::test_row_order_of_the_input_does_not_matter`: shuffled dirty data gives identical prepared tables, quality log and engine output. Sorting by the timestamps alone makes it fail (checked). |
+| workers give the serial result | `parallel.py`; skills sorted after scoring | `tests/test_repeatability.py`: 3 workers, fork and spawn, `check_exact=True`; the scale test re-checks it on 1.3M rows |
+| a snapshot run equals a database run | `pipeline.pull_spec` / `read_typed`; hashes checked on load | `tests/test_pipeline.py::test_pull_then_run_equals_a_run_straight_from_the_database` (SQLite stands in for Snowflake); an edited snapshot file is refused |
 
 ## Audit trail
 
@@ -147,12 +157,34 @@ Also open: industry is static (today's classification), and estimate withdrawals
 - the 12-month-forward zero-fill;
 - the predicted-surprise sign when the mean is negative.
 
+**Audit 3 (whole-flow audit: simplify, repeatable, scalable, parallel).** No look-ahead or statistics changes. The changes:
+
+- **Simplified.**
+  - One research battery, `research.signal_tests`, now serves both the CLI and the e2e study. They had drifted apart.
+  - `fama_macbeth` and `clustered_mean_test` were removed: their t-stats overstate significance (Review 2) and nothing needed them.
+  - `consensus_panel` and `compare.reference_as_of` share one as-of lookup (`schema.asof_rows`). It builds only the (key, date) pairs inside each key's span, instead of a keys × dates cross join.
+  - One flag parser (`schema.truthy`) replaces two that disagreed.
+  - The command line is a thin layer over `pipeline.run_spec`, which notebooks can call directly.
+- **Repeatable.**
+  - `conform` sorts every table into one total order, so ties between conflicting same-time records no longer depend on the order the database returned rows in. Skill scores are sorted after scoring.
+  - `pull` / snapshot sources and `manifest.json`, as above.
+  - Files keep key columns as text. A code like "0100" used to become 100 in one file and stay "0100" in another, and then silently fail to match.
+  - Flags accept "1.00" and -1.
+- **Scalable.**
+  - Ids are parsed once per distinct value, and every row shares one string object. Memory per estimate row fell from about 585 to about 140 bytes, and preparing 1.3M rows from 13.5 s to 8 s.
+  - `period_bucket` uses integer arithmetic.
+  - `universe` restricts runs; queries run in parallel.
+- **Parallel.** Skill scoring runs in chunks of targets and the engine in blocks of dates, across processes. Numbers are in `docs/e2e_results.md` (scale test).
+- **What may move the study's numbers slightly:**
+  - the deterministic tie-break between conflicting duplicates (the dirty world);
+  - 21-day return windows are now thinned to dates at least 21 days apart, the same rule the CLI uses.
+
 ## Results summary (simulated)
 
 From `docs/e2e_results.md`: 6 simulated worlds × 5 seeds. t-stats are target-level, clustered by security and report quarter. The guide's Validation section has the full reading.
 
 - **Accuracy.** Where industry and firm skills differ, the decomposed estimate cuts RMSE by **5.3%** vs the filtered mean (5/5 seeds, t 4.5); one-skill weighting cuts it by 3.5%.
-  - The aligned world gains 9.1%, the dirty world 5.0% and the sparse world 2.4% (t 2.1).
+  - The aligned world gains 9.1%, the dirty world 5.1% and the sparse world 2.4% (t 2.1).
   - The null world (equal skills) gains −0.3% (t 0.4): no false gain.
   - Measured skills capture about half of the true-skill gain (−11.0%).
   - The gain is largest within 30 days of the report (−7.5%).

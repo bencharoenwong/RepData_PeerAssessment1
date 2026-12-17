@@ -17,7 +17,8 @@ from typing import Callable, Mapping
 import numpy as np
 import pandas as pd
 
-from .schema import DataBundle, SchemaError, to_day
+from .schema import ID_COLUMNS, DataBundle, SchemaError, to_day
+from .schema import truthy as _truthy
 
 Derive = Callable[[pd.DataFrame], pd.Series]
 
@@ -48,6 +49,12 @@ class TableMap:
         for canon, value in self.constants.items():
             out[canon] = value
         return out.reset_index(drop=True)
+
+    def text_columns(self) -> list[str]:
+        """Raw columns that feed key columns (ids, industry, currency, ...): files must keep
+        them as text, or a code like "0100" turns into the number 100."""
+        named = {**self.columns, **self.optional}
+        return sorted({raw.upper() for canon, raw in named.items() if canon in ID_COLUMNS})
 
 
 @dataclass(frozen=True)
@@ -187,10 +194,6 @@ def _v2_type(df: pd.DataFrame) -> pd.Series:
     return pd.to_numeric(df["PERTYPE"], errors="coerce").map(_V2_PERTYPE).astype(object)
 
 
-def _truthy(s: pd.Series) -> pd.Series:
-    return s.astype(object).map(lambda v: str(v).strip().lower() in {"1", "true", "t", "y", "yes", "1.0"})
-
-
 def qa_v2(strict_pit: bool = False, use_isopen: bool = False) -> SourceMap:
     """Mapping for the QA_V2_QUERIES result sets.
 
@@ -242,8 +245,10 @@ def qa_v2(strict_pit: bool = False, use_isopen: bool = False) -> SourceMap:
     )
 
 
-# Snowflake SQL for QA Direct I/B/E/S v2. Placeholders: {schema} (e.g. DBO), and bind
-# parameters {{measure}} (9 = EPS), {{start}} and {{end}}. Set {{start}} 2-3 years before
+# Snowflake SQL for QA Direct I/B/E/S v2. Placeholders: {schema} (e.g. DBO), {universe:X}
+# (the run file's securities filter on X.ESTPERMID, TRUE without one; {universe:X.COL} for
+# another id column, in queries of your own), and bind parameters
+# {{measure}} (9 = EPS), {{start}} and {{end}}. Set {{start}} 2-3 years before
 # the first as-of date you will run: skills need reported history, and the consensus
 # window needs consensus_max_age_days (180 days) of estimates.
 QA_V2_QUERIES: dict[str, str] = {
@@ -259,7 +264,7 @@ SELECT D.ESTPERMID, D.BROKERID, D.PERTYPE, D.PERENDDATE, D.MEASURE,
        D.ISEXCLUDED, D.ISOPEN
 FROM {schema}.TREDETPER D
 WHERE D.MEASURE = {{measure}} AND D.ISPARENT = FALSE AND COALESCE(D.ISPUBLIC, TRUE)
-  AND D.PERTYPE IN (3, 4, 5)
+  AND D.PERTYPE IN (3, 4, 5) AND {universe:D}
   AND D.EFFECTIVEDATE >= {{start}} AND D.EFFECTIVEDATE < {{end}}
 UNION ALL
 SELECT D.ESTPERMID, D.BROKERID, D.PERTYPE, D.PERENDDATE, D.MEASURE,
@@ -278,7 +283,7 @@ JOIN {schema}.TREDETPER D
      = DATEADD(MINUTE, -COALESCE(D.EFFECTIVEOFFSET, 0), D.EFFECTIVEDATE)
  AND C.DOMAINACTION = 5 AND D.DOMAINACTION = 4
 WHERE D.MEASURE = {{measure}} AND D.ISPARENT = FALSE AND COALESCE(D.ISPUBLIC, TRUE)
-  AND D.PERTYPE IN (3, 4, 5)
+  AND D.PERTYPE IN (3, 4, 5) AND {universe:D}
   AND C.CONFIRMDATE >= {{start}} AND C.CONFIRMDATE < {{end}}
 """,
     # Reported actuals: the first version of each period (later versions are restatements
@@ -293,7 +298,7 @@ SELECT A.ESTPERMID, A.PERTYPE, A.PERENDDATE, A.MEASURE,
        DATEADD(MINUTE, -COALESCE(A.ANNOUNCEOFFSET, 0), A.ANNOUNCEDATE) AS ANNOUNCE_UTC,
        A.ACTIVATIONDATE AS ACTIVATION_UTC
 FROM {schema}.TREACTRPT A
-WHERE A.MEASURE = {{measure}} AND A.ISPARENT = FALSE AND A.PERTYPE IN (3, 4, 5)
+WHERE A.MEASURE = {{measure}} AND A.ISPARENT = FALSE AND A.PERTYPE IN (3, 4, 5) AND {universe:A}
   AND A.ANNOUNCEDATE >= DATEADD(YEAR, -2, {{start}}) AND A.ANNOUNCEDATE < {{end}}
 QUALIFY ROW_NUMBER() OVER (PARTITION BY A.ESTPERMID, A.PERTYPE, A.PERENDDATE
                            ORDER BY A.EFFECTIVEDATE, A.ANNOUNCEDATE) = 1
@@ -306,7 +311,7 @@ SELECT R.ESTPERMID, R.BROKERID, R.RESTRTYPE,
        DATEADD(MINUTE, -COALESCE(R.EFFECTIVEOFFSET, 0), R.EFFECTIVEDATE) AS RESTR_START_UTC,
        DATEADD(MINUTE, -COALESCE(R.RESTREXPIREOFFSET, 0), R.RESTREXPIREDATE) AS RESTR_END_UTC
 FROM {schema}.TREDETRESTR R
-WHERE R.EFFECTIVEDATE < {{end}}
+WHERE R.EFFECTIVEDATE < {{end}} AND {universe:R}
 """,
     # TRBC industry group of the issuer, current classification. UNVERIFIED: joining
     # TREINFO.ORGPERMID (bigint) to RDCTRBCDATA.ORGID (int); the documented path goes via
@@ -318,6 +323,7 @@ SELECT I.ESTPERMID, M.INDGRPTRBCID AS INDUSTRY
 FROM {schema}.TREINFO I
 JOIN {schema}.RDCTRBCDATA T ON T.ORGID = I.ORGPERMID AND T.ISPRIMARY = 1 AND T.ENDDATE IS NULL
 JOIN {schema}.RDCTRBCMAP M ON M.ACTTRBCID = T.TRBCID
+WHERE {universe:I}
 QUALIFY ROW_NUMBER() OVER (PARTITION BY I.ESTPERMID ORDER BY T.STARTDATE DESC NULLS LAST, M.INDGRPTRBCID) = 1
 """,
 }
@@ -355,7 +361,7 @@ def qa_v2_consensus_query(columns=None) -> str:
     else:
         where_expire = " AND S.EFFECTIVEDATE >= DATEADD(DAY, -400, {{start}})"
     return ("\nSELECT " + ",\n       ".join(select) + "\nFROM {schema}.TRESUMPER S\n"
-            "WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5)\n"
+            "WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5) AND {universe:S}\n"
             "  AND S.EFFECTIVEDATE < {{end}}" + where_expire + "\n")
 
 
@@ -370,7 +376,7 @@ SELECT S.ESTPERMID, S.PERTYPE, S.PERENDDATE,
        DATEADD(MINUTE, -COALESCE(S.EFFECTIVEOFFSET, 0), S.EFFECTIVEDATE) AS EFFECTIVE_UTC,
        DATEADD(MINUTE, -COALESCE(S.EXPIREOFFSET, 0), S.EXPIREDATE) AS EXPIRE_UTC
 FROM {schema}.TRESUMPER S
-WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5)
+WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5) AND {universe:S}
   AND S.EFFECTIVEDATE < {{end}} AND COALESCE(S.EXPIREDATE, '2079-09-09') >= {{start}}
 """,
     "smart": """
@@ -379,7 +385,7 @@ SELECT S.ESTPERMID, S.PERTYPE, S.PERENDDATE,
        DATEADD(MINUTE, -COALESCE(S.EFFECTIVEOFFSET, 0), S.EFFECTIVEDATE) AS EFFECTIVE_UTC,
        DATEADD(MINUTE, -COALESCE(S.EXPIREOFFSET, 0), S.EXPIREDATE) AS EXPIRE_UTC
 FROM {schema}.TRESMARTSUMPER S
-WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5)
+WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5) AND {universe:S}
   AND S.EFFECTIVEDATE < {{end}} AND COALESCE(S.EXPIREDATE, '2079-09-09') >= {{start}}
 """,
     "smart_detail": """
@@ -388,7 +394,7 @@ SELECT S.ESTPERMID, S.PERTYPE, S.PERENDDATE, S.BROKERID, S.ESTEFFECTIVEDATE,
        DATEADD(MINUTE, -COALESCE(S.EFFECTIVEOFFSET, 0), S.EFFECTIVEDATE) AS EFFECTIVE_UTC,
        DATEADD(MINUTE, -COALESCE(S.EXPIREOFFSET, 0), S.EXPIREDATE) AS EXPIRE_UTC
 FROM {schema}.TRESMARTDETPER S
-WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5)
+WHERE S.MEASURE = {{measure}} AND S.ISPARENT = FALSE AND S.PERTYPE IN (3, 4, 5) AND {universe:S}
   AND S.EFFECTIVEDATE < {{end}} AND COALESCE(S.EXPIREDATE, '2079-09-09') >= {{start}}
 """,
 }

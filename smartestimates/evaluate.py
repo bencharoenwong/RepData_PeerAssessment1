@@ -93,23 +93,6 @@ def two_way_mean_test(values, clusters_a, clusters_b) -> tuple[float, float, flo
     return float(beta[0]), t, float(2 * stats.t.sf(abs(t), dof)), dof
 
 
-def clustered_mean_test(values, clusters) -> tuple[float, float, float, int]:
-    """Mean of ``values``, its cluster-robust t-stat, two-sided p-value (t with G-1 df), and G."""
-    v = pd.Series(np.asarray(values, float))
-    g = pd.Series(np.asarray(clusters)).astype(str)
-    ok = v.notna().to_numpy()
-    v, g = v[ok], g[ok]
-    n, n_clusters = len(v), g.nunique()
-    if n < 3 or n_clusters < 3:
-        return float(v.mean()) if n else float("nan"), float("nan"), float("nan"), int(n_clusters)
-    mean = float(v.mean())
-    sums = (v - mean).groupby(g.to_numpy()).sum()
-    var = float((sums ** 2).sum()) * n_clusters / (n_clusters - 1) / n ** 2
-    t = mean / np.sqrt(var) if var > 0 else float("nan")
-    p = float(2 * stats.t.sf(abs(t), n_clusters - 1)) if np.isfinite(t) else float("nan")
-    return mean, float(t), p, int(n_clusters)
-
-
 def report_quarter(announce_date: pd.Series) -> pd.Series:
     return announce_date.dt.year.astype(str) + "Q" + announce_date.dt.quarter.astype(str)
 

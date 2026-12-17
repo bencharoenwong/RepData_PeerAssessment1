@@ -23,6 +23,8 @@ python -m pytest                        # about two minutes
 python -m smartestimates discover --probes        # what the Snowflake database holds (read-only)
 python -m smartestimates simulate --out sim/      # synthetic data with WRDS column names
 python -m smartestimates run run.json             # estimates and signals from files or Snowflake
+python -m smartestimates pull run.json --out snap/    # save the database query results once...
+python -m smartestimates run snap/run.json            # ...and run from that snapshot as often as needed
 python -m smartestimates e2e --seeds 5            # the robustness study in docs/e2e_results.md
 ```
 
@@ -38,12 +40,16 @@ A run file (JSON or YAML):
   "dates": {"start": "2024-01-05", "end": "2026-12-04", "freq": "W-FRI"},
   "detail": true,
   "signals": true,
-  "output_dir": "smartestimates_out"
+  "workers": 4,
+  "output_dir": "smartestimates_out",
+  "output_format": "csv"
 }
 ```
 
 For Snowflake use `"source": {"type": "snowflake", "start": "2021-01-01", "end": "2026-12-31", "table_schema": "DBO"}`
 (see [Snowflake](#snowflake-qa-direct-ibes-v2)). For a single production date, use `"as_of": "2026-12-04"` instead of `"dates"`.
+`workers` is the number of engine processes (default 1; `null` = every CPU); `output_format` is
+`csv` (default), `csv.gz` or `parquet` (needs pyarrow).
 
 The run writes to the output folder:
 
@@ -51,6 +57,7 @@ The run writes to the output folder:
 - `detail.csv`
 - `quality.csv`: every dropped row, with the reason
 - `config.json`
+- `manifest.json`: what the run read and how (see [Repeatable runs](#repeatable-runs))
 
 `"mode": "consensus"` uses vendor consensus history instead of broker detail and writes
 `consensus_panel.csv`. `"signals": true` adds:
@@ -64,7 +71,8 @@ and writes only the requested dates. This also holds for a single production `as
 
 `source.mapping` can override any column name (see [data schema plan](data_schema.md)).
 
-From Python:
+From Python, `run_spec(spec)` runs a run file given as a dict and returns the tables and the
+manifest (`result.tables["signals"]`, `result.write(folder)`). Or step by step:
 
 ```python
 import pandas as pd
@@ -82,12 +90,75 @@ events = event_sample(add_forward_surprise(sig, data))
 print(signal_report(events, ["ps", "ps_firm_skill", "rev_4w", "peer_sue"], targets=("fwd_surprise",), by="season"))
 ```
 
+### Repeatable runs
+
+A database changes every day: new estimates arrive, history is backfilled, actuals are
+restated. A backtest read straight from it cannot be repeated exactly a week later. So the
+database is read in one step and everything else runs from what it returned:
+
+1. **`pull`** runs the run file's queries (several at once, each on its own connection; the
+   source's `workers`, default 4) and saves one file per table to the snapshot folder. It also writes:
+   - `snapshot.json`: the exact SQL and bind values, column types, row counts and a hash of each file;
+   - `run.json`: the same run file with its source pointing at the snapshot.
+2. **`run`** reads the snapshot (`"source": {"type": "snapshot", "path": "snap"}`). It checks every
+   file against its hash first: a file edited after the pull is refused. It writes
+   `manifest.json` next to the outputs, with:
+   - the package version, git commit and whether the code had uncommitted changes; Python, pandas and numpy versions;
+   - the run file and the full configuration (`config_id`);
+   - the source: snapshot, files with their hashes, or the hashes of the SQL that ran;
+   - a fingerprint (content hash) and row count of every input table after preparation, and of every output table;
+   - the quality log and the seconds each step took.
+
+The same inputs, configuration and code give the same output, row for row:
+
+- **Row order.** Rows are sorted by their content as they are loaded, so the order a database returns them in does not matter, ties included.
+- **Workers.** A run with any number of workers equals the serial run exactly.
+- **Tests.** `tests/test_repeatability.py` and `tests/test_pipeline.py` check both. They also check that a run from a snapshot equals a run straight from the database.
+
+Snapshots are Parquet when pyarrow is installed, else gzipped CSV. The column types are kept
+either way: codes keep their leading zeros, and a ticker "NA" stays a ticker. File sources keep
+key columns (ids, industry, currency) as text for the same reason.
+
+**A subset of securities.** `"universe"` in the source limits a run to some securities. Uses:
+
+- try a run on a few hundred names;
+- split a global run by region;
+- run several studies from one global snapshot.
+
+It takes a list of ids, which works for every source. For a database, it can also take a
+subquery, `{"universe": {"sql": "SELECT ESTPERMID FROM ..."}}`. The ids are checked: letters,
+digits, `_ . : -` only.
+
+### Scaling and parallelism
+
+| step | runs in | scales with |
+|---|---|---|
+| database queries (`pull`, or `run` from a database) | threads, one connection each (`source.workers`) | the slowest query |
+| load and prepare | one process | rows. Ids are parsed once per distinct value and their strings are shared, about 140 bytes per estimate row in memory |
+| skill records | `workers` processes, in chunks of targets | targets × brokers |
+| engine (`run(dates)`) | `workers` processes, in contiguous blocks of dates | dates × targets |
+| signals and their tests | one process | panel rows; seconds |
+
+On Linux, workers fork and share the prepared data without copying it. On macOS and Windows
+they start fresh, and each gets a copy (`SMARTESTIMATES_START_METHOD` overrides the choice).
+Measured times are in [Validation](#validation).
+
+**For a global history too large for memory,** split it by region with `universe` and run the
+parts separately. The trade-offs:
+
+- Each part measures broker skill from its own securities only, so a broker who covers two regions gets two skill histories.
+- Industry peer signals (`ind_rev_4w`, `peer_sue`) only use peers within the same part.
+- The signal tests have to be pooled across the parts' outputs afterwards.
+
+Splitting by date saves little memory, because each part still needs the years of history
+before its first date to measure skills.
+
 ---
 
 ## How it works
 
 ```
-source        files | in-memory frames | any SQL connection (Snowflake); discover checks it first
+source        files | snapshot (pull) | in-memory frames | any SQL connection (Snowflake); discover checks it first
   -> mapping  raw vendor columns -> canonical tables    (wrds, qa_v2, qa_legacy_us, canonical, run-file overrides)
   -> prepare  clean, dedupe, point-in-time guards, data-quality log
   -> engine   estimate(as_of) for one date, run(dates) for a backtest: the same code path
@@ -96,7 +167,7 @@ source        files | in-memory frames | any SQL connection (Snowflake); discove
        combine   consensus, filtered mean, recency, accuracy and decomposed estimates; predicted surprise
      or consensus_panel   vendor consensus history as it stood at each date (no broker detail needed)
   -> signals  scale-free signals per (date, target)
-  -> research forward surprises and returns; ICs, quantile spreads, Fama-MacBeth
+  -> research forward surprises and returns; ICs, quantile spreads, pooled rank regressions (signal_tests)
   -> evaluate / compare   score against actuals; reconcile with the vendor's consensus and StarMine tables
 ```
 
@@ -114,9 +185,11 @@ source        files | in-memory frames | any SQL connection (Snowflake); discove
 | `evaluate.py` | scoring by horizon, target-level significance test, predicted-surprise hit rates vs base rates |
 | `compare.py` | reconciliation with vendor tables; the team's 12-month-forward blend |
 | `signals.py` | trading signals from the engine output or from consensus history (`consensus_panel`) |
-| `research.py` | forward surprises and returns, event samples, rank IC, quantile spreads, Fama-MacBeth |
+| `research.py` | forward surprises and returns, event samples, rank IC, quantile spreads, pooled rank regressions; `signal_tests` runs the standard battery |
 | `discover.py` | what a database holds vs what the SQL needs; probes; rewritten queries |
 | `simulate.py` | synthetic I/B/E/S data with known skills, injectable data errors, consensus history and reacting prices |
+| `pipeline.py` | `run_spec` (a run file end to end), `pull_spec` (snapshots), manifests, typed table files |
+| `parallel.py` | process pools for the engine and skill records; same result as serial |
 | `e2e.py`, `cli.py` | robustness study; command line |
 
 **No look-ahead, by construction.** Every result at as-of date T uses only data
@@ -334,7 +407,7 @@ support. The panel is either the engine summary (broker detail) or `consensus_pa
 - **Statistics.** Signals and targets are ranked within each season or date.
   - `signal_report` gives the mean IC across groups, the top-minus-bottom quantile spread, and `ic_t`. `ic_t` is the t-stat of the pooled rank slope, clustered by security **and** by season.
   - `panel_regression` asks whether a signal adds anything next to others, e.g. `ps_skill` next to `ps_recency`, `rev_4w` and `sue`, with the same two-way clustering.
-  - **Why two-way clustering.** Per-season ICs averaged with Newey-West (`ic_t_groups`, and `fama_macbeth`'s t) assume the seasons are independent. When signal and target both carry persistent firm traits, the same firms line up every season. In a simulated null those t-stats rejected about 45% of the time at a nominal 5%; the two-way clustered ones rejected 1–4%.
+  - **Why two-way clustering.** Per-season ICs averaged with Newey-West (`ic_t_groups`, and Fama-MacBeth t-stats, which the package no longer computes for this reason) assume the seasons are independent. When signal and target both carry persistent firm traits, the same firms line up every season. In a simulated null those t-stats rejected about 45% of the time at a nominal 5%; the two-way clustered ones rejected 1–4%.
 
 ---
 
@@ -365,7 +438,7 @@ schema docs and should be confirmed on the data:
 ## Validation
 
 The full tables are in [`e2e_results.md`](e2e_results.md), with the raw rows in `e2e_results.*.csv`. Rebuild them with
-`python -m smartestimates e2e --seeds 5 --workers 4` (about 15 minutes on 4 cores). `--report-only` rebuilds the tables from the CSVs.
+`python -m smartestimates e2e --seeds 5 --workers 4` (about 12 minutes on 4 cores). `--report-only` rebuilds the tables from the CSVs.
 
 **Design.**
 
@@ -390,7 +463,7 @@ The full tables are in [`e2e_results.md`](e2e_results.md), with the raw rows in 
 | decomposed | −3.5% (5/5, 5.1) | **−5.3%** (5/5, 4.5) | −11.0% |
 | aligned | −6.3% (5/5, 4.8) | −9.1% (5/5, 4.3) | −15.8% |
 | null | −0.2% (4/5, 0.8) | −0.3% (3/5, 0.4) | −0.2% |
-| dirty | −3.3% (5/5, 4.8) | −5.0% (5/5, 4.2) | −10.1% |
+| dirty | −3.3% (5/5, 4.8) | −5.1% (5/5, 4.2) | −10.1% |
 | crash | −4.0% (5/5, 2.8) | −5.7% (5/5, 3.0) | −11.2% |
 | sparse | −1.4% (5/5, 2.3) | −2.4% (5/5, 2.1) | −4.6% |
 
@@ -446,9 +519,20 @@ So both parts of the decomposition carry information of their own when skills re
 
 - all 229 estimates dated on or after the actual were dropped;
 - 8,803 of 8,821 exact duplicates and 2,652 of 2,659 conflicts were removed (the rest were already dropped for another reason);
-- the 5,218 rows with split, decimal or sign errors produced 7,738 outlier exclusions across as-of dates. Whatever got through barely matters: weighting gains in the dirty world (−5.0%) match the clean world's (−5.3%).
+- the 5,218 rows with split, decimal or sign errors produced 7,612 outlier exclusions across as-of dates. Whatever got through barely matters: weighting gains in the dirty world (−5.1%) match the clean world's (−5.3%).
 
-**Scale.** A 1,200-firm, 700-broker universe (1.3M estimate rows) prepares in 14 s, builds skill records in 10 s, and costs 0.6 s per as-of date for 2,600 targets.
+**Scale.** A 1,200-firm, 700-broker universe (1.3M estimate rows, 2,600 targets per date):
+
+| step | 1 process | 4 processes |
+|---|---|---|
+| prepare | 8.1 s | 8.1 s (not parallel) |
+| skill records | 9.5 s | 5.1 s |
+| engine, per as-of date | 0.44 s | 0.19 s |
+
+- The 4-process results equal the serial ones exactly (checked in the run).
+- So the engine part of a six-year weekly backtest (313 dates) takes about 2.3 minutes serial, or 1 minute on 4 cores.
+- On the same universe, a year of weekly dates with its 400-day look-back grid (110 dates, 270,000 panel rows) takes 13 s in the engine on 4 cores. Then the signals take 1 s, the full signal tests 12 s and the manifest's fingerprints of every input under 1 s.
+- The audit cut preparation from 14 s and memory from about 585 to about 140 bytes per estimate row.
 
 ---
 
@@ -488,5 +572,5 @@ most worth revisiting on real data:
 - **Broker-level skill does not follow an analyst who moves.** StarMine's does.
 - **Revision clusters are inferred from the detail data.** `TRESMARTCLUSTERPER` could be read directly instead.
 - **Performance.** Skill records are computed once. Each as-of date costs a fraction of a second per few
-  thousand targets (see the scale test). A full multi-year global weekly backtest is long but
-  feasible; it can be parallelised by date.
+  thousand targets (see the scale test), and both spread over processes. A global history that
+  does not fit in memory has to be split by region (`universe`); nothing streams from disk.

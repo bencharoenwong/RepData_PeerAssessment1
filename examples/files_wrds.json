@@ -15,5 +15,6 @@
   "mode": "detail",
   "dates": {"start": "2018-01-05", "end": "2026-12-04", "freq": "W-FRI"},
   "signals": true,
+  "workers": 4,
   "output_dir": "signals_wrds_out"
 }

@@ -11,7 +11,7 @@ from smartestimates import DataBundle, EngineConfig, SmartEstimateEngine, prepar
 from smartestimates.cli import main
 from smartestimates.discover import default_queries, discover, referenced_columns
 from smartestimates.mappings import qa_v2_consensus_query, source_map_from_spec
-from smartestimates.research import (add_forward_returns, add_forward_surprise, event_sample, fama_macbeth,
+from smartestimates.research import (add_forward_returns, add_forward_surprise, event_sample, panel_regression,
                                      quantile_spread, rank_ic, signal_report, thin_dates)
 from smartestimates.signals import build_signals, consensus_panel
 
@@ -135,7 +135,7 @@ def test_returns_enter_after_the_signal_date_and_event_return_contains_the_repor
     assert second["entry_date"] == pd.Timestamp("2024-04-08") and np.isnan(second["event_ret"])
 
 
-def test_rank_ic_quantiles_and_fama_macbeth_recover_planted_effects():
+def test_rank_ic_quantiles_and_panel_regression_recover_planted_effects():
     rng = np.random.default_rng(0)
     rows = []
     for t, date in enumerate(pd.date_range("2024-01-05", periods=30, freq="W-FRI")):
@@ -147,12 +147,13 @@ def test_rank_ic_quantiles_and_fama_macbeth_recover_planted_effects():
     assert rank_ic(p, "a", "y").mean() > 0.3 and abs(rank_ic(p, "b", "y").mean()) < 0.05
     assert quantile_spread(p, "a", "y").mean() > 0.5
     assert len(quantile_spread(p, "flag", "y")) == 30               # ties share a bucket; top vs rest still defined
-    fm = fama_macbeth(p, ["a", "b"], "y").set_index("signal")
-    assert fm.loc["a", "t"] > 10 and abs(fm.loc["b", "t"]) < 3
+    p["security_id"] = np.tile(np.arange(200), 30).astype(str)
+    reg = panel_regression(p, ["a", "b"], "y").set_index("signal")
+    assert reg.loc["a", "t"] > 10 and abs(reg.loc["b", "t"]) < 3
     # A few huge target values must not decide the slopes (ranked target by default).
     q = p.copy()
     q.loc[q.index % 97 == 0, "y"] = 1e6 * np.sign(q.loc[q.index % 97 == 0, "b"])
-    robust = fama_macbeth(q, ["a", "b"], "y").set_index("signal")
+    robust = panel_regression(q, ["a", "b"], "y").set_index("signal")
     assert robust.loc["a", "t"] > 10 and robust.loc["a", "t"] > 3 * abs(robust.loc["b", "t"])
     rep = signal_report(p, ["a", "b"], targets=("y",))
     assert set(rep["signal"]) == {"a", "b"} and rep.set_index("signal").loc["a", "ic_t"] > 10
@@ -263,14 +264,14 @@ def test_fy_growth_uses_fy1_scale_and_an_empty_panel_is_fine():
 
 
 def test_snowflake_runs_load_only_the_tables_their_mode_uses(monkeypatch):
-    import smartestimates.cli as cli
     import smartestimates.sources as sources
+    from smartestimates.pipeline import sql_source
 
     monkeypatch.setattr(sources, "snowflake_connector", lambda *a, **k: (lambda: None))
     spec = {"type": "snowflake", "start": "2020-01-01", "end": "2021-01-01"}
-    cons, params = cli._source(spec, "consensus")
-    detail, _ = cli._source(spec, "detail")
+    cons, params = sql_source(spec, "consensus")
+    detail, _ = sql_source(spec, "detail")
     assert sorted(cons.queries) == ["actuals", "consensus", "securities"] and params["start"] == "2020-01-01"
     assert "consensus" not in detail.queries and "estimates" in detail.queries
-    chosen, _ = cli._source({**spec, "tables": ["actuals", "consensus"]}, "detail")
+    chosen, _ = sql_source({**spec, "tables": ["actuals", "consensus"]}, "detail")
     assert sorted(chosen.queries) == ["actuals", "consensus"]

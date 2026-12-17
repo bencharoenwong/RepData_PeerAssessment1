@@ -95,15 +95,10 @@ def combine(scored: pd.DataFrame, skills: pd.DataFrame, config: EngineConfig,
                 det[col] = np.nan
         det = object_ids(det[DETAIL_COLUMNS].sort_values(GROUP + ["estimator_id"], kind="mergesort").reset_index(drop=True))
         return pd.DataFrame(columns=SUMMARY_COLUMNS), det
-    target_info = (
-        c.groupby(GROUP, sort=False)
-        .agg(relative_period=("relative_period", "first"), industry=("industry", "first"),
-             level_scale=("level_scale", "first"), error_scale=("error_scale", "first"),
-             price=("price", "first"), trailing_abs=("trailing_abs", "first"),
-             cluster_start=("cluster_start", "first"), cluster_direction=("cluster_direction", "first"))
-        .reset_index()
-    )
-    counts = pd.crosstab([c[k] for k in GROUP], c["reason"]).reset_index()
+    info_cols = ["relative_period", "industry", "level_scale", "error_scale", "price", "trailing_abs",
+                 "cluster_start", "cluster_direction"]
+    target_info = c.groupby(GROUP, sort=False)[info_cols].first().reset_index()
+    counts = c.groupby(GROUP + ["reason"], sort=False).size().unstack("reason", fill_value=0).reset_index()
     counts.columns = [str(col) for col in counts.columns]
     summary = summary.merge(target_info, on=GROUP, how="left").merge(counts, on=GROUP, how="left")
     summary["n_included"] = summary.get("", pd.Series(0, index=summary.index)).fillna(0).astype(int)

@@ -25,6 +25,8 @@ report season). Two things make naive t-stats too large:
 ``ic_t`` and ``panel_regression`` therefore pool the ranked observations and cluster standard
 errors two ways, by security and by group, with min(clusters) - 1 degrees of freedom.
 ``ic_t_groups`` (Newey-West across per-group ICs) is kept for reference only.
+
+``signal_tests`` runs the standard battery; the command line and the study both use it.
 """
 from __future__ import annotations
 
@@ -233,44 +235,6 @@ def quantile_spread(panel: pd.DataFrame, signal: str, target: str, q: int = 5, m
     return pd.Series(hi - lo, index=ends.index).dropna()
 
 
-def fama_macbeth(panel: pd.DataFrame, signals, target: str, min_names: int = 20, lags: int = 1,
-                 by: str = "as_of", rank_target: bool = True) -> pd.DataFrame:
-    """Per-group regression of the target on cross-sectional signal ranks (scaled to [-0.5, 0.5]).
-
-    Its t-stats assume independent groups: with persistent firm traits in both the signal
-    and the target they are far too large (see the module notes). Prefer
-    ``panel_regression`` for inference; this is kept for the per-group slopes.
-
-    The slope of a signal is its effect holding the others fixed: use it to test whether
-    a new signal (say ps_firm_skill) adds information beyond known ones (rev_4w, sue).
-    The target is ranked too by default: a few extreme surprises (near-zero EPS, a bad
-    consensus) would otherwise decide every slope. Set ``rank_target=False`` for slopes in
-    the target's own units (e.g. returns).
-    """
-    cols = [s for s in signals if s in panel.columns]
-    d = _per_date(panel, [*cols, target], max(min_names, len(cols) + 3), by)
-    if d.empty or not cols:
-        return pd.DataFrame(columns=["signal", "slope", "t", "dates"])
-    ranks = d.groupby(by)[cols].rank(pct=True) - 0.5
-    ys = (d.groupby(by)[target].rank(pct=True) - 0.5) if rank_target else d[target]
-    coefs = []
-    for date, idx in d.groupby(by).groups.items():
-        x = np.column_stack([np.ones(len(idx)), ranks.loc[idx].to_numpy(float)])
-        y = ys.loc[idx].to_numpy(float)
-        if np.linalg.matrix_rank(x) < x.shape[1]:
-            continue
-        coefs.append(np.linalg.lstsq(x, y, rcond=None)[0][1:])
-    if len(coefs) < 3:
-        return pd.DataFrame(columns=["signal", "slope", "t", "dates"])
-    c = np.array(coefs)
-    rows = []
-    for k, name in enumerate(cols):
-        se = newey_west_se(c[:, k], lags)
-        rows.append({"signal": name, "slope": float(c[:, k].mean()),
-                     "t": float(c[:, k].mean() / se) if se > 0 else np.nan, "dates": len(c)})
-    return pd.DataFrame(rows)
-
-
 def _summ(series: pd.Series, lags: int) -> tuple[float, float]:
     if len(series) < 3:
         return float("nan"), float("nan")
@@ -307,3 +271,56 @@ def signal_report(panel: pd.DataFrame, signals, targets=("fwd_surprise", "event_
                          "q_spread": sp_mean, "q_spread_t": sp_t,
                          "names_per_group": float(used.groupby(by).size().mean()) if len(used) else np.nan})
     return pd.DataFrame(rows)
+
+
+# Joint regressions run by default, each wherever its signals exist: does skill weighting
+# add to recency, through which part, and which consensus signals carry their own information.
+DEFAULT_REGRESSIONS = {
+    "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
+    "skill_parts": ["ps_recency", "ps_industry_skill", "ps_firm_skill", "rev_4w", "sue", "peer_sue"],
+    "consensus": ["rev_4w", "breadth", "dispersion", "sue", "peer_sue"],
+}
+
+
+def signal_tests(sig: pd.DataFrame, data: PreparedData, signals=None, horizons=(5, 21, 63), event_days: int = 30,
+                 regressions: dict | None = None) -> dict[str, pd.DataFrame]:
+    """The standard battery of tests on a signal panel (the output of ``build_signals``).
+
+    Returns up to three tables:
+
+    * ``events``: ICs with the next surprise (event sample, one row per target, by report
+      season) and with the announcement return (tradable event sample; needs prices).
+    * ``regressions``: what each signal adds next to others (``panel_regression`` on the
+      event sample, for each model in ``regressions`` whose signals all exist).
+    * ``returns``: ICs with h-day returns, raw and industry-neutral, on dates h days apart
+      (needs prices).
+
+    One stock, one target (the nearest period) per date. t-stats are clustered by security
+    and by season or date. The command line and the robustness study both call this.
+    """
+    from .signals import SIGNALS
+
+    names = [s for s in (signals or SIGNALS) if s in sig.columns]
+    one = one_per_security(add_forward_surprise(sig, data))
+    if data.prices is not None:
+        one = add_forward_returns(one, data, horizons=horizons, event_days=event_days)
+    out: dict[str, pd.DataFrame] = {}
+    events = event_sample(one, max_days=event_days)
+    if len(events):
+        reports = [signal_report(events, names, targets=("fwd_surprise",), by="season")]
+        if "event_ret" in one.columns:
+            reports.append(signal_report(event_sample(one, max_days=event_days, tradable=True), names,
+                                         targets=("event_ret",), by="season"))
+        out["events"] = pd.concat(reports, ignore_index=True)
+        models = regressions if regressions is not None else DEFAULT_REGRESSIONS
+        regs = [panel_regression(events, cols, "fwd_surprise", by="season").assign(model=name)
+                for name, cols in models.items() if all(c in events.columns for c in cols)]
+        if regs:
+            out["regressions"] = pd.concat(regs, ignore_index=True)
+    rets = [f"ret_{h}d" for h in horizons if f"ret_{h}d" in one.columns]
+    if rets:
+        one = neutralize(one, rets)
+        out["returns"] = pd.concat(
+            [signal_report(thin_dates(one, h), names, targets=(f"ret_{h}d", f"ret_{h}d_industry_neutral"))
+             for h in horizons if f"ret_{h}d" in one.columns], ignore_index=True)
+    return out

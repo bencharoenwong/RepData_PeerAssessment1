@@ -1,7 +1,8 @@
-"""Command line: ``python -m smartestimates {discover,run,simulate,e2e}``.
+"""Command line: ``python -m smartestimates {discover,pull,run,simulate,e2e}``.
 
 discover  what the database holds, which path it supports, open questions (read-only)
-run       estimates and/or trading signals from a JSON/YAML run file
+pull      save a run file's database query results to a snapshot folder (snapshot.json)
+run       estimates and/or trading signals from a JSON/YAML run file (+ manifest.json)
 simulate  write a synthetic I/B/E/S-style dataset (WRDS column names) to a folder
 e2e       run the end-to-end robustness study and write the measured tables
 
@@ -15,15 +16,20 @@ A run file (JSON or YAML)::
       "mode": "detail",                  # or "consensus": vendor consensus history only
       "engine": {"combine": {"method": "decomposed"}},
       "dates": {"start": "2024-01-05", "end": "2026-12-04", "freq": "W-FRI"},
-      "signals": true,                   # signals.csv (+ research reports when actuals allow)
-      "output_dir": "smartestimates_out"
+      "signals": true,                   # signals + the standard signal tests
+      "workers": 4,                      # engine processes (null = every CPU; default 1)
+      "output_dir": "smartestimates_out",
+      "output_format": "csv"             # or "csv.gz", "parquet"
     }
 
 Snowflake: ``"source": {"type": "snowflake", "table_schema": "DBO", "start": "2021-01-01",
 "end": "2026-12-31", "tables": ["actuals", "consensus", "securities"], "queries":
-"discover_out/queries.json"}`` with credentials in SNOWFLAKE_* environment variables.
-``mapping`` may be a name or {"base": "qa_v2", "tables": {...overrides...}}: see
-mappings.source_map_from_spec and docs/data_schema.md.
+"discover_out/queries.json", "universe": ["4295905573", ...], "workers": 4}`` with
+credentials in SNOWFLAKE_* environment variables (``workers`` here = queries at once).
+Repeatable runs: ``pull run.json --out snap/`` once, then ``run snap/run.json`` (source
+``{"type": "snapshot", "path": "snap"}``) as often as needed. ``mapping`` may be a name or
+{"base": "qa_v2", "tables": {...overrides...}}: see mappings.source_map_from_spec and
+docs/data_schema.md.
 """
 from __future__ import annotations
 
@@ -54,154 +60,36 @@ def _load(path: str) -> dict:
     return json.loads(text)
 
 
-def _queries(spec) -> dict:
-    if spec is None:
-        return {}
-    if isinstance(spec, str):
-        return json.loads(Path(spec).read_text(encoding="utf-8"))
-    return dict(spec)
-
-
-def _source(spec: dict, mode: str = "detail"):
-    from .mappings import QA_V2_QUERIES, source_map_from_spec
-    from .sources import FileSource, snowflake_source
-
-    kind = spec.get("type", "files")
-    mapping_spec = spec.get("mapping", "wrds" if kind == "files" else "qa_v2")
-    if kind == "files":
-        if isinstance(mapping_spec, str) and spec.get("mapping_options"):
-            mapping_spec = {"base": mapping_spec, "options": spec["mapping_options"]}
-        return FileSource(spec["paths"], source_map_from_spec(mapping_spec)), {}
-    if kind == "snowflake":
-        if isinstance(mapping_spec, str) and mapping_spec == "qa_v2":
-            mapping_spec = {"base": "qa_v2", "options": {"strict_pit": spec.get("strict_pit", False)}}
-        queries = _queries(spec.get("queries"))
-        tables = spec.get("tables")
-        available = {**QA_V2_QUERIES, **queries}
-        if tables is None:
-            # Load only what the mode uses: consensus mode needs no broker detail, and detail
-            # mode does not read the consensus history (one failing query would stop the run).
-            wanted = (("actuals", "consensus", "securities", "prices") if mode == "consensus"
-                      else ("estimates", "actuals", "securities", "stops", "exclusions", "prices"))
-            tables = [t for t in wanted if t in available]
-        src = snowflake_source(queries=queries, mapping=source_map_from_spec(mapping_spec),
-                               table_schema=spec.get("table_schema", "DBO"), measure=spec.get("measure", 9),
-                               tables=tables)
-        return src, {"start": spec["start"], "end": spec["end"]}
-    raise ValueError(f"unknown source type {kind!r} (use 'files' or 'snowflake')")
-
-
-def _dates(spec: dict):
-    if "as_of" in spec:
-        return [spec["as_of"]]
-    d = spec["dates"]
-    return pd.date_range(d["start"], d["end"], freq=d.get("freq", "W-FRI"))
-
-
-# Joint regressions run by default, each where its signals exist: does skill weighting add
-# to recency, through which part, and which consensus signals carry separate information.
-FM_DEFAULT = {
-    "skill": ["ps_recency", "ps_skill", "rev_4w", "sue", "peer_sue"],
-    "skill_parts": ["ps_recency", "ps_industry_skill", "ps_firm_skill", "rev_4w", "sue", "peer_sue"],
-    "consensus": ["rev_4w", "breadth", "dispersion", "sue", "peer_sue"],
-}
-
-
-def research_outputs(sig: pd.DataFrame, data, out: Path, research: dict) -> list[str]:
-    """Signal tests next to the signals: event-level (by report season) and on returns."""
-    from .research import (add_forward_returns, add_forward_surprise, event_sample, neutralize,
-                           one_per_security, panel_regression, signal_report, thin_dates)
-    from .signals import SIGNALS
-
-    names = [s for s in SIGNALS if s in sig.columns]
-    written = []
-    horizons = tuple(research.get("horizons", (5, 21, 63)))
-    one = one_per_security(add_forward_surprise(sig, data))       # one target per stock and date
-    if data.prices is not None:
-        one = add_forward_returns(one, data, horizons=horizons, event_days=research.get("event_days", 30))
-    events = event_sample(one, max_days=research.get("event_days", 30))
-    if len(events):
-        reports = [signal_report(events, names, targets=("fwd_surprise",), by="season")]
-        if "event_ret" in one.columns:
-            trades = event_sample(one, max_days=research.get("event_days", 30), tradable=True)
-            reports.append(signal_report(trades, names, targets=("event_ret",), by="season"))
-        pd.concat(reports, ignore_index=True).to_csv(out / "signal_report_events.csv", index=False)
-        written.append("signal_report_events.csv")
-        models = research.get("regressions", FM_DEFAULT)
-        if isinstance(models, list):
-            models = {"custom": models}
-        regs = [panel_regression(events, cols, "fwd_surprise", by="season").assign(model=name)
-                for name, cols in models.items() if all(c in events.columns for c in cols)]
-        if regs:
-            pd.concat(regs, ignore_index=True).to_csv(out / "signal_regressions.csv", index=False)
-            written.append("signal_regressions.csv")
-    rets = [f"ret_{h}d" for h in horizons if f"ret_{h}d" in one.columns]
-    if rets:
-        one = neutralize(one, rets)
-        reports = [signal_report(thin_dates(one, h), names, targets=(f"ret_{h}d", f"ret_{h}d_industry_neutral"), lags=1)
-                   for h in horizons]
-        pd.concat(reports, ignore_index=True).to_csv(out / "signal_report_returns.csv", index=False)
-        written.append("signal_report_returns.csv")
-    return written
-
-
 def cmd_run(args) -> int:
-    from .config import EngineConfig
-    from .engine import SmartEstimateEngine
-    from .prepare import prepare
-    from .signals import build_signals, consensus_panel, history_dates
+    from .pipeline import run_spec
 
     spec = _load(args.config)
-    cfg = EngineConfig.from_dict(spec.get("engine"))
-    mode = spec.get("mode", "detail")
-    if mode not in ("detail", "consensus"):
-        raise ValueError("mode must be 'detail' or 'consensus'")
-    source, params = _source(spec["source"], mode)
-    bundle = source.load(**params)
-    if mode == "consensus":
-        bundle.estimates = None
-    data = prepare(bundle, cfg)
-    dates = pd.DatetimeIndex(sorted({pd.Timestamp(d).normalize() for d in _dates(spec)}))
-    # Signals read the panel's own history (revisions, surprises): build it over a look-back
-    # grid and report only the requested dates.
-    run_dates = (history_dates(dates, spec.get("research", {}).get("lookback_days", 400))
-                 if spec.get("signals") else dates)
+    if args.workers is not None:
+        spec["workers"] = args.workers
+    result = run_spec(spec, progress=lambda i, n: print(f"\r{i}/{n} as-of dates", end="", file=sys.stderr))
+    print(file=sys.stderr)
     out = Path(spec.get("output_dir", "smartestimates_out"))
-    out.mkdir(parents=True, exist_ok=True)
-    written = []
-    if mode == "detail":
-        engine = SmartEstimateEngine(data, cfg)
-        res = engine.run(run_dates, detail=bool(spec.get("detail")),
-                         progress=lambda i, n: print(f"\r{i}/{n} as-of dates", end="", file=sys.stderr))
-        print(file=sys.stderr)
-        panel = res.summary
-        panel.loc[panel["as_of"].isin(dates)].to_csv(out / "summary.csv", index=False)
-        written.append("summary.csv")
-        if res.detail is not None:
-            res.detail.loc[res.detail["as_of"].isin(dates)].to_csv(out / "detail.csv", index=False)
-            written.append("detail.csv")
-    else:
-        panel = consensus_panel(data, run_dates, cfg)
-        panel.loc[panel["as_of"].isin(dates)].to_csv(out / "consensus_panel.csv", index=False)
-        written.append("consensus_panel.csv")
-    if spec.get("signals"):
-        sig = build_signals(panel, data)
-        sig = sig.loc[sig["as_of"].isin(dates)].reset_index(drop=True)
-        sig.to_csv(out / "signals.csv", index=False)
-        written.append("signals.csv")
-        written += research_outputs(sig, data, out, spec.get("research", {}))
-    data.quality.to_csv(out / "quality.csv", index=False)
-    (out / "config.json").write_text(json.dumps({"config_id": cfg.config_id, "mode": mode, **cfg.to_dict()},
-                                                indent=2, default=str))
-    print(f"{int(panel['as_of'].isin(dates).sum()):,} rows for {len(dates)} as-of dates ({mode}) -> {out}/: {', '.join(written)} "
-          f"(config {cfg.config_id})")
+    written = result.write(out, spec.get("output_format", "csv"))
+    m = result.manifest
+    panel = next(iter(m["outputs"].values()))
+    print(f"{panel['rows']:,} rows for {m['dates']['count']} as-of dates ({m['mode']}, {m['workers']} workers, "
+          f"{sum(m['seconds'].values()):.0f}s) -> {out}/: {', '.join(written)} (config {m['config_id']})")
+    return 0
+
+
+def cmd_pull(args) -> int:
+    from .pipeline import pull_spec
+
+    snap = pull_spec(_load(args.config), args.out, args.format)
+    rows = ", ".join(f"{t} {v['rows']:,}" for t, v in snap["tables"].items())
+    print(f"pulled {rows} in {snap['seconds']}s -> {args.out}/ (snapshot.json; run it with "
+          f"`python -m smartestimates run {Path(args.out) / 'run.json'}`)")
     return 0
 
 
 def cmd_discover(args) -> int:
-    from .discover import discover
-
-    from .discover import default_queries
+    from .discover import default_queries, discover
+    from .pipeline import _queries
 
     spec = _load(args.config)["source"] if args.config else {"type": "snowflake"}
     kind = spec.get("type", "snowflake")
@@ -274,7 +162,7 @@ def cmd_e2e(args) -> int:
     rows.to_csv(out.with_suffix(".rows.csv"), index=False)
     signals.to_csv(out.with_suffix(".signals.csv"), index=False)
     diags.assign(injected=diags["injected"].map(json.dumps)).to_csv(out.with_suffix(".diagnostics.csv"), index=False)
-    scale = None if args.quick else scale_test()
+    scale = None if args.quick else scale_test(workers=args.workers)
     if scale:
         out.with_suffix(".scale.json").write_text(json.dumps(scale, indent=2, default=float))
     out.write_text(report_tables(rows, diags, scale, signals), encoding="utf-8")
@@ -292,8 +180,15 @@ def main(argv=None) -> int:
     d.add_argument("--counts", action="store_true", help="count rows per table")
     d.add_argument("--out", default="discover_out")
     d.set_defaults(fn=cmd_discover)
+    pl = sub.add_parser("pull", help="save a run file's database query results to a snapshot folder")
+    pl.add_argument("config", help="run file with a 'snowflake' (or 'sqlite') source")
+    pl.add_argument("--out", required=True, help="snapshot folder (one file per table + snapshot.json + run.json)")
+    pl.add_argument("--format", default="auto", choices=["auto", "parquet", "csv", "csv.gz"],
+                    help="auto = parquet when pyarrow is installed, else csv.gz")
+    pl.set_defaults(fn=cmd_pull)
     r = sub.add_parser("run", help="estimates and signals from a JSON/YAML run file")
     r.add_argument("config", help=f"run file, e.g. {json.dumps(RUN_FILE_EXAMPLE)}")
+    r.add_argument("--workers", type=int, help="processes for the engine (0 = every CPU); overrides the run file")
     r.set_defaults(fn=cmd_run)
     s = sub.add_parser("simulate", help="write a synthetic dataset")
     s.add_argument("--scenario", default="decomposed")

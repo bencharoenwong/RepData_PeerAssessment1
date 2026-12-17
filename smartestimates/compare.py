@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .mappings import _V2_PERTYPE
-from .schema import TARGET, as_id, as_of_day, to_day
+from .schema import TARGET, as_id, as_of_day, asof_rows, to_day
 
 KEYS = TARGET + ["as_of"]
 
@@ -56,15 +56,13 @@ def reference_as_of(ref: pd.DataFrame, dates, keys=TARGET, effective_col: str = 
 
     Same-day versions resolve to the day's last one (see ``latest_versions``).
     """
-    dates = pd.DatetimeIndex(sorted({as_of_day(d) for d in dates}))
     keys = list(keys)
     ref = latest_versions(ref, keys, effective_col, expire_col)
     if "period_end" in ref.columns:
         ref["period_end"] = to_day(ref["period_end"])
-    grid = ref[keys].drop_duplicates().merge(pd.DataFrame({"as_of": dates}), how="cross")
-    right = ref.sort_values(effective_col, kind="mergesort")
-    m = pd.merge_asof(grid.sort_values("as_of", kind="mergesort"), right, left_on="as_of",
-                      right_on=effective_col, by=keys, direction="backward")
+    last_date = max(as_of_day(d) for d in dates) if len(dates) else None
+    until = ref[expire_col].fillna(last_date) if last_date is not None else None
+    m = asof_rows(ref, keys, effective_col, dates, until=until)
     valid = m[effective_col].notna() & (m[expire_col].isna() | (m[expire_col] > m["as_of"]))
     return m.loc[valid.to_numpy()].reset_index(drop=True)
 

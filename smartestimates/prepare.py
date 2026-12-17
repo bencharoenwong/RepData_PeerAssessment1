@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .config import EngineConfig
-from .schema import TARGET, DataBundle, conform, empty
+from .schema import TARGET, DataBundle, _by_unique, conform, empty, intern_strings
 
 _BUCKET_SHIFT_DAYS = {"FQ": 45, "FS": 91, "FY": 182}
 
@@ -49,15 +49,24 @@ class _QualityLog:
 def period_bucket(period_type: pd.Series, period_end: pd.Series) -> pd.Series:
     """Calendar period a fiscal period mostly covers ('2024Q1', '2024H2', '2024').
 
-    Lets firms with different fiscal calendars be compared within an industry.
+    Lets firms with different fiscal calendars be compared within an industry. Computed
+    as integer codes and labelled once per distinct bucket.
     """
     shift = period_type.map(_BUCKET_SHIFT_DAYS).fillna(45)
     mid = period_end - pd.to_timedelta(shift, unit="D")
-    year = mid.dt.year.astype("Int64").astype(str)
-    quarter = year + "Q" + mid.dt.quarter.astype("Int64").astype(str)
-    half = year + "H" + np.where(mid.dt.month > 6, "2", "1")
-    out = np.where(period_type == "FY", year, np.where(period_type == "FS", half, quarter))
-    return pd.Series(out, index=period_end.index, dtype=object).where(period_end.notna(), np.nan)
+    month = mid.dt.month.to_numpy(float)
+    part = np.where(period_type.to_numpy() == "FY", 0,
+                    np.where(period_type.to_numpy() == "FS", np.where(month > 6, 2, 1), 3 + (month - 1) // 3))
+    code = pd.Series(mid.dt.year.to_numpy(float) * 10 + part, index=period_end.index)
+
+    def label(codes):
+        out = []
+        for c in codes:
+            y, r = divmod(int(c), 10)
+            out.append(str(y) if r == 0 else f"{y}H{r}" if r <= 2 else f"{y}Q{r - 2}")
+        return np.array(out, dtype=object)
+
+    return pd.Series(_by_unique(code, label), index=period_end.index, dtype=object)
 
 
 def bucket_last_period_end(period_type: pd.Series, period_end: pd.Series) -> pd.Series:
@@ -129,9 +138,9 @@ def prepare(bundle: DataBundle, config: EngineConfig | None = None) -> PreparedD
     est["available_date"] = est["available_date"].fillna(est["estimate_date"])
     est["available_date"] = est[["available_date", "estimate_date"]].max(axis=1)
     if dc.estimator_level == "analyst":
-        est["estimator_id"] = np.where(
+        est["estimator_id"] = intern_strings(pd.Series(np.where(
             est["analyst_id"].notna(), est["broker_id"] + "|" + est["analyst_id"].astype(str), est["broker_id"]
-        )
+        ), index=est.index))
     else:
         est["estimator_id"] = est["broker_id"]
 

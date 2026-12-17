@@ -23,7 +23,7 @@ import pandas as pd
 
 from .config import EngineConfig
 from .prepare import PreparedData
-from .schema import TARGET, as_of_day, normalize_keys, object_ids
+from .schema import TARGET, as_of_day, asof_rows, normalize_keys
 from .snapshot import label_relative_periods
 
 KEYS = TARGET + ["as_of"]
@@ -80,14 +80,6 @@ def history_dates(dates, lookback_days: int = 400, freq: str = "W-FRI") -> pd.Da
     return d.union(pd.date_range(d.min() - pd.Timedelta(days=lookback_days), d.max(), freq=freq))
 
 
-def _ranges(lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Row index and position for every integer in [lo, hi) per row (vectorised ranges)."""
-    n = np.clip(hi - lo, 0, None)
-    rows = np.repeat(np.arange(len(n)), n)
-    pos = np.repeat(lo, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
-    return rows, pos
-
-
 def consensus_panel(data: PreparedData, dates, config: EngineConfig | None = None,
                     max_staleness_days: int | None = None, lookback_days: int = 400) -> pd.DataFrame:
     """Vendor consensus as it stood at each date, one row per unreported target.
@@ -107,24 +99,12 @@ def consensus_panel(data: PreparedData, dates, config: EngineConfig | None = Non
     cons = data.consensus
     if cons is None or cons.empty:
         raise ValueError("no consensus history in the prepared data (load a 'consensus' table)")
-    grid_dates = pd.DatetimeIndex(sorted({as_of_day(d) for d in dates}))
-
-    # Date grid per target, only over the span where the target can be alive.
-    span = cons.groupby(TARGET, sort=False).agg(first=("as_of", "min"), last=("as_of", "max"),
-                                                announce=("announce_date", "first")).reset_index()
-    end = span["last"] + pd.Timedelta(days=lookback_days)
-    end = end.where(span["announce"].isna() | (span["announce"] > end), span["announce"])
-    cap = span["period_end"] + pd.Timedelta(days=cfg.filters.max_unreported_days)
-    end = end.where(end <= cap, cap)
-    lo = grid_dates.searchsorted(span["first"].to_numpy(), side="left")
-    hi = grid_dates.searchsorted(end.to_numpy(), side="right")
-    rows, pos = _ranges(lo, hi)
-    grid = object_ids(span.iloc[rows][TARGET].reset_index(drop=True))
-    grid["as_of"] = grid_dates[pos]
-
-    right = cons.rename(columns={"as_of": "consensus_date"}).sort_values("consensus_date", kind="mergesort")
-    p = pd.merge_asof(grid.sort_values("as_of", kind="mergesort"), right, left_on="as_of",
-                      right_on="consensus_date", by=TARGET, direction="backward")
+    # The latest row per target at each date, over the span where the target can be alive.
+    last = cons.groupby(TARGET, sort=False)["as_of"].transform("max") + pd.Timedelta(days=lookback_days)
+    until = last.where(cons["announce_date"].isna() | (cons["announce_date"] > last), cons["announce_date"])
+    cap = cons["period_end"] + pd.Timedelta(days=cfg.filters.max_unreported_days)
+    until = until.where(until <= cap, cap)
+    p = asof_rows(cons.rename(columns={"as_of": "consensus_date"}), TARGET, "consensus_date", dates, until=until)
     age = (p["as_of"] - p["consensus_date"]).dt.days
     fresh = p["valid_to"].isna() & (age <= max_staleness_days if max_staleness_days is not None else True)
     alive = (p["consensus_date"].notna()

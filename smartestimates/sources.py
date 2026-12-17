@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
@@ -16,6 +17,22 @@ from .mappings import QA_V2_QUERIES, SourceMap, qa_v2
 from .schema import DataBundle
 
 _PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
+_UNIVERSE = re.compile(r"\{universe:(\w+)(?:\.(\w+))?\}")
+_ID = re.compile(r"[A-Za-z0-9_.:-]+")
+
+
+def universe_clause(universe) -> str | None:
+    """SQL for the securities to load: a list of ids (checked: letters, digits, _ . : -) or
+    {"sql": "SELECT ESTPERMID FROM ..."} (your own subquery). None = every security."""
+    if universe is None:
+        return None
+    if isinstance(universe, Mapping):
+        return str(universe["sql"])
+    ids = [str(u) for u in universe]
+    bad = [u for u in ids if not _ID.fullmatch(u)]
+    if bad or not ids:
+        raise ValueError(f"universe ids must be letters, digits, _ . : - (got {bad[:3] or 'none'})")
+    return ", ".join(f"'{u}'" for u in ids)
 
 
 class FrameSource:
@@ -28,13 +45,21 @@ class FrameSource:
         return self.mapping.apply(self.tables)
 
 
-def read_table(path: str | Path, **kwargs) -> pd.DataFrame:
+def read_table(path: str | Path, text_columns=(), **kwargs) -> pd.DataFrame:
+    """A table from .csv(.gz), .parquet or .xlsx. ``text_columns`` (any case) are read as text,
+    so codes keep their leading zeros ("0100" stays "0100", not 100)."""
     p = str(path).lower()
-    if p.endswith((".csv", ".csv.gz", ".txt")):
+    is_csv, is_excel = p.endswith((".csv", ".csv.gz", ".txt")), p.endswith((".xlsx", ".xls"))
+    if text_columns and (is_csv or is_excel) and "dtype" not in kwargs:
+        header = (pd.read_csv(path, nrows=0, **{k: v for k, v in kwargs.items() if k in ("sep", "encoding")})
+                  if is_csv else pd.read_excel(path, nrows=0, **{k: v for k, v in kwargs.items() if k == "sheet_name"}))
+        wanted = {str(c).upper() for c in text_columns}
+        kwargs = {**kwargs, "dtype": {c: str for c in header.columns if str(c).upper() in wanted}}
+    if is_csv:
         return pd.read_csv(path, low_memory=False, **kwargs)
     if p.endswith(".parquet"):
         return pd.read_parquet(path, **kwargs)
-    if p.endswith((".xlsx", ".xls")):
+    if is_excel:
         return pd.read_excel(path, **kwargs)
     raise ValueError(f"unsupported file type: {path} (use .csv, .csv.gz, .parquet or .xlsx)")
 
@@ -46,15 +71,23 @@ class FileSource:
         self.paths, self.mapping, self.read_kwargs = dict(paths), mapping, read_kwargs
 
     def load(self) -> DataBundle:
-        return self.mapping.apply({name: read_table(p, **self.read_kwargs) for name, p in self.paths.items()})
+        def read(name, path):
+            tm = getattr(self.mapping, name, None)
+            return read_table(path, tm.text_columns() if tm is not None else (), **self.read_kwargs)
+
+        return self.mapping.apply({name: read(name, p) for name, p in self.paths.items()})
 
 
-def render(sql: str, params: Mapping[str, Any], paramstyle: str, schema: str | None = None) -> tuple[str, Any]:
-    """Turn ``{{name}}`` placeholders into the driver's bind style; ``{schema}`` is substituted."""
+def render(sql: str, params: Mapping[str, Any], paramstyle: str, schema: str | None = None,
+           universe: str | None = None) -> tuple[str, Any]:
+    """Turn ``{{name}}`` placeholders into the driver's bind style; ``{schema}`` is substituted,
+    and ``{universe:X}`` becomes ``X.ESTPERMID IN (<universe>)`` (``{universe:X.TICKER}``:
+    another id column), or TRUE without a universe."""
     if schema is not None:
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$.]*", schema):
             raise ValueError(f"invalid schema name: {schema!r}")
         sql = sql.replace("{schema}", schema)
+    sql = _UNIVERSE.sub(lambda m: f"{m.group(1)}.{m.group(2) or 'ESTPERMID'} IN ({universe})" if universe else "TRUE", sql)
     names = _PLACEHOLDER.findall(sql)
     missing = sorted(set(names) - set(params))
     if missing:
@@ -92,23 +125,49 @@ def _fetch(conn, sql: str, bound) -> pd.DataFrame:
 class SQLSource:
     """Any DB-API 2.0 connection plus one query per table (placeholders ``{{name}}``).
 
-    ``connect`` is a connection or a zero-argument factory (closed after loading).
+    ``connect`` is a connection or a zero-argument factory. With a factory, each query gets
+    its own connection (closed afterwards) and up to ``workers`` queries run at once.
+    ``universe``: optional securities filter for ``{universe:X}`` placeholders (see
+    ``universe_clause``), e.g. to try a run on 200 stocks or to split a global run by region.
     """
 
     def __init__(self, connect, queries: Mapping[str, str], mapping: SourceMap,
-                 paramstyle: str = "named", schema: str | None = None, params: Mapping[str, Any] | None = None):
+                 paramstyle: str = "named", schema: str | None = None, params: Mapping[str, Any] | None = None,
+                 universe=None, workers: int = 1):
         self.connect, self.queries, self.mapping = connect, dict(queries), mapping
         self.paramstyle, self.schema, self.params = paramstyle, schema, dict(params or {})
+        self.universe, self.workers = universe_clause(universe), workers
+
+    def rendered(self, **params) -> dict[str, tuple[str, Any]]:
+        """The exact SQL and bind values each query will run with (also recorded by ``pull``)."""
+        p = {**self.params, **params}
+        return {name: render(sql, p, self.paramstyle, self.schema, self.universe) for name, sql in self.queries.items()}
 
     def fetch(self, **params) -> dict[str, pd.DataFrame]:
-        p = {**self.params, **params}
-        owned = not hasattr(self.connect, "cursor")   # a live connection, or a factory for one
-        conn = self.connect() if owned else self.connect
-        try:
-            return {name: _fetch(conn, *render(sql, p, self.paramstyle, self.schema)) for name, sql in self.queries.items()}
-        finally:
-            if owned:
+        jobs = self.rendered(**params)
+        owned = not hasattr(self.connect, "cursor")   # a factory for connections, not a live one
+
+        def run(name, conn):
+            try:
+                return _fetch(conn, *jobs[name])
+            except Exception as exc:
+                raise RuntimeError(f"query {name!r} failed: {exc}") from exc
+
+        if not owned:
+            return {name: run(name, self.connect) for name in jobs}
+
+        def own(name):
+            conn = self.connect()
+            try:
+                return run(name, conn)
+            finally:
                 conn.close()
+
+        if self.workers > 1 and len(jobs) > 1:
+            with ThreadPoolExecutor(max_workers=min(self.workers, len(jobs))) as pool:
+                frames = dict(zip(jobs, pool.map(own, jobs)))
+            return {name: frames[name] for name in jobs}
+        return {name: own(name) for name in jobs}
 
     def load(self, **params) -> DataBundle:
         return self.mapping.apply(self.fetch(**params))
@@ -135,12 +194,14 @@ def snowflake_connector(connect_kwargs: Mapping[str, Any] | None = None) -> Call
 
 def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMap | None = None,
                      table_schema: str = "DBO", strict_pit: bool = False, measure: int = 9,
-                     connect_kwargs: Mapping[str, Any] | None = None, tables=None) -> SQLSource:
+                     connect_kwargs: Mapping[str, Any] | None = None, tables=None, universe=None,
+                     workers: int = 4) -> SQLSource:
     """QA Direct I/B/E/S v2 on Snowflake. Call ``.load(start=..., end=...)``.
 
     ``queries`` replace the default ones by name (e.g. a consensus query written by
     ``discover``); ``tables`` keeps only those queries (e.g. ["actuals", "consensus",
-    "securities"] when there is no broker detail).
+    "securities"] when there is no broker detail); ``universe`` restricts the securities;
+    ``workers`` queries run at once, each on its own connection.
     """
     q = {**QA_V2_QUERIES, **dict(queries or {})}
     if tables is not None:
@@ -149,4 +210,5 @@ def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMa
             raise KeyError(f"no query for tables {sorted(unknown)} (have {sorted(q)})")
         q = {k: v for k, v in q.items() if k in set(tables)}
     return SQLSource(snowflake_connector(connect_kwargs), q, mapping or qa_v2(strict_pit=strict_pit),
-                     paramstyle="pyformat", schema=table_schema, params={"measure": measure})
+                     paramstyle="pyformat", schema=table_schema, params={"measure": measure},
+                     universe=universe, workers=workers)

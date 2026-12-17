@@ -39,6 +39,7 @@ import numpy as np
 import pandas as pd
 
 from .config import EngineConfig
+from .parallel import map_chunks, resolve_workers
 from .prepare import PreparedData, bucket_last_period_end
 from .schema import TARGET, as_of_day
 from .snapshot import apply_exclusions, candidates_for_points
@@ -52,15 +53,38 @@ def industry_key(df: pd.DataFrame) -> pd.Series:
     return df["industry"].astype(object).where(df["industry"].notna(), "SEC:" + df["security_id"].astype(str))
 
 
-def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int = 20000) -> pd.DataFrame:
-    """Included estimates at each evaluation offset before each reported actual, with scaled errors."""
-    sk = config.skill
+def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int = 20000,
+                    workers: int | None = 1) -> pd.DataFrame:
+    """Included estimates at each evaluation offset before each reported actual, with scaled errors.
+
+    Reported targets are scored in independent chunks; ``workers`` > 1 spreads them over
+    processes with the same result as the serial run.
+    """
     act = data.actuals
     if act.empty or data.estimates.empty:
         return pd.DataFrame()
+    n = int(act["actual_value"].notna().sum())
+    workers = resolve_workers(workers)
+    if workers > 1:
+        chunk_targets = max(1, min(chunk_targets, -(-n // (workers * 2))))
+    starts = list(range(0, n, chunk_targets))
+    parts = map_chunks(_score_chunks, (data, config, chunk_targets), starts, workers)
+    out = [part for part in parts if len(part)]
+    if not out:
+        return pd.DataFrame()
+    # One fixed row order, whatever the chunking, so every sum downstream adds up identically.
+    scores = pd.concat(out, ignore_index=True)
+    return scores.sort_values(TARGET + ["offset", "estimator_id"], kind="mergesort").reset_index(drop=True)
+
+
+def _score_chunks(shared, starts) -> pd.DataFrame:
+    """Score the chunks of reported targets beginning at ``starts`` (unit of work of a parallel build)."""
+    data, config, chunk_targets = shared
+    sk = config.skill
+    act = data.actuals
     base = act.loc[act["actual_value"].notna(), TARGET + ["actual_value", "announce_date", "industry", "period_bucket"]]
     out = []
-    for start in range(0, len(base), chunk_targets):
+    for start in starts:
         chunk = base.iloc[start:start + chunk_targets]
         points = pd.concat(
             [chunk.assign(as_of=chunk["announce_date"] - pd.Timedelta(days=h), offset=h) for h in sk.eval_offsets_days],
@@ -83,9 +107,7 @@ def score_estimates(data: PreparedData, config: EngineConfig, chunk_targets: int
         inc = inc.loc[(inc["usable"] <= inc["avail_bucket"]).to_numpy()]      # reported too late to score
         out.append(inc[TARGET + ["estimator_id", "offset", "industry", "period_bucket", "announce_date", "usable",
                                  "avail", "avail_bucket", "err"]])
-    if not out:
-        return pd.DataFrame()
-    return pd.concat(out, ignore_index=True)
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
 def _peer_mean_as_of(df: pd.DataFrame, keys: list[str], col: str) -> tuple[pd.Series, pd.Series]:
@@ -172,8 +194,9 @@ class SkillModel:
     scores: pd.DataFrame | None = None
 
     @classmethod
-    def build(cls, data: PreparedData, config: EngineConfig, keep_scores: bool = False) -> "SkillModel":
-        scores = score_estimates(data, config)
+    def build(cls, data: PreparedData, config: EngineConfig, keep_scores: bool = False,
+              workers: int | None = 1) -> "SkillModel":
+        scores = score_estimates(data, config, workers=workers)
         records = build_records(scores, config)
         avails = [r["avail"].min() for r in records.values() if len(r)]
         t0 = min(avails) if avails else pd.Timestamp("2000-01-01")

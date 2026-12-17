@@ -24,8 +24,8 @@ from .mappings import (
 from .prepare import PreparedData, prepare
 from .schema import DataBundle, SchemaError
 from .research import (
-    add_forward_returns, add_forward_surprise, event_sample, fama_macbeth, neutralize, one_per_security,
-    panel_regression, pooled_rank_test, quantile_spread, rank_ic, signal_report, thin_dates,
+    DEFAULT_REGRESSIONS, add_forward_returns, add_forward_surprise, event_sample, neutralize, one_per_security,
+    panel_regression, pooled_rank_test, quantile_spread, rank_ic, signal_report, signal_tests, thin_dates,
 )
 from .signals import SIGNALS, attach_vendor_smart, build_signals, consensus_panel, history_dates
 from .simulate import SimConfig, SimResult, simulate
@@ -35,14 +35,14 @@ from .sources import FileSource, FrameSource, SQLSource, snowflake_connector, sn
 __version__ = "2.1.0"
 
 __all__ = [
-    "CANONICAL", "CombineConfig", "DataBundle", "DataConfig", "Discovery", "EngineConfig", "EstimateResult",
+    "CANONICAL", "CombineConfig", "DEFAULT_REGRESSIONS", "DataBundle", "DataConfig", "Discovery", "EngineConfig", "EstimateResult",
     "FileSource", "FilterConfig", "FrameSource", "MAPPINGS", "METHOD_COLUMNS", "PreparedData",
     "QA_V2_QUERIES", "QA_V2_REFERENCE_QUERIES", "SIGNALS", "SQLSource", "ScaleConfig", "SchemaError",
     "SimConfig", "SimResult", "SkillConfig", "SkillModel", "SmartEstimateEngine", "SourceMap",
     "TableMap", "add_forward_returns", "add_forward_surprise", "attach_vendor_smart", "build_signals",
-    "consensus_panel", "discover", "event_sample", "fama_macbeth", "history_dates", "neutralize", "one_per_security",
+    "consensus_panel", "discover", "event_sample", "history_dates", "neutralize", "one_per_security",
     "panel_regression", "pooled_rank_test", "prepare",
-    "qa_legacy_us", "qa_v2", "qa_v2_consensus_query", "quantile_spread", "rank_ic", "signal_report", "simulate",
+    "qa_legacy_us", "qa_v2", "qa_v2_consensus_query", "quantile_spread", "rank_ic", "signal_report", "signal_tests", "simulate",
     "snowflake_connector", "snowflake_source", "source_map_from_spec", "thin_dates", "wrds",
     "wrds_actuals_from_detail",
 ]

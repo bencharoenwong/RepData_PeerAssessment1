@@ -1,5 +1,9 @@
 """Production and backtest share one code path: ``estimate(as_of)`` for a single date,
-``run(dates)`` for a grid. Both see only data available at each as-of date."""
+``run(dates)`` for a grid. Both see only data available at each as-of date.
+
+Dates are independent of each other, so ``run`` can spread them over worker processes
+(``workers``); the result is identical to the serial run.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,6 +13,7 @@ import pandas as pd
 
 from .combine import DETAIL_COLUMNS, SUMMARY_COLUMNS, combine
 from .config import EngineConfig
+from .parallel import map_chunks, resolve_workers
 from .prepare import PreparedData
 from .skill import SkillModel
 from .schema import as_of_day
@@ -28,11 +33,14 @@ class SmartEstimateEngine:
 
     ``skills``: optional fixed skill table (estimator_id, rel_total, rel_industry, rel_firm),
     e.g. ground truth in a simulation. It replaces the measured, point-in-time skills.
+    ``workers``: processes for measuring skills and for ``run`` (1 = serial, None/0 = all CPUs).
     """
 
-    def __init__(self, data: PreparedData, config: EngineConfig | None = None, skills: pd.DataFrame | None = None):
+    def __init__(self, data: PreparedData, config: EngineConfig | None = None, skills: pd.DataFrame | None = None,
+                 workers: int | None = 1):
         self.data = data
         self.config = config or data.config
+        self.workers = workers
         if skills is not None:
             missing = set(_SKILL_COLS) - set(skills.columns)
             if missing:
@@ -41,7 +49,7 @@ class SmartEstimateEngine:
             self.skill_model = None
         else:
             self.fixed_skills = None
-            self.skill_model = SkillModel.build(data, self.config)
+            self.skill_model = SkillModel.build(data, self.config, workers=workers)
 
     def skills_as_of(self, as_of, estimators=None) -> pd.DataFrame:
         if self.fixed_skills is not None:
@@ -60,18 +68,37 @@ class SmartEstimateEngine:
         summary["config_id"] = self.config.config_id
         return EstimateResult(summary, det if detail else None)
 
-    def run(self, dates: Iterable, detail: bool = False,
-            progress: Callable[[int, int], None] | None = None) -> EstimateResult:
+    def run(self, dates: Iterable, detail: bool = False, progress: Callable[[int, int], None] | None = None,
+            workers: int | None = None) -> EstimateResult:
+        """``estimate`` for every date, concatenated in date order.
+
+        ``workers`` (default: the engine's) spreads contiguous blocks of dates over processes.
+        """
         dates = sorted({as_of_day(d) for d in dates})
-        summaries, details = [], []
-        for i, tau in enumerate(dates):
-            res = self.estimate(tau, detail=detail)
-            if len(res.summary):
-                summaries.append(res.summary)
-            if detail and res.detail is not None and len(res.detail):
-                details.append(res.detail)
-            if progress:
-                progress(i + 1, len(dates))
+        workers = resolve_workers(self.workers if workers is None else workers)
+        if workers > 1 and len(dates) > 1:
+            parts = map_chunks(_run_block, self, dates, workers, progress=progress, detail=detail)
+        else:
+            parts = [_run_block(self, dates, detail=detail, progress=progress)]
+        summaries = [p.summary for p in parts if len(p.summary)]
+        details = [p.detail for p in parts if p.detail is not None and len(p.detail)]
         summary = pd.concat(summaries, ignore_index=True) if summaries else pd.DataFrame(columns=SUMMARY_COLUMNS + ["config_id"])
         det = (pd.concat(details, ignore_index=True) if details else pd.DataFrame(columns=DETAIL_COLUMNS)) if detail else None
         return EstimateResult(summary, det)
+
+
+def _run_block(engine: SmartEstimateEngine, dates, detail: bool = False,
+               progress: Callable[[int, int], None] | None = None) -> EstimateResult:
+    """One block of dates, in order (the unit of work of a parallel run)."""
+    summaries, details = [], []
+    for i, tau in enumerate(dates):
+        res = engine.estimate(tau, detail=detail)
+        if len(res.summary):
+            summaries.append(res.summary)
+        if detail and res.detail is not None and len(res.detail):
+            details.append(res.detail)
+        if progress:
+            progress(i + 1, len(dates))
+    summary = pd.concat(summaries, ignore_index=True) if summaries else pd.DataFrame(columns=SUMMARY_COLUMNS + ["config_id"])
+    det = pd.concat(details, ignore_index=True) if details else None
+    return EstimateResult(summary, det)

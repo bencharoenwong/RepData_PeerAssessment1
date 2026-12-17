@@ -1,5 +1,5 @@
 {
-  "_comment": "Consensus-only signals from QA Direct on Snowflake (no broker detail needed). Credentials: SNOWFLAKE_* environment variables. Run `python -m smartestimates discover --probes` first; if it wrote discover_out/queries.json, keep the 'queries' line.",
+  "_comment": "Consensus-only signals from QA Direct on Snowflake (no broker detail needed). Credentials: SNOWFLAKE_* environment variables. Run `python -m smartestimates discover --probes` first; if it wrote discover_out/queries.json, keep the 'queries' line. For repeatable runs, `pull` this file to a snapshot folder once and run the snapshot's run.json from then on.",
   "source": {
     "type": "snowflake",
     "table_schema": "DBO",
