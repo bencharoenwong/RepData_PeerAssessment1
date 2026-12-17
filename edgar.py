@@ -160,6 +160,11 @@ def document_text(filing):
         t.decompose()
     for t in soup.find_all(style=re.compile(r"display:\s*none")):   # hidden iXBRL header
         t.decompose()
+    # Older filings hard-wrap text inside the HTML source; those newlines are not
+    # paragraph breaks, so flatten them before adding breaks at block boundaries.
+    for s in soup.find_all(string=True):
+        if "\n" in s:
+            s.replace_with(s.replace("\r", " ").replace("\n", " "))
     # Line breaks only at block boundaries, so styled spans inside a heading
     # ("ITEM 1A. RIS" + "K FACTORS") stay on one line. Table cells become tab-separated.
     for t in soup.find_all(["p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table"]):
