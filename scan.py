@@ -145,8 +145,16 @@ def scan_company(cik, start, end, verbose=True):
                     detectors.compare_sections(ps.text, s.text, company=f.company))
                 # Flag format switches (full text vs "refer to the 10-K") so the score is not
                 # read as a change in risk; the score itself is left as the paper defines it.
-                row["comparison"][name]["format_change"] = (
-                    f"{ps.format}->{s.format}" if ps.format != s.format else "")
+                cmp = row["comparison"][name]
+                small, big = sorted([cmp["words_old"], cmp["words_new"]])
+                if ps.format != s.format:
+                    cmp["format_change"] = f"{ps.format}->{s.format}"
+                elif big and small / big < 0.25:
+                    # same deferral wording, but one filing reprints the full section
+                    # (e.g. Apple 10-Q Jan 2019: 8,271 words vs Jan 2020: 393)
+                    cmp["format_change"] = f"length {cmp['words_old']}->{cmp['words_new']}"
+                else:
+                    cmp["format_change"] = ""
             else:
                 row["comparison"][name] = {"skipped": f"current={s.status}, prior={ps.status}"}
         results.append(row)
