@@ -8992,7 +8992,7 @@
     "n_new": 6,
     "n_added": 5,
     "n_removed": 102,
-    "format_change": "",
+    "format_change": "length 8271->393",
     "sim_simple": 0.019496258826009024,
     "bt_score": 0.04497696013279068
    },
@@ -9136,7 +9136,7 @@
     "n_new": 6,
     "n_added": 6,
     "n_removed": 103,
-    "format_change": "",
+    "format_change": "length 8322->656",
     "sim_simple": 0.06481188744862472,
     "bt_score": -0.023412435666093273
    },

@@ -32,6 +32,7 @@ import panel
 import similarity
 
 SECTIONS = ("risk_factors", "mdna")
+FULL_REPRINT_WORDS = 5000
 CORE_BASES = {"billing_location", "ship_to_location", "customer_headquarters", "seller_location"}
 
 
@@ -149,9 +150,11 @@ def scan_company(cik, start, end, verbose=True):
                 small, big = sorted([cmp["words_old"], cmp["words_new"]])
                 if ps.format != s.format:
                     cmp["format_change"] = f"{ps.format}->{s.format}"
-                elif big and small / big < 0.25:
+                elif big >= FULL_REPRINT_WORDS and small / big < 0.25:
                     # same deferral wording, but one filing reprints the full section
-                    # (e.g. Apple 10-Q Jan 2019: 8,271 words vs Jan 2020: 393)
+                    # (e.g. Apple 10-Q Jan 2019: 8,271 words vs Jan 2020: 393). The size
+                    # floor keeps real expansions, such as NVIDIA adding COVID-19 risks in
+                    # May 2020 (566 -> 2,626 words), from being flagged.
                     cmp["format_change"] = f"length {cmp['words_old']}->{cmp['words_new']}"
                 else:
                     cmp["format_change"] = ""
