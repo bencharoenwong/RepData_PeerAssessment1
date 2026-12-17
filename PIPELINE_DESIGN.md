@@ -71,31 +71,61 @@ Log enough to (a) reproduce any score, (b) serve as next year's comparison, and 
 - `parser_version` (already in `edgar.py`) and `method_version` (to add in `similarity.py`) go on every row.
 - Changing either one triggers recomputation from the stored `sections` or the cached HTML, not a re-download.
 
-## 5. Going global
+## 5. Non-US firms
 
-Today's coverage is **SEC filers only**. That includes foreign private issuers that file 20-F or 40-F on EDGAR, which the pipeline does not yet request (only 10-K/10-Q).
+### What a quick probe showed (TSMC, ASML, Toyota: 20-F filers on EDGAR)
 
-What generalises and what does not:
-- **The document store and scoring are source-agnostic.** A new country is a new adapter that returns the same `Filing` record and the document text; `edgar.fetch_document` is already split by backend.
-- **The similarity measures are language-agnostic, but tokenisation is not.**
-  - `tokens()` keeps `[a-z]+`, which is English only.
-  - CJK languages need word segmentation: Japanese (e.g. MeCab/SudachiPy), Chinese (e.g. jieba), Korean (Okt/Mecab-ko).
-  - Accented Latin scripts need Unicode-aware tokens.
-- **Section splitting is market-specific.** The "Item 1A / Item 7" headings exist only in US forms. The MD&A equivalents are:
-  - UK: the Strategic Report
-  - EU: the management report under ESEF
-  - Japan: Yuho Part 1, Section 2, "経営者による財政状態、経営成績及びキャッシュ・フローの状況の分析"
-  - Korea: DART's business report, "이사의 경영진단 및 분석의견"
-  - Canada: MD&A filed as a separate document on SEDAR+
-- **Likely primary sources, each to be checked for API terms and bulk access:**
-  - Japan: EDINET (official API)
-  - Korea: DART (OpenDART API)
-  - Canada: SEDAR+
-  - UK: FCA National Storage Mechanism or Companies House
-  - EU: ESEF filings (filings.xbrl.org)
-  - Australia: ASX announcements
-  - India: BSE/NSE
-  - China: CNINFO
+- **Downloading works unchanged.** Every 20-F was fetched and parsed.
+- **Section finding fails:**
+  - **MD&A equivalent:** the 20-F's is Item 5, "Operating and Financial Review and Prospects", which the splitter found for none of the three.
+  - **Risk factors** sit under Item 3.D. They were missed for Toyota and mis-cut for TSMC (a 222k-character span runs on past the section).
+- **No clean interim comparison:**
+  - There is no 10-Q. 6-Ks are a mixed stream: TSMC filed 222 in three years, mostly monthly sales and press releases.
+  - Interim reports, where required, are semi-annual in the EU and UK and quarterly in Japan, Korea and Canada.
+  - So the reliable like-for-like comparison is **annual vs prior annual**, plus interim vs the same interim a year earlier where a market has one.
 
-  A commercial aggregator may be cheaper than maintaining many scrapers.
-- **The literature grounding (Lazy Prices etc.) is US-based.** Thresholds and quintile behaviour should be re-validated per market rather than assumed.
+### Design principle: one core, plug-ins per market
+
+| Layer | Today (US) | Generalised |
+|---|---|---|
+| Entity ID | CIK | Internal ID mapped to LEI (GLEIF, free) and ISIN, plus local IDs (CIK, EDINET code, DART corp code, Companies House number). Survives renames, relistings and delistings |
+| Filing types | 10-K, 10-Q | Normalised `doc_type`: `annual`, `interim_h1`, `interim_q1..q3`; the local form name is kept alongside |
+| Source adapter | EDGAR / sec-api | One adapter per source, returning the same `Filing` record plus the document (HTML, iXBRL, XBRL zip or PDF) |
+| Parser | HTML → text (lxml) | Add PDF → text for PDF-only markets (HK, Australia, India and others); iXBRL works as is |
+| Section map | "Item 1A", "Item 7" regexes | Per (market, doc_type, language) table of section headings, mapped to normalised sections: `risk`, `mdna`, `accounting_policies`, `segments`. See the table below |
+| Tokeniser | English `[a-z]+` | Unicode words for Latin scripts; a word segmenter for Japanese (e.g. SudachiPy), Chinese (jieba) and Korean (Kiwi or Mecab-ko). Measures are unchanged |
+| Similarity measures | LP / BT / LRS | Language-agnostic once tokenised. Thresholds and quintiles are computed **within market** (and language), never pooled with US firms |
+| Accounting-change detection | English regexes for ASC terms | English IFRS terms added (IAS 8 changes in policy/estimate/prior-period errors, IFRS 8 geographic information). For non-English documents, the cheap similarity screen picks changed paragraphs and only those go to an LLM classifier with a fixed category list. The volume is small because unchanged filings never reach it |
+| Comparability | US GAAP only | Record `accounting_framework` (US GAAP, IFRS, J-GAAP, K-IFRS…); compare a firm only with its own history; flag a framework switch as an event in itself |
+
+MD&A and risk equivalents to map (headings to confirm per market, ideally per year, since templates change):
+
+| Market | Annual document | MD&A equivalent | Risk section |
+|---|---|---|---|
+| Foreign filers on EDGAR | 20-F | Item 5 Operating and Financial Review and Prospects | Item 3.D Risk Factors |
+| Canada (EDGAR 40-F / SEDAR+) | AIF + separate MD&A document | The MD&A is its own filing (often an exhibit) | AIF risk factors |
+| UK | Annual report (ESEF iXBRL) | Strategic report | Principal risks and uncertainties |
+| EU | Annual financial report (ESEF iXBRL) | Management report | Risk section of the management report |
+| Japan | Yuho (EDINET) | 経営者による財政状態、経営成績及びキャッシュ・フローの状況の分析 | 事業等のリスク |
+| Korea | 사업보고서 (DART) | 이사의 경영진단 및 분석의견 | 위험관리 / 사업의 내용 risk items |
+
+### Sources, in suggested order
+
+1. **20-F and 40-F filers on EDGAR (and the sec-api mirror).** Already reachable, and it covers ~900 large non-US companies (TSMC, ASML, Toyota, Shell, Sony…), in English. Needs only form types and a section map. **Do this first.**
+2. **Japan (EDINET API v2)** and **Korea (OpenDART)**: official APIs with free keys, structured documents, quarterly or half-year interims. Need tokenisers for Japanese and Korean.
+3. **UK and EU ESEF** (filings.xbrl.org, the FCA National Storage Mechanism): iXHTML that the current parser handles; English for most UK and many large EU filers. Annual only in practice.
+4. **Canada (SEDAR+)**: MD&A is a separate filing. Check the access terms first.
+5. **PDF-only markets** (HK, Australia, India, China): the heaviest parsing work. A commercial aggregator may be cheaper than scrapers.
+
+Before building any adapter, check each source's terms of use and rate limits. Some allow API use but restrict bulk redistribution.
+
+### What changes in the update loop and the logs
+
+- `filings` gains `market`, `doc_type`, `language`, `accounting_framework`, `entity_id` (with LEI/ISIN) and `local_form`.
+- The comparable-prior rule becomes **same entity, same doc_type, fiscal period one year earlier**. It generalises the current 10-K/10-Q rule.
+- The daily discovery step becomes one feed per source: EDGAR daily index, EDINET's daily document list, DART's daily list, and so on. Each run logs which sources ran and whether they lag.
+- **Panel ranks (quintiles, length adjustment) run within market and language.** Raw similarity is not comparable across languages, document lengths or reporting templates.
+
+### Research caveat
+
+The literature this pipeline is built on (Lazy Prices, Brown & Tucker, Lyle et al.) is US-based. Whether "changers underperform" or whether the 85% matching threshold transfers to other markets, languages and reporting regimes is an empirical question. Re-validate per market on a labelled sample before using the flags for anything beyond screening.
