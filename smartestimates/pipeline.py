@@ -174,6 +174,13 @@ def mapping_spec(source: dict, default=None):
     return {**spec, "options": {**spec.get("options", {}), **options}}
 
 
+def snowflake_settings(spec: dict) -> tuple[dict, str]:
+    """Connection settings a run file's Snowflake source may hold (never credentials):
+    ``connection`` ("connector" or "sql_api") and account, warehouse, database, role."""
+    connection = spec.get("connection", "connector")
+    return {k: spec[k] for k in ("account", "warehouse", "database", "role") if spec.get(k)}, connection
+
+
 def sql_source(spec: dict, mode: str = "detail"):
     """The SQLSource a run file's 'snowflake' or 'sqlite' source describes, and its load parameters."""
     from .mappings import QA_V2_QUERIES, source_map_from_spec
@@ -183,10 +190,12 @@ def sql_source(spec: dict, mode: str = "detail"):
     queries = _queries(spec.get("queries"))
     mapping = source_map_from_spec(mapping_spec(spec))
     if kind == "snowflake":
+        connect_kwargs, connection = snowflake_settings(spec)
         src = snowflake_source(queries=queries, mapping=mapping, table_schema=spec.get("table_schema", "DBO"),
                                measure=spec.get("measure", 9),
                                tables=spec.get("tables") or tables_for(mode, {**QA_V2_QUERIES, **queries}),
-                               universe=spec.get("universe"), workers=spec.get("workers", 4))
+                               universe=spec.get("universe"), workers=spec.get("workers", 4),
+                               connect_kwargs=connect_kwargs, connection=connection)
         return src, {"start": spec["start"], "end": spec["end"]}
     if kind == "sqlite":                    # local databases and tests: your own queries, ? binds
         import sqlite3

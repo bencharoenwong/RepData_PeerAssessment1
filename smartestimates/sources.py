@@ -192,28 +192,43 @@ _SNOWFLAKE_ENV = {
 }
 
 
-def snowflake_connector(connect_kwargs: Mapping[str, Any] | None = None) -> Callable[[], Any]:
-    """A factory for Snowflake connections. Credentials come from SNOWFLAKE_* environment
-    variables (or ``connect_kwargs``), never from code or run files."""
+def snowflake_connector(connect_kwargs: Mapping[str, Any] | None = None, connection: str = "connector") -> Callable[[], Any]:
+    """A factory for read-only Snowflake connections: every statement must be a single read
+    (``snowflake_api.assert_read_only``).
+
+    ``connection="connector"``: the Python connector, with credentials from SNOWFLAKE_*
+    environment variables (or ``connect_kwargs``), never from code or run files.
+    ``connection="sql_api"``: the SQL API over HTTPS with a token in the request header
+    (``snowflake_api``); ``connect_kwargs`` holds account, warehouse, database, schema, role.
+    """
+    from .snowflake_api import ReadOnlyConnection, sql_api_connector
+
+    if connection == "sql_api":
+        return sql_api_connector(**dict(connect_kwargs or {}))
+    if connection != "connector":
+        raise ValueError(f"connection must be 'connector' or 'sql_api', not {connection!r}")
     try:
         import snowflake.connector
     except ImportError as exc:  # pragma: no cover - depends on the environment
-        raise ImportError("Snowflake needs `pip install snowflake-connector-python`") from exc
+        raise ImportError("Snowflake needs `pip install snowflake-connector-python` (or \"connection\": \"sql_api\")") from exc
     kwargs = {k: os.environ[v] for k, v in _SNOWFLAKE_ENV.items() if os.environ.get(v)}
+    kwargs.setdefault("session_parameters", {"QUERY_TAG": "smartestimates"})
     kwargs.update(connect_kwargs or {})
-    return lambda: snowflake.connector.connect(**kwargs)
+    return lambda: ReadOnlyConnection(snowflake.connector.connect(**kwargs))
 
 
 def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMap | None = None,
                      table_schema: str = "DBO", strict_pit: bool = False, measure: int = 9,
                      connect_kwargs: Mapping[str, Any] | None = None, tables=None, universe=None,
-                     workers: int = 4) -> SQLSource:
+                     workers: int = 4, connection: str = "connector") -> SQLSource:
     """QA Direct I/B/E/S v2 on Snowflake. Call ``.load(start=..., end=...)``.
 
     ``queries`` replace the default ones by name (e.g. a consensus query written by
     ``discover``); ``tables`` keeps only those queries (e.g. ["actuals", "consensus",
     "securities"] when there is no broker detail); ``universe`` restricts the securities;
-    ``workers`` queries run at once, each on its own connection.
+    ``workers`` queries run at once, each on its own connection. ``connection``: "connector"
+    (the Python connector) or "sql_api" (HTTPS with a token; see ``snowflake_connector``).
+    Every statement is checked to be a read.
     """
     if universe is not None and not isinstance(universe, Mapping) and len(universe_ids(universe)) > 16_000:
         raise ValueError("Snowflake takes at most 16,384 values in an IN list: put the ids in a table and give "
@@ -224,6 +239,6 @@ def snowflake_source(queries: Mapping[str, str] | None = None, mapping: SourceMa
         if unknown:
             raise KeyError(f"no query for tables {sorted(unknown)} (have {sorted(q)})")
         q = {k: v for k, v in q.items() if k in set(tables)}
-    return SQLSource(snowflake_connector(connect_kwargs), q, mapping or qa_v2(strict_pit=strict_pit),
+    return SQLSource(snowflake_connector(connect_kwargs, connection), q, mapping or qa_v2(strict_pit=strict_pit),
                      paramstyle="pyformat", schema=table_schema, params={"measure": measure},
                      universe=universe, workers=workers)

@@ -93,9 +93,10 @@ def cmd_discover(args) -> int:
     # Check what `run` will execute: the defaults with the run file's own queries on top.
     queries = {**default_queries(), **_queries(spec.get("queries"))}
     if kind == "snowflake":
+        from .pipeline import snowflake_settings
         from .sources import snowflake_connector
 
-        conn, schema = snowflake_connector()(), spec.get("table_schema", "DBO")
+        conn, schema = snowflake_connector(*snowflake_settings(spec))(), spec.get("table_schema", "DBO")
     elif kind == "sqlite":
         import sqlite3
 

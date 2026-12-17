@@ -256,6 +256,19 @@ A replacement query must still return the raw columns the mapping expects. Keep 
 `{universe:X}` placeholder in it. Without it, a list universe is applied only after the whole
 table has loaded, and a SQL universe stops the run.
 
+**Connecting to Snowflake.** Two ways, both read-only by construction: every statement must be a single
+`SELECT`, `WITH`, `SHOW`, `DESCRIBE` or `EXPLAIN`, with no data-changing keyword outside quotes and comments
+(`snowflake_api.assert_read_only`). A read-only role is still the real guarantee. Queries carry the query tag
+`smartestimates`, so they can be found in `QUERY_HISTORY`.
+
+- **The Python connector** (default): credentials in `SNOWFLAKE_*` environment variables.
+- **The SQL API** (`"connection": "sql_api"`): HTTPS with a token in the request header.
+  - Use a programmatic access token for a read-only role, or OAuth.
+  - The run file holds only `account`, `warehouse`, `database` and `role`. The token is never in a file.
+  - In a Claude Code cloud session, save the token as a credential for `<account>.snowflakecomputing.com`. The session's proxy then adds it to each request, so the token never reaches the machine. Elsewhere, set `SNOWFLAKE_TOKEN`.
+  - Results come back from the account host itself, so no cloud-storage hosts need to be reachable.
+  - See `examples/snowflake_sql_api_trial.json`.
+
 **A subset of securities.** `"universe": ["4295905573", ...]` in the source (letters, digits,
 `_ . : -` only). Lists also work for file and snapshot sources. For a database, the universe
 can also be `{"sql": "SELECT ESTPERMID FROM {schema}.MY_UNIVERSE"}`; use that form above about

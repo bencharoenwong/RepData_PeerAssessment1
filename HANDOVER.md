@@ -38,7 +38,11 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_ROLE=... SNOWFLAKE_WAR
 # plus SNOWFLAKE_PASSWORD, SNOWFLAKE_AUTHENTICATOR or SNOWFLAKE_PRIVATE_KEY_FILE
 ```
 
-1. **Discover.** Run `python -m smartestimates discover --probes --samples --counts`, then read `discover_out/discovery.md`.
+0. **Connect, read-only.** Either way, every statement is checked to be a single read (`snowflake_api.assert_read_only`); use a read-only role as well.
+   - Python connector: `SNOWFLAKE_*` environment variables, as above.
+   - SQL API: `"connection": "sql_api"` plus `account`, `warehouse`, `database` and `role` in the run file's source, and a programmatic access token. In a cloud session the token is a credential saved for the account host, which the session's proxy adds to each request; elsewhere it is `SNOWFLAKE_TOKEN`.
+   - See `docs/data_schema.md` section 5 and `examples/snowflake_sql_api_trial.json`.
+1. **Discover.** Run `python -m smartestimates discover <run file> --probes --samples --counts`, then read `discover_out/discovery.md`.
    - It says which path the database supports: detail, consensus or benchmark.
    - It lists every missing table or column.
    - It answers the open questions. Work through the checklist in `docs/data_schema.md` section 4; `ISOPEN` semantics, `RESTRTYPE` values and units come first.

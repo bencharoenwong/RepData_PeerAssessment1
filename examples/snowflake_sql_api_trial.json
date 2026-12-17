@@ -1,0 +1,21 @@
+{
+  "_comment": "First live trial: QA Direct on Snowflake over the SQL API with a read-only token, 300 well-covered securities, weekly dates for two years. Fill in account, warehouse, database and a read-only role; the token is never in this file (a credential saved for the account host, or SNOWFLAKE_TOKEN). Every statement is checked to be a read. Pull once (`python -m smartestimates pull <this file> --out snap/`), then run snap/run.json.",
+  "source": {
+    "type": "snowflake",
+    "connection": "sql_api",
+    "account": "<account-identifier>",
+    "warehouse": "<warehouse>",
+    "database": "<database>",
+    "role": "<read-only-role>",
+    "table_schema": "DBO",
+    "start": "2021-01-01",
+    "end": "2026-12-31",
+    "universe": {"sql": "SELECT ESTPERMID FROM (SELECT ESTPERMID, COUNT(*) AS N FROM {schema}.TRESUMPER WHERE MEASURE = 9 AND EFFECTIVEDATE >= '2025-01-01' GROUP BY ESTPERMID ORDER BY N DESC, ESTPERMID LIMIT 300)"}
+  },
+  "mode": "detail",
+  "engine": {"combine": {"method": "decomposed"}},
+  "dates": {"start": "2024-12-06", "end": "2026-12-04", "freq": "W-FRI"},
+  "signals": true,
+  "workers": 4,
+  "output_dir": "trial_out"
+}
